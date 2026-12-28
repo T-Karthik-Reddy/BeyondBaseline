@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# BeyondBaseline web workbench
+node_modules/
+dist-ssr/
+src/generated/
+*.local
+tsconfig.tsbuildinfo

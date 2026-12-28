@@ -1,0 +1,19 @@
+slug: gym-logistic-regression
+title: Logistic Regression (Stable BCE)
+track: gym
+domain: ML Fundamentals
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 202
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - classification
+  - sigmoid
+  - bce-loss
+  - l2-regularization
+entry_file: solution.py
+summary: Implement numerically stable sigmoid, L2-regularized binary cross-entropy loss directly from logits, and batch gradient descent fitting.

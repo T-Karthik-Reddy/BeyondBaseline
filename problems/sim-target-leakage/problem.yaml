@@ -1,0 +1,32 @@
+slug: sim-target-leakage
+title: The 99% Accuracy Trap
+track: simulator
+domain: Data Science & Engineering
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+  - pandas
+  - scikit-learn
+seed: 707
+time_limit_ms: 15000
+estimated_minutes: 30
+tags:
+  - data-leakage
+  - group-split
+  - preprocessing
+  - audit-the-ai
+entry_file: pipeline.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+  - id: target-proxy
+    label: Post-outcome proxy feature (resolution_refund_flag) leaks the target label
+    file: features.py
+  - id: duplicate-users
+    label: Random row split places the same user_id in both train and test sets
+    file: splitter.py
+  - id: scaler-before-split
+    label: StandardScaler is fit on the full dataset before the train/test split
+    file: pipeline.py
+summary: An AI-generated churn pipeline boasts 98.9% validation accuracy. Audit the 5-file repo to isolate all 3 leakage bugs, write a mutant-killing test, and ship a leakage-free patch.

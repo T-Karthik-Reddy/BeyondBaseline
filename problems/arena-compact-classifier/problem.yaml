@@ -1,0 +1,21 @@
+slug: arena-compact-classifier
+title: Compact High-F1 Classifier
+track: arena
+domain: MLOps & Deployment
+difficulty: hard
+ai_policy: ai-allowed
+hardware: cpu
+packages:
+  - numpy
+  - scikit-learn
+seed: 2026
+time_limit_ms: 20000
+estimated_minutes: 30
+tags:
+  - pareto-arena
+  - f1
+  - latency
+  - model-compression
+  - ai-allowed
+entry_file: model.py
+summary: Push past the logistic-regression baseline on an imbalanced tabular task while optimizing F1, inference latency ratio, and serialized model size simultaneously along a Pareto frontier.

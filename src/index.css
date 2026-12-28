@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --bg-light: #f6f8fa;
+  --bg-dark: #0d1117;
+  --surface-light: #ffffff;
+  --surface-dark: #161b22;
+  --surface-2-light: #eef2f6;
+  --surface-2-dark: #1e2530;
+  --border-light: #d7dee6;
+  --border-dark: #2d3643;
+  --text-light: #111827;
+  --text-dark: #e6edf3;
+  --muted-light: #526071;
+  --muted-dark: #93a1b3;
+  --accent-light: #0f766e;
+  --accent-dark: #2dd4bf;
+  --accent-soft-light: #e6f7f5;
+  --accent-soft-dark: #0f2f2d;
+  --accent-text-light: #ffffff;
+  --accent-text-dark: #04201e;
+  --warn-light: #b45309;
+  --warn-dark: #fbbf24;
+  --warn-bg-light: #fef3c7;
+  --warn-bg-dark: #3b2a0b;
+  --danger-light: #b91c1c;
+  --danger-dark: #f87171;
+  --danger-bg-light: #fee2e2;
+  --danger-bg-dark: #3b1214;
+  --ok-light: #15803d;
+  --ok-dark: #4ade80;
+  --ok-bg-light: #dcfce7;
+  --ok-bg-dark: #0f2f1c;
+  --gold-light: #a16207;
+  --gold-dark: #facc15;
+  --gold-bg-light: #fef9c3;
+  --gold-bg-dark: #362c0b;
+
+  /* Default (light) fallbacks for browsers without light-dark() */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-2: var(--surface-2-light);
+  --border: var(--border-light);
+  --text: var(--text-light);
+  --muted: var(--muted-light);
+  --accent: var(--accent-light);
+  --accent-soft: var(--accent-soft-light);
+  --accent-text: var(--accent-text-light);
+  --warn: var(--warn-light);
+  --warn-bg: var(--warn-bg-light);
+  --danger: var(--danger-light);
+  --danger-bg: var(--danger-bg-light);
+  --ok: var(--ok-light);
+  --ok-bg: var(--ok-bg-light);
+  --gold: var(--gold-light);
+  --gold-bg: var(--gold-bg-light);
+
+  --scrollbar-thumb: #9aa5b1;
+  --scrollbar-track: #edf1f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-2: var(--surface-2-dark);
+    --border: var(--border-dark);
+    --text: var(--text-dark);
+    --muted: var(--muted-dark);
+    --accent: var(--accent-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --accent-text: var(--accent-text-dark);
+    --warn: var(--warn-dark);
+    --warn-bg: var(--warn-bg-dark);
+    --danger: var(--danger-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --ok: var(--ok-dark);
+    --ok-bg: var(--ok-bg-dark);
+    --gold: var(--gold-dark);
+    --gold-bg: var(--gold-bg-dark);
+    --scrollbar-thumb: #4b5563;
+    --scrollbar-track: #161b22;
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+    --warn: light-dark(var(--warn-light), var(--warn-dark));
+    --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --ok: light-dark(var(--ok-light), var(--ok-dark));
+    --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+    --gold: light-dark(var(--gold-light), var(--gold-dark));
+    --gold-bg: light-dark(var(--gold-bg-light), var(--gold-bg-dark));
+    --scrollbar-thumb: light-dark(#8b95a2, #556274);
+    --scrollbar-track: light-dark(#eef2f6, #161b22);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html {
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+select {
+  padding-inline-end: 1.75rem;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+code, pre, .font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+/* Native dialog scroll containment & centering (overrides Tailwind Preflight margin:0) */
+dialog:modal {
+  margin: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0;
+  max-width: min(720px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+/* Accessible tab underline indicator without shifting layout */
+.bb-tab {
+  position: relative;
+  flex: none;
+  white-space: nowrap;
+}
+
+.bb-tab[aria-selected="true"] {
+  color: var(--accent);
+}
+
+.bb-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid var(--accent);
+}
+
+/* Responsive data table container */
+.bb-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.bb-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.bb-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface-2);
+}
+
+/* Markdown prose inside problem descriptions */
+.bb-prose h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+  line-height: 1.25;
+}
+.bb-prose h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 1.2rem 0 0.5rem;
+}
+.bb-prose h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0.9rem 0 0.35rem;
+}
+.bb-prose p {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+.bb-prose ul, .bb-prose ol {
+  margin: 0.4rem 0 0.65rem;
+  padding-left: 1.35rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.bb-prose ul { list-style: disc; }
+.bb-prose ol { list-style: decimal; }
+.bb-prose li { margin: 0.25rem 0; }
+.bb-prose code {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.08rem 0.32rem;
+  font-size: 0.82em;
+  overflow-wrap: anywhere;
+}
+.bb-prose pre {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+}
+.bb-prose pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.bb-prose blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.5rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  margin: 0.7rem 0;
+  font-size: 0.88rem;
+}
+.bb-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.82rem;
+}
+.bb-prose th, .bb-prose td {
+  border: 1px solid var(--border);
+  padding: 0.42rem 0.6rem;
+  text-align: left;
+}
+.bb-prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.bb-prose strong { font-weight: 650; }

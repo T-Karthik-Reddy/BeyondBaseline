@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    { "label": "Corpus Size", "value": "5,000,000 chunks" },
+    { "label": "Embedding Format", "value": "768-dim float32 (4 bytes)" },
+    { "label": "HNSW Overhead", "value": "1.5x raw vector bytes" },
+    { "label": "Daily Traffic", "value": "20M queries/day (3x peak burst)" },
+    { "label": "Cache Hit Rate", "value": "35% of peak traffic" },
+    { "label": "Total p99 Budget", "value": "180 ms" },
+    { "label": "RAM Unit Price", "value": "$0.008 / GB-hr (730 hrs/mo)" }
+  ],
+  "fields": [
+    {
+      "id": "raw_vector_gb",
+      "label": "Raw Vector Storage",
+      "unit": "GB",
+      "expected": 15.36,
+      "tolerance_pct": 10,
+      "formula": "5,000,000 * 768 * 4 / 1e9 (or 1024^3 = 14.31 GiB)"
+    },
+    {
+      "id": "hnsw_ram_gb",
+      "label": "Total HNSW Index RAM (1.5x)",
+      "unit": "GB",
+      "expected": 23.04,
+      "tolerance_pct": 10,
+      "formula": "raw_vector_gb * 1.5"
+    },
+    {
+      "id": "peak_qps",
+      "label": "Peak Burst QPS (3x avg)",
+      "unit": "QPS",
+      "expected": 694.44,
+      "tolerance_pct": 8,
+      "formula": "(20,000,000 / 86,400) * 3"
+    },
+    {
+      "id": "uncached_qps",
+      "label": "Backend Vector QPS (after 35% cache)",
+      "unit": "QPS",
+      "expected": 451.39,
+      "tolerance_pct": 8,
+      "formula": "peak_qps * (1 - 0.35)"
+    },
+    {
+      "id": "retrieval_budget_ms",
+      "label": "Remaining Retrieval Latency Budget",
+      "unit": "ms",
+      "expected": 45,
+      "tolerance_pct": 2,
+      "formula": "180 - (12 + 28 + 65 + 30)"
+    },
+    {
+      "id": "monthly_ram_usd",
+      "label": "Monthly HNSW RAM Cost",
+      "unit": "USD",
+      "expected": 134.55,
+      "tolerance_pct": 12,
+      "formula": "hnsw_ram_gb * 730 * 0.008"
+    }
+  ],
+  "tradeoff_question": {
+    "id": "storage_strategy",
+    "prompt": "A mid-session constraint cuts your RAM budget from 32 GB to 8 GB while keeping p99 retrieval <= 45 ms and top-20 recall >= 97%. Which strategy fits best?",
+    "options": [
+      { "id": "naive-disk", "label": "Store raw float32 vectors on cold network object storage and linearly scan per query" },
+      { "id": "int8-rescore", "label": "Apply int8 scalar quantization (~4x RAM cut to ~6 GB) with top-100 fetch + float32/reranker rescoring" },
+      { "id": "drop-dim", "label": "Randomly drop 75% of embedding dimensions without retraining" },
+      { "id": "disable-hnsw", "label": "Remove caching and run brute-force CPU search across 20 replicas" }
+    ],
+    "correct_option": "int8-rescore",
+    "explanation": "Scalar int8 quantization trims vector memory by ~4x (bringing 23 GB down to ~5.8-8 GB depending on graph links) while preserving recall once candidates are rescored by the reranker."
+  }
+}

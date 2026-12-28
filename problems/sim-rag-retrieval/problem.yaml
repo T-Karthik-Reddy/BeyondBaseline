@@ -1,0 +1,36 @@
+slug: sim-rag-retrieval
+title: Broken Hybrid RAG Service
+track: simulator
+domain: RAG Engineering
+difficulty: hard
+ai_policy: ai-allowed
+hardware: cpu
+packages:
+  - numpy
+seed: 909
+time_limit_ms: 10000
+estimated_minutes: 35
+tags:
+  - rag
+  - embeddings
+  - metadata-filtering
+  - caching
+  - constraint-shift
+entry_file: retriever.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+  - id: missing-norm
+    label: Embeddings are not L2-normalized before inner-product similarity search
+    file: retriever.py
+  - id: dropped-metadata
+    label: Chunking discards document section/version metadata needed for filtering
+    file: chunker.py
+  - id: unbounded-cache
+    label: Query response cache grows without limit across unique requests
+    file: cache.py
+constraint_shift:
+  trigger: after_base_pass
+  title: "Mid-Session Incident: Memory Cap Triggered"
+  description: "Production traffic spiked 12x! Your cache must stay strictly bounded at <= 32 entries AND enforce eviction of stale entries (LRU or FIFO) while preserving hit rate on repeated queries."
+  max_cache_size: 32
+summary: Audit an AI-generated RAG pipeline where multi-hop recall fell 28% and memory climbed linearly. Fix 3 silent bugs, catch all 3 mutants, and survive a mid-session memory-cap shift.
