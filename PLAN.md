@@ -1,37 +1,102 @@
 # BeyondBaseline: Implementation Plan
 
-BeyondBaseline is a local practice site for machine learning engineering. Users build algorithms from scratch, find bugs in broken ML repos, and improve models under competing limits.
+BeyondBaseline is a zero-cost, local-first practice site for machine learning engineering. Users build algorithms from scratch, find bugs in broken ML repos, size production systems, and improve models under competing limits.
 
-The first version runs entirely on the user's own machine. After the first install it needs no account, server, Docker or internet connection.
+> **Zero-Cost Goal:** Learning should not come at a cost. BeyondBaseline runs entirely on the learner's own device, stores progress in IndexedDB and optionally the learner's **own GitHub repo/Gist**, and offloads heavy CPU/GPU workloads to the learner's **own Google Colab or Kaggle** notebooks—with no mandatory account, server, Docker, database, or cloud GPU billing.
 
-## What the first version includes
+> **Current Snapshot (`main` at `bbe83d8`):** Working end-to-end workbench deployed as a static site (Vite + React + TypeScript + Tailwind v4), Dual-Worker Pyodide engine, BYO-GitHub Sync, Colab/Kaggle `.ipynb` + receipt export/import, and **8 of 30 `PLAN.md` launch problems** verified by `scripts/check_problems.py` and live Chrome QA.
 
-| Section | What works |
-|---|---|
-| **Dashboard** | Progress, streak, skill chart, weak areas, next problem |
-| **Problems** | Search, filters, bookmarks, notes, random problem, revision queue |
-| **Workspace** | Multi-file editor, run and submit, output, data preview, diff, hints, editorial |
-| **Gym** | 14 build-from-scratch problems |
-| **Flight Simulator** | 10 broken multi-file repos, 3 with a constraint that changes partway through |
-| **System Design** | 3 scenarios graded by capacity calculations |
-| **Arena** | 3 rotating weekly contests with a Pareto chart and personal bests |
-| **Labs** | ML playground, transformer inspector, RAG, agent failures, experiments and ablations |
-| **Interview and Reference** | Timed rounds, 60-second triage drills, flashcards, formulas, cheat sheets |
+---
 
-That is 30 graded challenges at launch. The problem format is designed so more topics can be added without changing the engine.
+## Architecture (Zero-Cost Adaptation vs. Blueprint)
 
-## Architecture
+To honor the \$0 / BYO-device philosophy, the original Product Blueprint's local FastAPI + SQLite + Docker stack is adapted as follows:
 
-| Part | Choice | Reason |
+| Layer | Blueprint Default | BeyondBaseline Zero-Cost Choice | Status |
+|---|---|---|---|
+| Hosting / Frontend | React / Next.js + Tailwind | Static Vite + React + TypeScript + Tailwind v4 (GitHub Pages \$0) | ✅ Done |
+| Code Editor | Monaco Editor | Locally bundled Monaco Editor (offline-ready, multi-tab + Diff View) | ✅ Done |
+| Lightweight Python | Pyodide (WebAssembly) | Dual-Worker Pyodide (`Worker A` sandbox w/ hard timeout kill + isolated `Worker B` grader) | ✅ Done |
+| Heavy / GPU Compute | Local Python / PyTorch / Docker | One-click **Colab / Kaggle `.ipynb` Export**, `kernel-metadata.json`, GitHub→Colab URL & receipt import | ✅ Done |
+| Persistence / Sync | Local SQLite (+ future cloud) | **IndexedDB** offline + JSON export/import + **BYO-GitHub Sync** (user's own Repo or Gist) | ✅ Done |
+| Libraries | NumPy, pandas, scikit-learn, DuckDB | NumPy, pandas, scikit-learn wired; DuckDB not yet loaded | 🟡 Partial |
+| Offline Mode | Self-hosted + cached | Configurable Pyodide base URL in Settings; no bundled `/pyodide/` or Service Worker yet | 🟡 Partial |
+
+Pyodide does not include PyTorch, so browser-graded problems use NumPy and scikit-learn. Heavy or GPU/PyTorch workloads offload cleanly to Google Colab or Kaggle via generated notebooks.
+
+---
+
+## Blueprint Gap Analysis: Implemented vs. Remaining
+
+### 1. Core Engine & Architecture (Blueprint §§3, 9)
+
+| Blueprint Item | Status | Current State |
 |---|---|---|
-| Frontend | Vite, React, Tailwind | Builds to a static site with no server |
-| Editor | Monaco | Multi-file Python editing |
-| Python | Pyodide in a Web Worker | Runs in the browser, with no Python install and no direct access to the user's files |
-| Libraries | NumPy, pandas, scikit-learn, DuckDB | All available in Pyodide |
-| Storage | IndexedDB, with JSON export and import | No database to set up |
-| Offline use | Pyodide and its packages served from the site and cached | Works without internet after setup |
+| Local-first static workbench (no mandatory account/cloud GPU) | ✅ Done | Vite + React + TypeScript + Tailwind v4 + GitHub Pages deploy workflow |
+| Multi-file Monaco IDE + Diff View | ✅ Done | Locally bundled Monaco, multi-tab, modified dots, `Diff` vs. starter caption bar |
+| Dual-worker sandbox isolation | ✅ Done | Worker A (user code) separated from Worker B (grader); strict RFC 8259 JSON `NaN`/`±Inf` transport |
+| Hard wall-clock timeout & infinite-loop kill | ✅ Done | `worker.terminate()` on timeout or manual **Stop** button |
+| Deterministic synthetic oracles & math invariant grading | ✅ Done | Fixed seeds, `allclose`, finite-difference gradient checks, shift/zero-var invariants |
+| Two-stage root-cause + patch grading | ✅ Done | Mutant-killing `test_diagnosis.py` score + structured checklist + patch grading |
+| Reference-relative runtime profiling | ✅ Done | Measures user vs. reference elapsed time in same session (`0.16x ref`) |
+| Automated CI problem validation | ✅ Done | `scripts/check_problems.py` + `.github/workflows/check-problems.yml` |
+| Peak RAM / VRAM / FLOPs / token profiler | ⬜ Remaining | Only wall-clock ms and user-reported `model_bytes` (in Arena) are measured today |
+| Local Python / PyTorch runner (MPS/CUDA) | 🟡 Offloaded | Handled via Colab/Kaggle `.ipynb` export + receipt import; no local FastAPI/PyTorch bridge |
+| Strict network sandboxing inside execution | 🟡 Partial | Pyodide runs in worker without host FS access; outbound fetch inside worker not yet blocked |
+| Self-hosted offline Pyodide + Service Worker (PWA) | 🟡 Partial | Configurable Pyodide base URL exists; no bundled `/pyodide/` or SW cache yet |
+| AI session telemetry (prompt logs for AI-allowed mode) | ⬜ Remaining | AI policy badges (`closed-book`, `hybrid`, `ai-allowed`) exist; no embedded prompt/edit logger |
 
-Pyodide does not include PyTorch, so launch problems use NumPy and scikit-learn. A local PyTorch runner can be added later.
+### 2. The Three Tracks, Formats & Launch Content (Blueprint §§2, 4, 5, 10)
+
+Current total: **8 of 30 `PLAN.md` launch problems** (Blueprint MVP targets **45–55** across a **170+ topic** expandable schema).
+
+| Track / Format | Status | Built | Remaining |
+|---|---|---|---|
+| **Track 1: The Gym** (Closed-book from-scratch) | 🟡 4 / 14 | Stable Softmax & CE, Linear Regression (GD), Logistic Regression (BCE+L2), LayerNorm | 10 more in `PLAN.md` + additional DL/CV/SQL/Python-for-ML drills from Blueprint |
+| **Track 2: Flight Simulator** (Multi-file debugging & Audit the AI) | 🟡 2 / 10 | *The 99% Accuracy Trap* (3 mutants), *Broken Hybrid RAG Service* (3 mutants + constraint shift) | 8 more in `PLAN.md` (including 2 more constraint-shift incidents) |
+| **Track 3: Pareto Arena** (AI-allowed multi-objective) | 🟡 1 / 3 | *Compact High-F1 Classifier* (F1, recall, size, latency ratio, Pareto SVG, Gold/Pass tiers) | 2 more in `PLAN.md` + rotating weekly cadence & local Elo/tier history |
+| **Constrained ML System Design** | 🟡 1 / 3 | *Constrained RAG Service Capacity Design* (6 calc fields + trade-off rubric) | 2 more in `PLAN.md` (recommendations, fraud detection) + 2 extra in Blueprint MVP (total 5) |
+| **Format #2: Dataset & Feature Engineering** | ⬜ Remaining | Synthetic in-memory generators inside `extract.py` only | Bundled CSV/Parquet dataset previewer & prediction submission flow |
+| **Format #8: Model Comparison Benchmarks** | ⬜ Remaining | Arena grades single model | Side-by-side multi-architecture comparison workspace |
+| **Format #9: Research Paper Reproduction & Ablations** | ⬜ Remaining | Not built | Paper reproduction tasks + structured ablation tables |
+
+### 3. Interactive Playgrounds & Labs (Blueprint §§6, 11)
+
+All **6** labs are **⬜ Not Yet Implemented**:
+
+1. **ML Playground** — synthetic data generator, live decision boundaries, loss curves, LR/batch/regularization controls.
+2. **Visual Transformer Inspector** — tokenization, embeddings, Q/K/V, attention heatmaps, KV-cache memory growth.
+3. **RAG Playground** — local text/PDF import, chunking/overlap controls, hybrid search, context precision/recall.
+4. **Agent Execution & Failure Lab** — scripted single/multi-agent traces, injected tool failures, loop/recovery debugging.
+5. **ML Research & Ablation Lab** — multi-seed ablations, comparison tables, exportable markdown experiment reports.
+6. **ML Statistics & Experimental Rigor Lab** (Blueprint §11) — bootstrap CIs, paired significance tests, power analysis, calibration, p-hacking traps.
+
+### 4. Datasets, Generators & Platform Features (Blueprint §§7, 8, 11)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Dashboard, streak, track bars, Skill Radar, recent runs | ✅ Done | Persists in IndexedDB; verified live in Chrome |
+| Problem Browser (search, track/diff filter, bookmarks, revision due, random) | ✅ Done | Working across all 8 problems |
+| Progressive hints, editorial unlock, personal notes | ✅ Done | Stored per problem & synced |
+| Progress export/import + **BYO-GitHub Sync** (Repo / Gist) | ✅ Done | Replaces SQLite backup + future cloud sync at \$0 |
+| **Colab / Kaggle `.ipynb` + metadata + receipt import** | ✅ Done | Beyond blueprint — gives learners free GPU/CPU |
+| Weak-area recommendation engine | 🟡 Basic | Picks first unsolved Gym problem; no domain-weakness ranking yet |
+| Reproducibility & Audit Panel (seed, pkg versions, artifact hashes) | 🟡 Partial | Seeds & SHA-256 receipt checksums exist; no dedicated audit panel |
+| Data previewer in Workspace | ⬜ Remaining | No tabular CSV/Parquet preview tab yet |
+| Bundled local dataset library (15 datasets: Iris, Titanic, Churn, Housing, Digits, MovieLens, etc.) | ⬜ Remaining | None bundled yet |
+| Standalone Configurable Dataset / Incident Generator (§§7, 11) | ⬜ Remaining | Leakage/drift injectors exist only inside individual problems |
+| SQL-for-ML drills (DuckDB) & ML-scoped Python engineering drills (§§8, 11) | ⬜ Remaining | Neither DuckDB loading nor SQL/Python drills added yet |
+| Interview Simulator & 60-second Diagnostic Triage Drills (§§8, 11) | ⬜ Remaining | Timed rounds + artifact-based triage drills not built |
+| Reference & Active Recall (formulas, cheat sheets, flashcards) | ⬜ Remaining | Not built |
+| Error Analysis Slicer (FP/FN, confusion matrices, worst slices) | ⬜ Remaining | Not built |
+| Model Explainability Toolkit (SHAP/LIME/permutation importance) | ⬜ Remaining | Deferred |
+| Responsible AI & Robustness Lab (fairness, calibration, OOD) | ⬜ Remaining | Not built |
+| Personal Projects & Local Notebook Workspace (§11) | ⬜ Remaining | Not built |
+| Offline Documentation Browser (§11) | ⬜ Remaining | Deferred |
+| Embedded Concept Visualizer Widgets (§11) | ⬜ Remaining | Not built |
+| Global multiplayer contests / community packs (Phase 8) | ⬜ Optional | Intentionally deferred; local Arena + GitHub sync cover single-user \$0 core |
+
+---
 
 ## Problem format
 
@@ -70,66 +135,80 @@ An automated check runs on every problem in GitHub Actions. A problem is rejecte
 - the reference solution or the alternative valid solution fails
 - repeated runs with the same seed give different results
 
-## Launch problems
+---
 
-**Flight Simulator**
+## Launch problems (30 Total — 8 Done, 22 Remaining)
 
-1. Target leakage (the 99% accuracy trap)
-2. Duplicate users across train and test splits
-3. Scaler fitted before the split
-4. Time-based leakage
-5. Silent broadcasting
-6. Wrong metric on imbalanced data
-7. Missing embedding normalization in retrieval
-8. Chunking that drops metadata
-9. Cache that grows without limit
-10. Agent loop that never stops after a tool failure
+**Flight Simulator (2 / 10 done)**
 
-**Gym**
+- [x] Target leakage — *The 99% Accuracy Trap* (`sim-target-leakage`, bundles target proxy + duplicate users + scaler-before-split)
+- [ ] Duplicate users across train and test splits (standalone focused repo)
+- [ ] Scaler fitted before the split (standalone focused repo)
+- [ ] Time-based leakage
+- [ ] Silent broadcasting
+- [ ] Wrong metric on imbalanced data
+- [x] Broken Hybrid RAG Service (`sim-rag-retrieval`, bundles missing embedding norm + dropped metadata + unbounded cache + mid-session memory-cap constraint shift)
+- [ ] Chunking that drops metadata (standalone focused repo)
+- [ ] Cache that grows without limit (standalone focused repo)
+- [ ] Agent loop that never stops after a tool failure
 
-1. Stable softmax and cross-entropy
-2. Linear regression with gradient descent
-3. Logistic regression
-4. K-means
-5. PCA
-6. Decision tree split
-7. Backpropagation with gradient checks
-8. Adam optimizer
-9. Layer normalization
-10. Self-attention with masking
-11. KV-cache equivalence
-12. BPE tokenizer
-13. Top-k and top-p sampling
-14. BM25 and hybrid search
+**Gym (4 / 14 done)**
 
-**System Design:** recommendations, fraud detection, RAG service
+- [x] Stable softmax and cross-entropy (`gym-stable-softmax`)
+- [x] Linear regression with gradient descent (`gym-linear-regression`)
+- [x] Logistic regression (`gym-logistic-regression`)
+- [ ] K-means
+- [ ] PCA
+- [ ] Decision tree split
+- [ ] Backpropagation with gradient checks
+- [ ] Adam optimizer
+- [x] Layer normalization (`gym-layer-norm`)
+- [ ] Self-attention with masking
+- [ ] KV-cache equivalence
+- [ ] BPE tokenizer
+- [ ] Top-k and top-p sampling
+- [ ] BM25 and hybrid search
 
-**Arena:** compact high-F1 classifier, low-latency retrieval, small image classifier
+**System Design (1 / 3 done):**
+- [ ] Recommendations
+- [ ] Fraud detection
+- [x] RAG service (`design-rag-service`)
 
-## Build order
+**Arena (1 / 3 done):**
+- [x] Compact high-F1 classifier (`arena-compact-classifier`)
+- [ ] Low-latency retrieval
+- [ ] Small image classifier
 
-| Stage | Work | Done when |
-|---|---|---|
-| 1 | Engine, workspace, one Gym and one Flight Simulator problem | Both can be solved and graded in the browser, and an infinite loop is stopped cleanly |
-| 2 | Dashboard, problem browser, saved progress | Progress survives a reload and can be exported and imported |
-| 3 | Problem checks, then the remaining Gym and Flight Simulator problems | All 24 problems pass the automated checks |
-| 4 | Arena and System Design | All 6 challenges can be scored and personal bests are saved |
-| 5 | Five labs | Each lab responds to its controls and works offline |
-| 6 | Interview, reference, offline mode, polish | The whole site works with the network turned off |
+---
 
-Stages 1 to 3 already make a usable practice site.
+## Build order & Progress
+
+| Stage | Work | Status | Done when |
+|---|---|---|---|
+| 1 | Engine, workspace, Gym & Flight Simulator vertical slice | ✅ Done | Both solve/grade in browser; infinite loop stopped cleanly |
+| 2 | Dashboard, problem browser, IndexedDB, BYO-GitHub Sync, Colab/Kaggle offload | ✅ Done | Progress survives reload, syncs via GitHub/JSON, exports `.ipynb` |
+| 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | 🟡 In Progress (6 / 24) | All 24 problems pass `scripts/check_problems.py` |
+| 4 | Arena and System Design | 🟡 In Progress (2 / 6) | All 6 challenges scored & personal bests saved + weekly rotation |
+| 5 | Five (+1 stats) interactive labs | ⬜ Remaining | Each lab responds to controls and works offline |
+| 6 | Interview/60s triage drills, reference sheets, data previewer, offline PWA, polish | ⬜ Remaining | Full site works with network turned off |
+
+### Recommended Next Milestones
+1. Complete **Stage 3**: remaining 10 Gym problems and 8 Flight Simulator repos (gated by `check_problems.py`).
+2. Complete **Stage 4**: remaining 2 System Design scenarios, 2 Arena contests, and rotating weekly view.
+3. Build **Stage 5**: the 5 core interactive labs (+ optional ML Statistics & Experimental Rigor Lab) client-side with lightweight NumPy/SVG/canvas.
+4. Build **Stage 6**: 60-second Diagnostic Triage Drills, Interview Simulator, Reference/Flashcards, Data Previewer, domain-weakness recommender, and optional self-hosted `/pyodide/` + Service Worker offline mode.
 
 ## Limits of the first version
 
 - The RAG lab uses lightweight embeddings, and the agent lab uses a scripted agent instead of a real LLM.
 - The transformer inspector uses a tiny model. It shows how the mechanics work, not realistic language ability.
-- Accounts, multiplayer, cloud sync, SHAP/LIME tools and a full offline documentation browser are not included.
+- Accounts, multiplayer, server-side cloud sync, SHAP/LIME tools, and a full offline documentation browser are not included.
 
 ## Main risks
 
 | Risk | Response |
 |---|---|
-| Writing good problems takes longer than building the engine | Settle the format in stage 1 and automate checks before writing the rest |
+| Writing good problems takes longer than building the engine | Format settled in stage 1; automated checks run before adding more |
 | Graders reject valid alternative fixes | Test behavior, not code structure, and require a second valid solution |
 | The first Python load is slow | Load packages only when a problem needs them, then cache them |
-| Large datasets exhaust browser memory | Keep datasets small, at about 20,000 rows or fewer |
+| Large datasets exhaust browser memory | Keep browser datasets small (~20,000 rows or fewer); offload larger/GPU runs to Colab/Kaggle |
