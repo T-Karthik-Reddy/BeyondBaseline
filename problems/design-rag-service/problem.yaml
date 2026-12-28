@@ -1,0 +1,18 @@
+slug: design-rag-service
+title: Constrained RAG Service Capacity Design
+track: design
+domain: ML System Design
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages: []
+seed: 505
+time_limit_ms: 2000
+estimated_minutes: 25
+tags:
+  - system-design
+  - rag
+  - capacity-planning
+  - latency
+entry_file: spec.json
+summary: Size a production hybrid RAG serving stack (vector RAM, QPS headroom, embedding storage, latency budget, and caching savings) under strict p99 and cost constraints.

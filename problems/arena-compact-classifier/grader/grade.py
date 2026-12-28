@@ -1,0 +1,76 @@
+import numpy as np
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+
+
+def _hidden_y_test(seed: int = 2026) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    n_train, n_test, d = 1600, 600, 8
+    X = rng.normal(0.0, 1.0, size=(n_train + n_test, d))
+    score = (
+        1.4 * X[:, 0] * X[:, 1]
+        + 1.1 * (X[:, 2] ** 2 - 1.0)
+        - 1.2 * X[:, 3]
+        + 0.9 * X[:, 4]
+        - 0.6 * X[:, 5] ** 2
+        - 1.9
+        + rng.normal(0.0, 0.35, size=(n_train + n_test,))
+    )
+    y = (score > 0.0).astype(np.int64)
+    return y[n_train:]
+
+
+def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) -> dict:
+    y_true = _hidden_y_test(seed)
+    preds = np.asarray(payload.get("preds", []), dtype=np.int64)
+    if preds.shape != y_true.shape:
+        return {
+            "passed": False,
+            "score": 0,
+            "summary": f"Shape mismatch: got {preds.shape}, expected {y_true.shape}",
+            "checks": [{"id": "shape", "name": "Prediction shape", "passed": False, "message": "Wrong prediction length"}],
+            "metrics": {"f1": 0.0, "recall": 0.0, "precision": 0.0, "accuracy": 0.0, "model_size_kb": 9999.0, "latency_ratio": 99.0, "pareto_score": 0.0, "tier": "below-pass"},
+        }
+
+    f1 = float(f1_score(y_true, preds, zero_division=0))
+    acc = float(accuracy_score(y_true, preds))
+    prec = float(precision_score(y_true, preds, zero_division=0))
+    rec = float(recall_score(y_true, preds, zero_division=0))
+    model_kb = max(0.01, float(payload.get("model_bytes", 9999999)) / 1024.0)
+    elapsed_ms = float(payload.get("elapsed_ms", 100.0))
+    base_ms = max(1.0, float(ref_elapsed_ms if ref_elapsed_ms else elapsed_ms))
+    latency_ratio = elapsed_ms / base_ms
+
+    # Composite multi-objective Pareto score (0 - 100)
+    f1_part = np.clip((f1 - 0.5) / 0.45, 0.0, 1.0) * 55.0
+    rec_part = np.clip((rec - 0.5) / 0.45, 0.0, 1.0) * 20.0
+    size_part = np.clip(1.0 - (np.log10(max(model_kb, 1.0)) / np.log10(500.0)), 0.0, 1.0) * 15.0
+    lat_part = np.clip(1.0 - max(0.0, latency_ratio - 0.8) / 3.0, 0.0, 1.0) * 10.0
+    pareto_score = float(round(f1_part + rec_part + size_part + lat_part, 1))
+
+    checks = [
+        {"id": "f1", "name": "F1 score >= 0.81 (Gold >= 0.86)", "passed": f1 >= 0.81, "message": f"F1={f1:.3f}"},
+        {"id": "recall", "name": "Recall >= 0.78 (Gold >= 0.84)", "passed": rec >= 0.78, "message": f"Recall={rec:.3f}"},
+        {"id": "size", "name": "Model size <= 250 KB (Gold <= 25 KB)", "passed": model_kb <= 250.0, "message": f"{model_kb:.1f} KB"},
+        {"id": "latency", "name": "Latency ratio <= 4.0x ref (Gold <= 1.5x)", "passed": latency_ratio <= 4.0, "message": f"{latency_ratio:.2f}x ref"},
+    ]
+    all_pass = all(c["passed"] for c in checks)
+    is_gold = all_pass and f1 >= 0.86 and rec >= 0.84 and model_kb <= 25.0 and latency_ratio <= 1.5
+    tier = "gold" if is_gold else ("pass" if all_pass else "baseline")
+
+    return {
+        "passed": all_pass,
+        "score": round(pareto_score),
+        "summary": f"Tier: {tier.upper()} · F1={f1:.3f} · {model_kb:.1f} KB · Pareto {pareto_score}/100",
+        "checks": checks,
+        "metrics": {
+            "f1": f1,
+            "accuracy": acc,
+            "precision": prec,
+            "recall": rec,
+            "model_size_kb": round(model_kb, 2),
+            "elapsed_ms": round(elapsed_ms, 2),
+            "latency_ratio": round(latency_ratio, 2),
+            "pareto_score": pareto_score,
+            "tier": tier,
+        },
+    }

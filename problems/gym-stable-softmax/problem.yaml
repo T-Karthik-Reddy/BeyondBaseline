@@ -1,0 +1,19 @@
+slug: gym-stable-softmax
+title: Stable Softmax & Cross-Entropy
+track: gym
+domain: Generative AI & LLMs
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 42
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - numerical-stability
+  - softmax
+  - cross-entropy
+  - gradients
+entry_file: solution.py
+summary: Implement numerically stable row-wise softmax, cross-entropy loss, and its gradient with respect to logits without overflow or log(0) NaNs.

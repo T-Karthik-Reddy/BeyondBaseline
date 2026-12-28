@@ -1,0 +1,19 @@
+slug: gym-layer-norm
+title: Layer Normalization (Forward & Affine)
+track: gym
+domain: Deep Learning
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 303
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - layer-norm
+  - transformers
+  - normalization
+  - invariants
+entry_file: solution.py
+summary: Implement LayerNorm over the last dimension with learnable gamma/beta affine parameters, epsilon guard, and zero-variance stability.

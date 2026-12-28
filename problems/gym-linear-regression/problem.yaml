@@ -1,0 +1,19 @@
+slug: gym-linear-regression
+title: Linear Regression with Gradient Descent
+track: gym
+domain: ML Fundamentals
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 101
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - regression
+  - gradient-descent
+  - mse
+  - optimization
+entry_file: solution.py
+summary: Implement vectorized MSE loss, analytical gradients, and batch gradient descent training for linear regression using NumPy only.
