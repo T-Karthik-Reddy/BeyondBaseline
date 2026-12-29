@@ -42,7 +42,8 @@ export function gradeSystemDesign(
     message: tradeoffOk
       ? spec.tradeoff_question.explanation
       : selectedOption
-      ? 'Reconsider how quantization + rescoring fits an 8 GB RAM cap without hurting recall.'
+      ? spec.tradeoff_question.wrong_hint ||
+        'Not optimal for the given latency, memory, and reliability constraints — review the assumptions and try another option.'
       : 'Select an architecture option',
   });
 

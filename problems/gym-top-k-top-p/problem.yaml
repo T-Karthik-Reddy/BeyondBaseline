@@ -1,0 +1,19 @@
+slug: gym-top-k-top-p
+title: Top-K & Top-P (Nucleus) Sampling
+track: gym
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 504
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - sampling
+  - top-k
+  - top-p
+  - temperature
+entry_file: solution.py
+summary: Implement temperature scaling, top-k filtering, nucleus (top-p) truncation keeping at least one token, and probability renormalization.

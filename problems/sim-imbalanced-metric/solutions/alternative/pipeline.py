@@ -1,0 +1,56 @@
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score
+
+import data_gen
+import splitter
+import threshold
+
+
+def train_and_tune(train_df, val_df, seed: int = 303, max_alert_rate: float = 0.08) -> dict:
+    cols = list(data_gen.FEATURE_COLS)
+    X_train = train_df[cols].to_numpy(dtype=np.float64)
+    y_train = train_df["is_fraud"].to_numpy(dtype=np.int64)
+    X_val = val_df[cols].to_numpy(dtype=np.float64)
+    y_val = val_df["is_fraud"].to_numpy(dtype=np.int64)
+
+    clf = RandomForestClassifier(
+        n_estimators=120,
+        max_depth=6,
+        class_weight="balanced_subsample",
+        random_state=seed,
+    )
+    clf.fit(X_train, y_train)
+
+    val_probs = clf.predict_proba(X_val)[:, 1]
+    chosen_t = threshold.select_threshold(y_val, val_probs, max_alert_rate=max_alert_rate)
+    return {
+        "model": clf,
+        "threshold": float(chosen_t),
+        "val_probs": val_probs,
+    }
+
+
+def fit_and_evaluate(df, seed: int = 303, max_alert_rate: float = 0.08) -> dict:
+    train_df, val_df, test_df = splitter.split_data(df, seed=seed)
+    res = train_and_tune(train_df, val_df, seed=seed, max_alert_rate=max_alert_rate)
+    clf = res["model"]
+    t = res["threshold"]
+
+    cols = list(data_gen.FEATURE_COLS)
+    X_test = test_df[cols].to_numpy(dtype=np.float64)
+    y_test = test_df["is_fraud"].to_numpy(dtype=np.int64)
+    test_probs = clf.predict_proba(X_test)[:, 1]
+    preds = (test_probs >= t).astype(np.int64)
+
+    return {
+        "model": clf,
+        "threshold": t,
+        "train_df": train_df,
+        "val_df": val_df,
+        "test_df": test_df,
+        "accuracy": float(accuracy_score(y_test, preds)),
+        "precision": float(precision_score(y_test, preds, zero_division=0)),
+        "recall": float(recall_score(y_test, preds, zero_division=0)),
+        "alert_rate": float(np.mean(preds)),
+    }

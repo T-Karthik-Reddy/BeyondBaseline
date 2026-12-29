@@ -1,0 +1,18 @@
+slug: gym-bpe-tokenizer
+title: Byte-Pair Encoding (BPE) Tokenizer
+track: gym
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages: []
+seed: 503
+time_limit_ms: 8000
+estimated_minutes: 25
+tags:
+  - tokenization
+  - bpe
+  - llm
+  - strings
+entry_file: solution.py
+summary: Implement deterministic BPE merge training (with deterministic tie-breaking) and token encoding/decoding in pure Python.

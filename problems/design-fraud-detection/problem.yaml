@@ -1,0 +1,20 @@
+slug: design-fraud-detection
+title: Low-Latency Payment Fraud Detection Stack
+track: design
+domain: ML System Design
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages: []
+seed: 707
+time_limit_ms: 2000
+estimated_minutes: 30
+visualizer: pr-threshold
+tags:
+  - system-design
+  - fraud-detection
+  - precision-recall
+  - latency
+  - drift
+entry_file: spec.json
+summary: Size a real-time payment fraud scoring stack (peak TPS, stateful velocity RAM, model latency budget, daily manual review alerts, analyst headcount, and daily false-positive cost) under a 50 ms p99 checkout cap.

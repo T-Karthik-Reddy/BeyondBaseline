@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    { "label": "Daily Payment Volume", "value": "17,280,000 tx/day (4x flash-sale peak burst)" },
+    { "label": "Velocity State Store", "value": "80,000,000 active cards × 256 bytes/card (incl. index)" },
+    { "label": "Checkout p99 Latency Cap", "value": "50 ms (5 ms GW + 12 ms store + 8 ms rules + 5 ms net)" },
+    { "label": "Manual Review Flag Rate", "value": "0.05% (0.0005) of daily transactions" },
+    { "label": "Analyst Throughput", "value": "160 alerts / analyst / day" },
+    { "label": "False-Positive Rate & Cost", "value": "75% of flagged alerts are false positives at $4.00/FP" }
+  ],
+  "fields": [
+    {
+      "id": "peak_tps",
+      "label": "Peak Burst Transaction Rate",
+      "unit": "TPS",
+      "expected": 800,
+      "tolerance_pct": 5,
+      "formula": "(17,280,000 / 86,400) * 4"
+    },
+    {
+      "id": "velocity_state_ram_gb",
+      "label": "In-Memory Velocity Feature Store RAM",
+      "unit": "GB",
+      "expected": 20.48,
+      "tolerance_pct": 10,
+      "formula": "80,000,000 * 256 / 1e9 (or / 1024^3 = 19.07 GiB)"
+    },
+    {
+      "id": "model_budget_ms",
+      "label": "Remaining ML Scoring Latency Budget",
+      "unit": "ms",
+      "expected": 20,
+      "tolerance_pct": 5,
+      "formula": "50 - (5 + 12 + 8 + 5)"
+    },
+    {
+      "id": "daily_manual_alerts",
+      "label": "Daily Manual Review Queue Volume",
+      "unit": "alerts/day",
+      "expected": 8640,
+      "tolerance_pct": 5,
+      "formula": "17,280,000 * 0.0005"
+    },
+    {
+      "id": "analyst_headcount",
+      "label": "Required Daily Fraud Analyst Capacity",
+      "unit": "analysts",
+      "expected": 54,
+      "tolerance_pct": 10,
+      "formula": "daily_manual_alerts / 160"
+    },
+    {
+      "id": "expected_fp_cost_usd",
+      "label": "Daily Expected False-Positive Cost",
+      "unit": "USD/day",
+      "expected": 25920,
+      "tolerance_pct": 8,
+      "formula": "daily_manual_alerts * 0.75 * 4.0"
+    }
+  ],
+  "tradeoff_question": {
+    "id": "weekend_drift_strategy",
+    "prompt": "Mid-session constraint shift: Severe weekend merchant-category drift spikes false positives by 3x while the 50 ms checkout p99 cap remains fixed. Which serving architecture handles drift without breaching latency?",
+    "options": [
+      { "id": "sync-deep-ensemble", "label": "Run a 12-model synchronous Transformer + GNN ensemble inline on every checkout request" },
+      { "id": "fast-gbdt-shadow-calib", "label": "Keep a fast calibrated GBDT/linear scorer inline (< 20 ms), run a heavier model asynchronously in shadow/post-auth review, and dynamically recalibrate thresholds per traffic segment" },
+      { "id": "disable-threshold", "label": "Disable fraud scoring on weekends and allow all transactions unconditionally" },
+      { "id": "weekly-manual-csv", "label": "Export weekend logs on Monday morning and manually block top 10 merchants" }
+    ],
+    "correct_option": "fast-gbdt-shadow-calib",
+    "wrong_hint": "Think about how to preserve the 50 ms inline p99 SLA while adapting decision thresholds and catching complex drift patterns asynchronously.",
+    "explanation": "A compact inline GBDT/linear scorer stays well under the 20 ms model budget, while dynamic segment threshold calibration bounds false positives and an asynchronous heavy shadow model informs post-auth holds and retraining."
+  }
+}

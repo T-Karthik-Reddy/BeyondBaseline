@@ -36,6 +36,55 @@ export interface DesignTradeoff {
   options: { id: string; label: string }[];
   correct_option: string;
   explanation: string;
+  wrong_hint?: string;
+}
+
+export interface ParetoReferencePoint {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  latencyRatio: number;
+  tier: 'baseline' | 'reference';
+}
+
+export interface ParetoConfig {
+  xKey: string;
+  xLabel: string;
+  yKey: string;
+  yLabel: string;
+  xMin: number;
+  xMax: number;
+  xLog?: boolean;
+  yMin: number;
+  yMax: number;
+  goldXMax: number;
+  goldYMin: number;
+  references: ParetoReferencePoint[];
+}
+
+export type VisualizerKind =
+  | 'gradient-flow'
+  | 'bias-variance'
+  | 'loss-landscape'
+  | 'pr-threshold'
+  | 'token-boundaries';
+
+export interface ConceptVisualizerProps {
+  kind: VisualizerKind;
+  compact?: boolean;
+}
+
+export interface DataPreviewResult {
+  ok: boolean;
+  columns: string[];
+  dtypes: Record<string, string>;
+  rows: Record<string, unknown>[];
+  shape: [number, number];
+  missingPct: Record<string, number>;
+  classBalance?: Record<string, number>;
+  note?: string;
+  error?: string;
 }
 
 export interface DesignSpec {
@@ -61,6 +110,9 @@ export interface Problem {
   diagnosis_file?: string;
   diagnosis_items?: DiagnosisItem[];
   constraint_shift?: ConstraintShiftSpec;
+  pareto_config?: ParetoConfig;
+  visualizer?: VisualizerKind;
+  dataset_preview?: { columns: string[]; sample_code?: string; description: string };
   summary: string;
   statement: string;
   hints: string;
@@ -109,6 +161,14 @@ export interface GradeResult {
   source?: 'pyodide' | 'design-calc' | 'colab-kaggle';
 }
 
+export interface ReproducibilityMetadata {
+  seed: number;
+  artifactHash: string;
+  runtimeLabel: string;
+  packages: string[];
+  pythonVersion?: string;
+}
+
 export interface SubmissionRecord {
   id: string;
   problemSlug: string;
@@ -121,6 +181,7 @@ export interface SubmissionRecord {
   diagnosisKillRate?: number;
   metrics?: Record<string, number | string | boolean>;
   source: 'pyodide' | 'design-calc' | 'colab-kaggle';
+  reproducibility?: ReproducibilityMetadata;
 }
 
 export interface ProblemProgress {
@@ -158,10 +219,106 @@ export interface AppSettings {
   github: GitHubSyncConfig;
 }
 
+export interface EloEntry {
+  id: string;
+  timestamp: string;
+  problemSlug: string;
+  track: Track;
+  ratingBefore: number;
+  ratingAfter: number;
+  delta: number;
+  tier: 'Bronze' | 'Silver' | 'Gold' | 'Platinum';
+  score: number;
+}
+
+export interface ExperimentRecord {
+  id: string;
+  labType: 'ml-playground' | 'ablation' | 'statistics' | 'rag' | 'agent' | 'transformer';
+  title: string;
+  timestamp: string;
+  seed: number;
+  config: Record<string, unknown>;
+  metrics: Record<string, number | string | boolean>;
+  notes?: string;
+}
+
+export interface FlashcardProgress {
+  cardId: string;
+  intervalDays: number;
+  easeFactor: number;
+  repetitions: number;
+  dueAt: string;
+  lastReviewedAt: string;
+}
+
+export interface ProjectWorkspace {
+  id: string;
+  title: string;
+  description: string;
+  updatedAt: string;
+  files: Record<string, string>;
+  entryFile: string;
+  packages: string[];
+  lastOutput?: {
+    stdout: string;
+    stderr: string;
+    elapsedMs: number;
+    seed: number;
+    artifactHash: string;
+  };
+}
+
+export interface InterviewSession {
+  id: string;
+  timestamp: string;
+  mode: AiPolicy;
+  durationSec: number;
+  elapsedSec: number;
+  items: {
+    kind: 'triage' | 'problem' | 'drill';
+    id: string;
+    title: string;
+    score: number;
+    maxScore: number;
+  }[];
+  totalScore: number;
+}
+
+export type DrillKind = 'sql-ml' | 'python-ml';
+
+export interface DrillItem {
+  slug: string;
+  title: string;
+  kind: DrillKind;
+  difficulty: Difficulty;
+  domain: string;
+  packages: string[];
+  seed: number;
+  time_limit_ms: number;
+  summary: string;
+  promptMarkdown: string;
+  schemaPreview?: {
+    table: string;
+    columns: { name: string; type: string }[];
+    sampleRows: Record<string, unknown>[];
+  }[];
+  starterCode: string;
+  referenceCode: string;
+  extractCode: string;
+  gradeCode: string;
+  editorialMarkdown: string;
+}
+
 export interface ExportBundle {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   exportedAt: string;
   progress: Record<string, ProblemProgress>;
   workspaces: Record<string, Record<string, string>>;
   submissions: SubmissionRecord[];
+  experiments?: ExperimentRecord[];
+  flashcards?: Record<string, FlashcardProgress>;
+  projects?: ProjectWorkspace[];
+  interviews?: InterviewSession[];
+  eloHistory?: EloEntry[];
+  drillProgress?: Record<string, ProblemProgress>;
 }

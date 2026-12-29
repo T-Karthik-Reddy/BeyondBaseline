@@ -1,4 +1,11 @@
-import type { CheckResult, DiagnosisResult, GradeResult, Problem } from '../types';
+import type {
+  CheckResult,
+  DataPreviewResult,
+  DiagnosisResult,
+  DrillItem,
+  GradeResult,
+  Problem,
+} from '../types';
 
 export type EnginePhase =
   | 'idle'
@@ -13,11 +20,41 @@ export interface EngineStatusListener {
   (phase: EnginePhase, detail: string): void;
 }
 
+export interface RunSnippetResult {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+  elapsedMs: number;
+  timedOut?: boolean;
+  previewRows?: Record<string, unknown>[];
+  columns?: string[];
+}
+
 interface PendingCall {
   resolve: (value: Record<string, unknown>) => void;
   reject: (err: Error) => void;
   timer: ReturnType<typeof setTimeout>;
   onStatus?: EngineStatusListener;
+}
+
+function formatTableStdout(columns: string[], rows: Record<string, unknown>[]): string {
+  if (columns.length === 0) return '(0 columns returned)';
+  const shown = rows.slice(0, 20);
+  const widths = columns.map((c) => {
+    let w = c.length;
+    for (const r of shown) {
+      w = Math.max(w, String(r[c] ?? 'NULL').length);
+    }
+    return Math.min(w, 32);
+  });
+  const pad = (s: string, w: number) => (s.length > w ? `${s.slice(0, w - 1)}…` : s.padEnd(w));
+  const header = columns.map((c, i) => pad(c, widths[i])).join(' | ');
+  const sep = widths.map((w) => '-'.repeat(w)).join('-+-');
+  const body = shown.map((r) =>
+    columns.map((c, i) => pad(String(r[c] ?? 'NULL'), widths[i])).join(' | ')
+  );
+  const suffix = rows.length > 20 ? `\n... (${rows.length - 20} more rows)` : '';
+  return `${header}\n${sep}\n${body.join('\n')}${suffix}`;
 }
 
 class DualWorkerEngine {
@@ -74,6 +111,17 @@ class DualWorkerEngine {
         } else {
           call.resolve(msg);
         }
+      };
+      this.workerB.onerror = (ev) => {
+        if (this.workerB) {
+          this.workerB.terminate();
+          this.workerB = null;
+        }
+        for (const [, call] of this.pendingB) {
+          clearTimeout(call.timer);
+          call.reject(new Error(`Worker B crashed: ${ev.message || 'unknown error'}`));
+        }
+        this.pendingB.clear();
       };
     }
     return this.workerB;
@@ -141,9 +189,14 @@ class DualWorkerEngine {
     indexUrl: string,
     timeoutMultiplier: number,
     onStatus?: EngineStatusListener
-  ): Promise<{ ok: boolean; stdout: string; stderr: string; elapsedMs: number; timedOut?: boolean }> {
-    const limit = Math.max(2000, Math.round(problem.time_limit_ms * timeoutMultiplier));
+  ): Promise<RunSnippetResult> {
+    const execLimit = Math.max(2000, Math.round(problem.time_limit_ms * timeoutMultiplier));
     try {
+      await this.callA(
+        { type: 'warmup', indexUrl, packages: problem.packages },
+        90000,
+        onStatus
+      );
       const res = await this.callA(
         {
           type: 'run',
@@ -152,8 +205,7 @@ class DualWorkerEngine {
           files,
           entryFile,
         },
-        // Give generous first-load time by checking timeout inside a separate phase or allowing 60s when cold
-        Math.max(limit, 30000),
+        execLimit,
         onStatus
       );
       onStatus?.('ready', 'Finished');
@@ -165,9 +217,323 @@ class DualWorkerEngine {
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      const timedOut = message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
+      const timedOut =
+        message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
       onStatus?.('error', message);
       return { ok: false, stdout: '', stderr: message, elapsedMs: 0, timedOut };
+    }
+  }
+
+  public async runSnippet(
+    files: Record<string, string>,
+    entryFile: string,
+    packages: string[],
+    indexUrl: string,
+    timeoutMs: number,
+    onStatus?: EngineStatusListener
+  ): Promise<RunSnippetResult> {
+    const execLimit = Math.max(2000, timeoutMs);
+    try {
+      await this.callA(
+        { type: 'warmup', indexUrl, packages },
+        90000,
+        onStatus
+      );
+      const res = await this.callA(
+        {
+          type: 'run',
+          indexUrl,
+          packages,
+          files,
+          entryFile,
+        },
+        execLimit,
+        onStatus
+      );
+      onStatus?.('ready', 'Finished');
+      return {
+        ok: Boolean(res.ok),
+        stdout: String(res.stdout || ''),
+        stderr: String(res.stderr || ''),
+        elapsedMs: Number(res.elapsedMs || 0),
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const timedOut =
+        message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
+      onStatus?.('error', message);
+      return { ok: false, stdout: '', stderr: message, elapsedMs: 0, timedOut };
+    }
+  }
+
+  public async previewData(
+    problem: Problem,
+    files: Record<string, string>,
+    indexUrl: string,
+    onStatus?: EngineStatusListener
+  ): Promise<DataPreviewResult> {
+    try {
+      await this.callA(
+        { type: 'warmup', indexUrl, packages: problem.packages },
+        90000,
+        onStatus
+      );
+      const res = await this.callA(
+        {
+          type: 'preview_data',
+          indexUrl,
+          packages: problem.packages,
+          files,
+          sampleCode: problem.dataset_preview?.sample_code,
+          seed: problem.seed,
+          columns: problem.dataset_preview?.columns,
+        },
+        Math.max(10000, problem.time_limit_ms),
+        onStatus
+      );
+      onStatus?.('ready', 'Preview ready');
+      const preview = res.preview as DataPreviewResult | undefined;
+      if (!preview) {
+        return {
+          ok: false,
+          columns: [],
+          dtypes: {},
+          rows: [],
+          shape: [0, 0],
+          missingPct: {},
+          error: 'No preview data returned from worker.',
+        };
+      }
+      return {
+        ...preview,
+        rows: (preview.rows || []).slice(0, 15),
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      onStatus?.('error', message);
+      return {
+        ok: false,
+        columns: [],
+        dtypes: {},
+        rows: [],
+        shape: [0, 0],
+        missingPct: {},
+        error: message,
+      };
+    }
+  }
+
+  public async runDrill(
+    drill: DrillItem,
+    code: string,
+    indexUrl: string,
+    timeoutMultiplier: number,
+    onStatus?: EngineStatusListener
+  ): Promise<RunSnippetResult> {
+    const execLimit = Math.max(2000, Math.round(drill.time_limit_ms * timeoutMultiplier));
+    try {
+      await this.callA(
+        { type: 'warmup', indexUrl, packages: drill.packages },
+        90000,
+        onStatus
+      );
+      if (drill.kind === 'python-ml') {
+        const res = await this.callA(
+          {
+            type: 'run',
+            indexUrl,
+            packages: drill.packages,
+            files: { 'solution.py': code },
+            entryFile: 'solution.py',
+          },
+          execLimit,
+          onStatus
+        );
+        onStatus?.('ready', 'Finished');
+        return {
+          ok: Boolean(res.ok),
+          stdout: String(res.stdout || ''),
+          stderr: String(res.stderr || ''),
+          elapsedMs: Number(res.elapsedMs || 0),
+        };
+      }
+
+      const res = await this.callA(
+        {
+          type: 'extract',
+          indexUrl,
+          packages: drill.packages,
+          files: { 'query.sql': code },
+          extractCode: drill.extractCode,
+          seed: drill.seed,
+        },
+        execLimit,
+        onStatus
+      );
+      onStatus?.('ready', res.ok ? 'Query finished' : 'Query error');
+      const payload = (res.payload || {}) as Record<string, unknown>;
+      const rawRows = Array.isArray(payload.rows) ? payload.rows : [];
+      const rawCols = Array.isArray(payload.columns)
+        ? payload.columns.map(String)
+        : rawRows.length > 0 && typeof rawRows[0] === 'object' && rawRows[0] !== null
+        ? Object.keys(rawRows[0] as Record<string, unknown>)
+        : [];
+      const previewRows: Record<string, unknown>[] = rawRows.map((row) => {
+        if (Array.isArray(row)) {
+          const obj: Record<string, unknown> = {};
+          rawCols.forEach((c, idx) => {
+            obj[c] = row[idx];
+          });
+          return obj;
+        }
+        return (row && typeof row === 'object' ? row : { value: row }) as Record<string, unknown>;
+      });
+      const tableText = rawCols.length > 0 ? formatTableStdout(rawCols, previewRows) : '';
+      const stdoutCombined = [String(res.stdout || '').trim(), tableText].filter(Boolean).join('\n');
+      return {
+        ok: Boolean(res.ok),
+        stdout: stdoutCombined,
+        stderr: String(res.stderr || payload.error || ''),
+        elapsedMs: Number(payload.elapsed_ms ?? res.elapsedMs ?? 0),
+        previewRows,
+        columns: rawCols,
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const timedOut =
+        message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
+      onStatus?.('error', message);
+      return { ok: false, stdout: '', stderr: message, elapsedMs: 0, timedOut };
+    }
+  }
+
+  public async submitDrill(
+    drill: DrillItem,
+    code: string,
+    indexUrl: string,
+    timeoutMultiplier: number,
+    onStatus?: EngineStatusListener
+  ): Promise<GradeResult> {
+    const execLimit = Math.max(2000, Math.round(drill.time_limit_ms * timeoutMultiplier));
+    const entryName = drill.kind === 'sql-ml' ? 'query.sql' : 'solution.py';
+    try {
+      await this.callA(
+        { type: 'warmup', indexUrl, packages: drill.packages },
+        90000,
+        onStatus
+      );
+
+      const cacheKey = `drill:${drill.slug}`;
+      let refElapsedMs = this.refTimingCache.get(cacheKey) ?? null;
+      if (refElapsedMs === null && drill.referenceCode) {
+        onStatus?.('running', 'Benchmarking drill reference...');
+        const refRes = await this.callA(
+          {
+            type: 'extract',
+            indexUrl,
+            packages: drill.packages,
+            files: { [entryName]: drill.referenceCode },
+            extractCode: drill.extractCode,
+            seed: drill.seed,
+          },
+          Math.max(execLimit, 15000),
+          onStatus
+        );
+        const refPayload = refRes.payload as Record<string, unknown> | null;
+        refElapsedMs = Number(refPayload?.elapsed_ms ?? refRes.elapsedMs ?? 1);
+        this.refTimingCache.set(cacheKey, Math.max(0.5, refElapsedMs));
+      }
+
+      onStatus?.('running', 'Running drill submission in Worker A...');
+      const userRes = await this.callA(
+        {
+          type: 'extract',
+          indexUrl,
+          packages: drill.packages,
+          files: { [entryName]: code },
+          extractCode: drill.extractCode,
+          seed: drill.seed,
+        },
+        execLimit,
+        onStatus
+      );
+
+      if (!userRes.ok || userRes.payload === null || userRes.payload === undefined) {
+        onStatus?.('ready', 'Execution error');
+        return {
+          passed: false,
+          score: 0,
+          summary: 'Runtime error while running drill',
+          checks: [
+            {
+              id: 'runtime',
+              name: 'Drill executes cleanly',
+              passed: false,
+              message: String(userRes.stderr || 'Unknown execution error').slice(0, 260),
+            },
+          ],
+          metrics: {},
+          stdout: String(userRes.stdout || ''),
+          stderr: String(userRes.stderr || ''),
+          elapsedMs: Number(userRes.elapsedMs || 0),
+          source: 'pyodide',
+        };
+      }
+
+      const userPayload = userRes.payload as Record<string, unknown>;
+      const userMs = Number(userPayload.elapsed_ms ?? userRes.elapsedMs ?? 0);
+
+      onStatus?.('grading', 'Checking drill outputs in Worker B...');
+      const gradeWrap = await this.callB({
+        indexUrl,
+        packages: drill.packages,
+        gradeCode: drill.gradeCode,
+        payloadJson: JSON.stringify(userPayload),
+        seed: drill.seed,
+        refElapsedMs,
+      });
+      const gradeRes = gradeWrap.result as {
+        passed: boolean;
+        score: number;
+        summary: string;
+        checks: CheckResult[];
+        metrics: Record<string, number | string | boolean>;
+      };
+
+      onStatus?.('ready', gradeRes.passed ? 'All checks passed' : 'Checks finished');
+      return {
+        ...gradeRes,
+        stdout: String(userRes.stdout || ''),
+        stderr: String(userRes.stderr || ''),
+        elapsedMs: Math.round(userMs * 100) / 100,
+        refElapsedMs: refElapsedMs ? Math.round(refElapsedMs * 100) / 100 : undefined,
+        relativeSpeed: refElapsedMs
+          ? Math.round((userMs / Math.max(0.5, refElapsedMs)) * 100) / 100
+          : undefined,
+        source: 'pyodide',
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const timedOut =
+        message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
+      onStatus?.('error', message);
+      return {
+        passed: false,
+        score: 0,
+        summary: timedOut ? 'Time Limit Exceeded — Worker A terminated' : 'Execution error',
+        checks: [
+          {
+            id: timedOut ? 'timeout' : 'runtime',
+            name: timedOut ? 'Completed within time limit' : 'Engine execution',
+            passed: false,
+            message,
+          },
+        ],
+        metrics: {},
+        stderr: message,
+        timedOut,
+        source: 'pyodide',
+      };
     }
   }
 

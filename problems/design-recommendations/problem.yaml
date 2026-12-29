@@ -1,0 +1,20 @@
+slug: design-recommendations
+title: Real-Time Two-Tower Recommendation Stack
+track: design
+domain: ML System Design
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages: []
+seed: 606
+time_limit_ms: 2000
+estimated_minutes: 30
+visualizer: bias-variance
+tags:
+  - system-design
+  - recommendations
+  - two-tower
+  - capacity-planning
+  - latency
+entry_file: spec.json
+summary: Size a real-time two-tower retrieval and deep ranking recommendation stack (QPS, quantized item index RAM, candidate fan-out bandwidth, ranking latency budget, cache savings, and fleet cost) under an 80 ms p99 SLA.

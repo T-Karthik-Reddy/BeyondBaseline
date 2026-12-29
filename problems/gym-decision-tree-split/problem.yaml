@@ -1,0 +1,19 @@
+slug: gym-decision-tree-split
+title: Decision Tree Best Split (Gini)
+track: gym
+domain: ML Fundamentals
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 403
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - decision-tree
+  - gini
+  - cart
+  - information-gain
+entry_file: solution.py
+summary: Implement Gini impurity and exact CART best-split search across features and midpoints for binary classification using NumPy only.

@@ -1,0 +1,18 @@
+{
+  "name": "BeyondBaseline — Zero-Cost ML Engineering Workbench",
+  "short_name": "BeyondBaseline",
+  "description": "Offline-capable ML engineering gym, debugging flight simulator, system design workbench, interactive labs, and Pareto arena powered by your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

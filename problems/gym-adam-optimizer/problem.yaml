@@ -1,0 +1,19 @@
+slug: gym-adam-optimizer
+title: Adam Optimizer (with Bias Correction)
+track: gym
+domain: Deep Learning
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 405
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - adam
+  - optimization
+  - momentum
+  - bias-correction
+entry_file: solution.py
+summary: Implement a stateful Adam optimizer step with first/second moment tracking, bias correction, and Rosenbrock minimization test.

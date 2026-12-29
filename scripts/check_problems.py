@@ -80,33 +80,28 @@ def _extract_runner_code(extract_code: str, seed: int) -> str:
 
 
 def _diagnosis_runner_code(diag_file: str, slug: str) -> str:
-    if slug == "sim-target-leakage":
-        return (
-            "import json, sys\n"
-            "sys.path.insert(0, '.')\n"
-            "import data_gen, features, splitter, pipeline\n"
-            "import test_diagnosis\n"
-            "try:\n"
-            "    test_diagnosis.check_pipeline(data_gen.build_dataset, splitter.split_train_test, pipeline.fit_and_evaluate, features.FEATURE_COLS)\n"
-            "    print(json.dumps({'ok': True}))\n"
-            "except Exception as exc:\n"
-            "    print(json.dumps({'ok': False, 'error': str(exc)}))\n"
-        )
-    if slug == "sim-rag-retrieval":
-        return (
-            "import json, sys\n"
-            "sys.path.insert(0, '.')\n"
-            "from chunker import chunk_document\n"
-            "from retriever import Retriever\n"
-            "from cache import QueryCache\n"
-            "import test_diagnosis\n"
-            "try:\n"
-            "    test_diagnosis.check_rag(chunk_document, Retriever, QueryCache)\n"
-            "    print(json.dumps({'ok': True}))\n"
-            "except Exception as exc:\n"
-            "    print(json.dumps({'ok': False, 'error': str(exc)}))\n"
-        )
-    raise ValueError(f"Unknown diagnosis harness for {diag_file} in {slug}")
+    mod_name = Path(diag_file).stem
+    return (
+        "import json, sys\n"
+        "sys.path.insert(0, '.')\n"
+        f"import {mod_name} as _diag_mod\n"
+        "try:\n"
+        "    if hasattr(_diag_mod, 'run_diagnosis'):\n"
+        "        _diag_mod.run_diagnosis()\n"
+        f"    elif {slug!r} == 'sim-target-leakage':\n"
+        "        import data_gen, features, splitter, pipeline\n"
+        "        _diag_mod.check_pipeline(data_gen.build_dataset, splitter.split_train_test, pipeline.fit_and_evaluate, features.FEATURE_COLS)\n"
+        f"    elif {slug!r} == 'sim-rag-retrieval':\n"
+        "        from chunker import chunk_document\n"
+        "        from retriever import Retriever\n"
+        "        from cache import QueryCache\n"
+        "        _diag_mod.check_rag(chunk_document, Retriever, QueryCache)\n"
+        "    else:\n"
+        f"        raise ValueError('Unknown diagnosis harness for {diag_file} in {slug}')\n"
+        "    print(json.dumps({'ok': True}))\n"
+        "except Exception as exc:\n"
+        "    print(json.dumps({'ok': False, 'error': str(exc)}))\n"
+    )
 
 
 def check_problem(pdir: Path) -> list[str]:
@@ -191,6 +186,14 @@ def check_problem(pdir: Path) -> list[str]:
         ref_diag = _run_in_temp(ref_files, diag_script)
         if not ref_diag.get("ok"):
             errors.append(f"{slug}: reference diagnosis test FAILED on clean reference: {ref_diag}")
+
+        # Starter diagnosis test must pass on clean reference (valid naive smoke check, not broken stub)
+        starter_ref_diag = _run_in_temp(
+            {**ref_files, meta["diagnosis_file"]: workspace[meta["diagnosis_file"]]},
+            diag_script,
+        )
+        if not starter_ref_diag.get("ok"):
+            errors.append(f"{slug}: starter diagnosis test FAILED on clean reference: {starter_ref_diag}")
 
         # Starter diagnosis test must NOT kill all mutants
         starter_kills = 0

@@ -1,0 +1,32 @@
+slug: sim-silent-broadcasting
+title: Silent NumPy Broadcasting & Shape Collapse
+track: simulator
+domain: Deep Learning
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+seed: 202
+time_limit_ms: 10000
+estimated_minutes: 35
+tags:
+  - numpy
+  - broadcasting
+  - layer-norm
+  - residual-connections
+  - audit-the-ai
+entry_file: model.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+  - id: broadcast-residual
+    label: Mismatched (N,) and (N,1) shapes silently broadcast into an (N,N) loss matrix
+    file: losses.py
+  - id: wrong-norm-axis
+    label: LayerNorm reduces over batch axis 0 instead of feature axis -1
+    file: layers.py
+  - id: aliased-update
+    label: In-place mutation on an aliased array corrupts the residual skip tensor
+    file: model.py
+visualizer: gradient-flow
+summary: A NumPy residual training block raises zero exceptions yet trains on corrupted gradients and batch-dependent norms. Catch all 3 silent shape/aliasing mutants in test_diagnosis.py and repair the forward/loss modules.
