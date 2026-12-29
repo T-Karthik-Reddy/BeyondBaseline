@@ -1,0 +1,19 @@
+slug: gym-kmeans
+title: K-Means Clustering
+track: gym
+domain: ML Fundamentals
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 401
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - clustering
+  - kmeans
+  - lloyds-algorithm
+  - inertia
+entry_file: solution.py
+summary: Implement vectorized cluster assignment, centroid updates with empty-cluster handling, and Lloyd's K-Means loop minimizing inertia using NumPy only.

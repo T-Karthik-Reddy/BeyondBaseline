@@ -1,0 +1,19 @@
+slug: gym-pca
+title: Principal Component Analysis (PCA)
+track: gym
+domain: ML Fundamentals
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 402
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - pca
+  - svd
+  - dimensionality-reduction
+  - variance
+entry_file: solution.py
+summary: Implement centered PCA fit, transform, inverse_transform, and explained variance ratio using SVD or eigendecomposition in NumPy.

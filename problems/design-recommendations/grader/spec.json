@@ -1,0 +1,74 @@
+{
+  "assumptions": [
+    { "label": "Daily Traffic", "value": "43,200,000 requests/day (3x peak burst)" },
+    { "label": "Feed Cache Hit Rate", "value": "30% of peak traffic" },
+    { "label": "Active Item Catalog", "value": "25,000,000 items" },
+    { "label": "Item Embedding", "value": "128-dim int8 (1 byte/dim) + 1.25x ANN overhead" },
+    { "label": "Candidate Fan-Out", "value": "500 candidates/req × 32 bytes/candidate" },
+    { "label": "End-to-End p99 SLA", "value": "80 ms (6 ms GW + 16 ms user tower + 18 ms ANN + 10 ms net)" },
+    { "label": "Replica Capacity & Cost", "value": "150 uncached QPS/replica at $240/month" }
+  ],
+  "fields": [
+    {
+      "id": "user_qps",
+      "label": "Peak User Request QPS (3x burst)",
+      "unit": "QPS",
+      "expected": 1500,
+      "tolerance_pct": 5,
+      "formula": "(43,200,000 / 86,400) * 3"
+    },
+    {
+      "id": "item_index_ram_gb",
+      "label": "Quantized Item ANN Index RAM",
+      "unit": "GB",
+      "expected": 4.0,
+      "tolerance_pct": 10,
+      "formula": "25,000,000 * 128 * 1 * 1.25 / 1e9 (or / 1024^3 = 3.73 GiB)"
+    },
+    {
+      "id": "candidate_bandwidth_mbps",
+      "label": "Candidate Retrieval Network Bandwidth",
+      "unit": "Mbps",
+      "expected": 134.4,
+      "tolerance_pct": 10,
+      "formula": "uncached_qps * 500 * 32 * 8 / 1e6"
+    },
+    {
+      "id": "ranking_compute_ms",
+      "label": "Remaining Deep Ranking Latency Budget",
+      "unit": "ms",
+      "expected": 30,
+      "tolerance_pct": 5,
+      "formula": "80 - (6 + 16 + 18 + 10)"
+    },
+    {
+      "id": "cache_saved_qps",
+      "label": "QPS Saved by Feed Cache (30%)",
+      "unit": "QPS",
+      "expected": 450,
+      "tolerance_pct": 5,
+      "formula": "user_qps * 0.30"
+    },
+    {
+      "id": "monthly_fleet_usd",
+      "label": "Monthly Serving Fleet Cost",
+      "unit": "USD",
+      "expected": 1680,
+      "tolerance_pct": 10,
+      "formula": "(uncached_qps / 150) * 240"
+    }
+  ],
+  "tradeoff_question": {
+    "id": "cold_start_strategy",
+    "prompt": "Mid-session requirement shift: 50,000 new items arrive per hour and must appear in recommendations within 60 seconds while keeping p99 <= 80 ms. Which architecture handles cold-start and index freshness best?",
+    "options": [
+      { "id": "hourly-rebuild", "label": "Rebuild the entire 25M-item ANN graph from scratch every hour and swap clusters" },
+      { "id": "stream-upsert-fallback", "label": "Stream incremental item-tower embeddings into an appendable ANN delta index + blend a lightweight content/popularity fallback lane before the ranker" },
+      { "id": "sync-user-retrain", "label": "Retrain both user and item towers synchronously inside the request path whenever a new item is published" },
+      { "id": "drop-ranker", "label": "Eliminate the deep ranker and serve random new items directly from the gateway cache" }
+    ],
+    "correct_option": "stream-upsert-fallback",
+    "wrong_hint": "Consider how to keep new items discoverable within 60 seconds without rebuilding a 25M-item index or blocking the 80 ms p99 request path.",
+    "explanation": "Streaming incremental item-tower encodings into an appendable ANN delta buffer (periodically merged) avoids costly full-graph rebuilds, while a content/popularity cold-start lane supplies initial candidates until engagement signals accumulate."
+  }
+}

@@ -86,6 +86,9 @@ function main() {
 
     problems.push({
       ...meta,
+      ...(meta.pareto_config !== undefined ? { pareto_config: meta.pareto_config } : {}),
+      ...(meta.dataset_preview !== undefined ? { dataset_preview: meta.dataset_preview } : {}),
+      ...(meta.visualizer !== undefined ? { visualizer: meta.visualizer } : {}),
       statement,
       hints,
       editorial,

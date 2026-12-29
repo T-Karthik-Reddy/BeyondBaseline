@@ -1,0 +1,19 @@
+slug: gym-kv-cache
+title: KV-Cache Equivalence
+track: gym
+domain: Generative AI & LLMs
+difficulty: hard
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 502
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - kv-cache
+  - inference
+  - transformers
+  - equivalence
+entry_file: solution.py
+summary: Implement incremental single-token causal attention with a key-value cache that produces outputs identical to full recomputation.

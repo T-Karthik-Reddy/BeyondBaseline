@@ -4,7 +4,7 @@ BeyondBaseline is a zero-cost, local-first practice site for machine learning en
 
 > **Zero-Cost Goal:** Learning should not come at a cost. BeyondBaseline runs entirely on the learner's own device, stores progress in IndexedDB and optionally the learner's **own GitHub repo/Gist**, and offloads heavy CPU/GPU workloads to the learner's **own Google Colab or Kaggle** notebooks—with no mandatory account, server, Docker, database, or cloud GPU billing.
 
-> **Current Snapshot (`main` at `bbe83d8`):** Working end-to-end workbench deployed as a static site (Vite + React + TypeScript + Tailwind v4), Dual-Worker Pyodide engine, BYO-GitHub Sync, Colab/Kaggle `.ipynb` + receipt export/import, and **8 of 30 `PLAN.md` launch problems** verified by `scripts/check_problems.py` and live Chrome QA.
+> **Current Snapshot (`main`):** Working end-to-end workbench deployed as a static site (Vite + React + TypeScript + Tailwind v4), Dual-Worker Pyodide engine, BYO-GitHub Sync, Colab/Kaggle `.ipynb` + receipt export/import, and **25 validated problems** (**Gym 14/14**, **System Design 3/3**, **Flight Simulator 7**, **Arena 1**) passing `scripts/check_problems.py`.
 
 ---
 
@@ -48,14 +48,14 @@ Pyodide does not include PyTorch, so browser-graded problems use NumPy and sciki
 
 ### 2. The Three Tracks, Formats & Launch Content (Blueprint §§2, 4, 5, 10)
 
-Current total: **8 of 30 `PLAN.md` launch problems** (Blueprint MVP targets **45–55** across a **170+ topic** expandable schema).
+Current total: **25 validated problems** (Blueprint MVP targets **45–55** across a **170+ topic** expandable schema).
 
 | Track / Format | Status | Built | Remaining |
 |---|---|---|---|
-| **Track 1: The Gym** (Closed-book from-scratch) | 🟡 4 / 14 | Stable Softmax & CE, Linear Regression (GD), Logistic Regression (BCE+L2), LayerNorm | 10 more in `PLAN.md` + additional DL/CV/SQL/Python-for-ML drills from Blueprint |
-| **Track 2: Flight Simulator** (Multi-file debugging & Audit the AI) | 🟡 2 / 10 | *The 99% Accuracy Trap* (3 mutants), *Broken Hybrid RAG Service* (3 mutants + constraint shift) | 8 more in `PLAN.md` (including 2 more constraint-shift incidents) |
+| **Track 1: The Gym** (Closed-book from-scratch) | ✅ 14 / 14 | All 14 `PLAN.md` Gym problems (Softmax/CE, Linear Reg, Logistic Reg, K-Means, PCA, Decision Tree Split, Backprop w/ grad check, Adam, LayerNorm, Self-Attention, KV-Cache, BPE Tokenizer, Top-K/Top-P, BM25/Hybrid RRF) | Additional DL/CV/SQL/Python-for-ML drills from Blueprint |
+| **Track 2: Flight Simulator** (Multi-file debugging & Audit the AI) | 🟡 7 / 10 | Target leakage, Hybrid RAG retrieval, Temporal leakage, Silent broadcasting, Imbalanced metric, Gradient accumulation, Covariate drift | Remaining standalone repos + Agent loop termination failure |
 | **Track 3: Pareto Arena** (AI-allowed multi-objective) | 🟡 1 / 3 | *Compact High-F1 Classifier* (F1, recall, size, latency ratio, Pareto SVG, Gold/Pass tiers) | 2 more in `PLAN.md` + rotating weekly cadence & local Elo/tier history |
-| **Constrained ML System Design** | 🟡 1 / 3 | *Constrained RAG Service Capacity Design* (6 calc fields + trade-off rubric) | 2 more in `PLAN.md` (recommendations, fraud detection) + 2 extra in Blueprint MVP (total 5) |
+| **Constrained ML System Design** | ✅ 3 / 3 | *RAG Service*, *Recommendations*, *Fraud Detection* (capacity math + trade-off rubrics) | 2 extra in Blueprint MVP (total 5) |
 | **Format #2: Dataset & Feature Engineering** | ⬜ Remaining | Synthetic in-memory generators inside `extract.py` only | Bundled CSV/Parquet dataset previewer & prediction submission flow |
 | **Format #8: Model Comparison Benchmarks** | ⬜ Remaining | Arena grades single model | Side-by-side multi-architecture comparison workspace |
 | **Format #9: Research Paper Reproduction & Ablations** | ⬜ Remaining | Not built | Paper reproduction tasks + structured ablation tables |
@@ -137,41 +137,39 @@ An automated check runs on every problem in GitHub Actions. A problem is rejecte
 
 ---
 
-## Launch problems (30 Total — 8 Done, 22 Remaining)
+## Launch problems (25 Validated — Gym 14/14, System Design 3/3, Simulator 7, Arena 1)
 
-**Flight Simulator (2 / 10 done)**
+**Flight Simulator (7 validated)**
 
 - [x] Target leakage — *The 99% Accuracy Trap* (`sim-target-leakage`, bundles target proxy + duplicate users + scaler-before-split)
-- [ ] Duplicate users across train and test splits (standalone focused repo)
-- [ ] Scaler fitted before the split (standalone focused repo)
-- [ ] Time-based leakage
-- [ ] Silent broadcasting
-- [ ] Wrong metric on imbalanced data
+- [x] Time-based leakage (`sim-temporal-leakage`)
+- [x] Silent broadcasting (`sim-silent-broadcasting`)
+- [x] Wrong metric on imbalanced data (`sim-imbalanced-metric`)
 - [x] Broken Hybrid RAG Service (`sim-rag-retrieval`, bundles missing embedding norm + dropped metadata + unbounded cache + mid-session memory-cap constraint shift)
-- [ ] Chunking that drops metadata (standalone focused repo)
-- [ ] Cache that grows without limit (standalone focused repo)
+- [x] Gradient accumulation & eval mode (`sim-grad-accumulation`)
+- [x] Covariate drift & streaming state cap (`sim-covariate-drift`)
 - [ ] Agent loop that never stops after a tool failure
 
-**Gym (4 / 14 done)**
+**Gym (14 / 14 done)**
 
 - [x] Stable softmax and cross-entropy (`gym-stable-softmax`)
 - [x] Linear regression with gradient descent (`gym-linear-regression`)
 - [x] Logistic regression (`gym-logistic-regression`)
-- [ ] K-means
-- [ ] PCA
-- [ ] Decision tree split
-- [ ] Backpropagation with gradient checks
-- [ ] Adam optimizer
+- [x] K-means (`gym-kmeans`)
+- [x] PCA (`gym-pca`)
+- [x] Decision tree split (`gym-decision-tree-split`)
+- [x] Backpropagation with gradient checks (`gym-backprop-mlp`)
+- [x] Adam optimizer (`gym-adam-optimizer`)
 - [x] Layer normalization (`gym-layer-norm`)
-- [ ] Self-attention with masking
-- [ ] KV-cache equivalence
-- [ ] BPE tokenizer
-- [ ] Top-k and top-p sampling
-- [ ] BM25 and hybrid search
+- [x] Self-attention with masking (`gym-self-attention`)
+- [x] KV-cache equivalence (`gym-kv-cache`)
+- [x] BPE tokenizer (`gym-bpe-tokenizer`)
+- [x] Top-k and top-p sampling (`gym-top-k-top-p`)
+- [x] BM25 and hybrid search (`gym-bm25-hybrid`)
 
-**System Design (1 / 3 done):**
-- [ ] Recommendations
-- [ ] Fraud detection
+**System Design (3 / 3 done):**
+- [x] Recommendations (`design-recommendations`)
+- [x] Fraud detection (`design-fraud-detection`)
 - [x] RAG service (`design-rag-service`)
 
 **Arena (1 / 3 done):**
@@ -187,8 +185,8 @@ An automated check runs on every problem in GitHub Actions. A problem is rejecte
 |---|---|---|---|
 | 1 | Engine, workspace, Gym & Flight Simulator vertical slice | ✅ Done | Both solve/grade in browser; infinite loop stopped cleanly |
 | 2 | Dashboard, problem browser, IndexedDB, BYO-GitHub Sync, Colab/Kaggle offload | ✅ Done | Progress survives reload, syncs via GitHub/JSON, exports `.ipynb` |
-| 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | 🟡 In Progress (6 / 24) | All 24 problems pass `scripts/check_problems.py` |
-| 4 | Arena and System Design | 🟡 In Progress (2 / 6) | All 6 challenges scored & personal bests saved + weekly rotation |
+| 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | 🟡 In Progress (21 / 24) | All Gym (14/14 done) & Flight Simulator repos pass `scripts/check_problems.py` |
+| 4 | Arena and System Design | 🟡 In Progress (4 / 6) | System Design (3/3 done) + Arena (1/3) scored & personal bests saved |
 | 5 | Five (+1 stats) interactive labs | ⬜ Remaining | Each lab responds to controls and works offline |
 | 6 | Interview/60s triage drills, reference sheets, data previewer, offline PWA, polish | ⬜ Remaining | Full site works with network turned off |
 

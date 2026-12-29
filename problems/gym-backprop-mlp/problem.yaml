@@ -1,0 +1,19 @@
+slug: gym-backprop-mlp
+title: Backpropagation with Gradient Checks
+track: gym
+domain: Deep Learning
+difficulty: hard
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 404
+time_limit_ms: 8000
+estimated_minutes: 25
+tags:
+  - backpropagation
+  - chain-rule
+  - mlp
+  - gradient-check
+entry_file: solution.py
+summary: Implement forward and backward passes for a 2-layer tanh MLP with MSE loss, verified against central finite-difference gradient checks.

@@ -1,0 +1,19 @@
+slug: gym-bm25-hybrid
+title: BM25 & Hybrid Search (RRF)
+track: gym
+domain: RAG Engineering
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 505
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - rag
+  - bm25
+  - hybrid-search
+  - rrf
+entry_file: solution.py
+summary: Implement Okapi BM25 lexical scoring with IDF smoothing and Reciprocal Rank Fusion (RRF) to combine lexical and dense retrieval rankings.

@@ -1,0 +1,19 @@
+slug: gym-self-attention
+title: Self-Attention with Causal Masking
+track: gym
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 501
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - transformers
+  - attention
+  - causal-mask
+  - softmax
+entry_file: solution.py
+summary: Implement scaled dot-product self-attention with optional causal masking and optional padding mask using NumPy only.

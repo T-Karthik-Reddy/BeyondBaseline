@@ -64,6 +64,22 @@ def _bb_revive_json(d):
             return float('-inf')
     return d
 
+def _bb_json_safe(obj):
+    if hasattr(obj, 'item') and callable(obj.item):
+        try:
+            obj = obj.item()
+        except Exception:
+            pass
+    if isinstance(obj, float):
+        if math.isnan(obj) or math.isinf(obj):
+            return None
+        return obj
+    if isinstance(obj, dict):
+        return {str(k): _bb_json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_bb_json_safe(v) for v in obj]
+    return obj
+
 _ns = {}
 exec(compile(__bb_grade_code__, 'grade.py', 'exec'), _ns)
 _fn = _ns['grade']
@@ -72,7 +88,7 @@ if 'ref_elapsed_ms' in inspect.signature(_fn).parameters:
     _res = _fn(_payload, seed=int(__bb_seed__), ref_elapsed_ms=__bb_ref_ms__)
 else:
     _res = _fn(_payload, seed=int(__bb_seed__))
-json.dumps(_res, allow_nan=False)`
+json.dumps(_bb_json_safe(_res), allow_nan=False)`
     )) as string;
     self.postMessage({ id: req.id, kind: 'result', result: JSON.parse(raw) });
   } catch (err) {
