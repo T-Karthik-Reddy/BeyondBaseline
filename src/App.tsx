@@ -425,7 +425,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => openProblem(nextProblem.slug)}
-                    className="text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer max-w-[290px]"
+                    className="text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer max-w-[380px]"
                     style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
                   >
                     <Zap size={14} className="shrink-0" />
