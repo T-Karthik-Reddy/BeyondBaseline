@@ -7,7 +7,33 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const problemsDir = path.join(rootDir, 'problems');
 const outDir = path.join(rootDir, 'src', 'generated');
-const outFile = path.join(outDir, 'problems.json');
+const catalogFile = path.join(outDir, 'catalog.json');
+const detailDir = path.join(outDir, 'problems');
+
+const SUMMARY_KEYS = ['slug', 'title', 'track', 'domain', 'difficulty', 'ai_policy', 'estimated_minutes', 'tags', 'summary'];
+const TRACKS = new Set(['gym', 'simulator', 'design', 'arena']);
+const DIFFICULTIES = new Set(['easy', 'medium', 'hard', 'expert']);
+const AI_POLICIES = new Set(['closed-book', 'hybrid', 'ai-allowed']);
+/** Packages reach pyodide.loadPackage, which also accepts URLs, so only known names are allowed. */
+const PACKAGES = new Set(['numpy', 'pandas', 'scikit-learn', 'scipy', 'duckdb']);
+
+function validateMeta(meta, slug) {
+  const problems = [];
+  const need = (ok, text) => ok || problems.push(text);
+  need(meta.slug === slug && /^[a-z0-9][a-z0-9-]*$/.test(slug), 'slug must match its folder and use a-z, 0-9 and -');
+  for (const key of SUMMARY_KEYS) need(meta[key] !== undefined && meta[key] !== '', `missing ${key}`);
+  need(TRACKS.has(meta.track), `unknown track ${meta.track}`);
+  need(DIFFICULTIES.has(meta.difficulty), `unknown difficulty ${meta.difficulty}`);
+  need(AI_POLICIES.has(meta.ai_policy), `unknown ai_policy ${meta.ai_policy}`);
+  need(Array.isArray(meta.tags), 'tags must be a list');
+  for (const p of meta.packages || []) need(PACKAGES.has(p), `package ${p} is not allowed`);
+  if (meta.track !== 'design') {
+    need(Number.isInteger(meta.seed), 'seed must be a whole number');
+    need(meta.time_limit_ms > 0 && meta.time_limit_ms <= 60000, 'time_limit_ms must be 1 to 60000');
+  }
+  if (meta.track === 'arena') need(meta.pareto_config, 'arena problems need pareto_config');
+  if (problems.length > 0) throw new Error(`Invalid problem.yaml in ${slug}: ${problems.join('; ')}`);
+}
 
 function readDirFiles(dirPath) {
   if (!fs.existsSync(dirPath)) return {};
@@ -47,9 +73,7 @@ function main() {
     if (!fs.existsSync(metaPath)) continue;
 
     const meta = YAML.parse(fs.readFileSync(metaPath, 'utf8'));
-    if (!meta.slug || !meta.title || !meta.track) {
-      throw new Error(`Invalid problem.yaml in ${slug}: missing slug, title, or track`);
-    }
+    validateMeta(meta, slug);
 
     const statement = readOptional(path.join(pDir, 'statement.md'));
     const hints = readOptional(path.join(pDir, 'hints.md'));
@@ -101,8 +125,15 @@ function main() {
     });
   }
 
-  fs.writeFileSync(outFile, JSON.stringify(problems, null, 2), 'utf8');
-  console.log(`Bundled ${problems.length} problems -> ${path.relative(rootDir, outFile)}`);
+  // One small list for every page, plus one file per problem that loads when it is opened.
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(detailDir, { recursive: true });
+  const catalog = problems.map((p) => Object.fromEntries(SUMMARY_KEYS.map((k) => [k, p[k]])));
+  fs.writeFileSync(catalogFile, JSON.stringify(catalog), 'utf8');
+  for (const p of problems) {
+    fs.writeFileSync(path.join(detailDir, `${p.slug}.json`), JSON.stringify(p), 'utf8');
+  }
+  console.log(`Bundled ${problems.length} problems -> ${path.relative(rootDir, outDir)}`);
 }
 
 main();

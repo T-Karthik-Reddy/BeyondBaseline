@@ -11,6 +11,7 @@ Checks per PLAN.md:
 
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import subprocess
@@ -54,7 +55,7 @@ def _read_dir(path: Path) -> dict[str, str]:
         return out
     for p in sorted(path.rglob("*")):
         if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts:
-            out[str(p.relative_to(path))] = p.read_text(encoding="utf-8")
+            out[p.relative_to(path).as_posix()] = p.read_text(encoding="utf-8")
     return out
 
 
@@ -226,8 +227,22 @@ def check_problem(pdir: Path) -> list[str]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("slugs", nargs="*", help="check only these problems")
+    parser.add_argument("--shard", default="1/1", help="check part of the library, for example 2/4")
+    args = parser.parse_args()
+
     all_errors: list[str] = []
     dirs = sorted(p for p in PROBLEMS_DIR.iterdir() if p.is_dir() and (p / "problem.yaml").exists())
+    unknown = set(args.slugs) - {d.name for d in dirs}
+    if unknown:
+        parser.error(f"no such problem: {', '.join(sorted(unknown))}")
+    if args.slugs:
+        dirs = [d for d in dirs if d.name in args.slugs]
+    part, parts = (int(n) for n in args.shard.split("/"))
+    if not 1 <= part <= parts:
+        parser.error("--shard must look like 2/4")
+    dirs = dirs[part - 1 :: parts]
     for pdir in dirs:
         all_errors.extend(check_problem(pdir))
     if all_errors:

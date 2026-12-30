@@ -1,5 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import * as monaco from 'monaco-editor';
+// Only what the workspace needs. The full package adds about 80 languages nobody opens here.
+import * as monaco from 'monaco-editor/editor/editor.api.js';
+import 'monaco-editor/features/register.all.js';
+import 'monaco-editor/languages/definitions/python/register.js';
+import 'monaco-editor/languages/definitions/sql/register.js';
 
 // Self-hosted local Monaco worker (zero CDN dependency, works 100% offline!)
 if (!(self as unknown as { MonacoEnvironment?: unknown }).MonacoEnvironment) {

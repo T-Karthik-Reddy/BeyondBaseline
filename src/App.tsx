@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Bookmark,
@@ -15,13 +15,13 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import problemsRaw from './generated/problems.json';
 import type {
   AppSettings,
   ExportBundle,
   GradeResult,
   Problem,
   ProblemProgress,
+  ProblemSummary,
   SubmissionRecord,
   Track,
 } from './types';
@@ -40,12 +40,15 @@ import {
   saveWorkspace,
 } from './services/storage';
 import { pushProgressToGitHub } from './services/githubSync';
+import { PROBLEMS, loadProblem, weeklyArena } from './services/problems';
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
-import { WorkspaceView } from './components/WorkspaceView';
 import { SystemDesignView } from './components/SystemDesignView';
 
-const PROBLEMS = problemsRaw as unknown as Problem[];
+// The editor is by far the largest part of the app, so it loads when a problem is opened.
+const WorkspaceView = lazy(() =>
+  import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }))
+);
 
 type ViewMode = 'dashboard' | 'problems' | 'arena' | 'workspace';
 
@@ -71,7 +74,7 @@ export function App() {
   // Filters for Problem Browser
   const [searchQuery, setSearchQuery] = useState('');
   const [trackFilter, setTrackFilter] = useState<'all' | Track>('all');
-  const [diffFilter, setDiffFilter] = useState<'all' | Problem['difficulty']>('all');
+  const [diffFilter, setDiffFilter] = useState<'all' | ProblemSummary['difficulty']>('all');
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [onlyRevision, setOnlyRevision] = useState(false);
 
@@ -114,10 +117,25 @@ export function App() {
 
   const isDark = settings.theme === 'dark' || (settings.theme === 'system' && osDark);
 
-  const activeProblem = useMemo(
-    () => PROBLEMS.find((p) => p.slug === activeSlug) || null,
-    [activeSlug]
-  );
+  const activeSummary = PROBLEMS.find((p) => p.slug === activeSlug);
+  const [activeProblem, setActiveProblem] = useState<Problem | null>(null);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    if (!activeSlug) return;
+    let current = true;
+    setActiveProblem(null);
+    setLoadError('');
+    loadProblem(activeSlug).then(
+      (p) => current && setActiveProblem(p),
+      () => current && setLoadError('This problem could not be loaded. Check your connection and try again.')
+    );
+    return () => {
+      current = false;
+    };
+  }, [activeSlug]);
+
+  const weekly = useMemo(() => weeklyArena(), []);
 
   const solvedCount = useMemo(
     () => Object.values(progressMap).filter((p) => p.status === 'solved').length,
@@ -315,8 +333,8 @@ export function App() {
               const active =
                 view === key ||
                 (view === 'workspace' &&
-                  ((activeProblem?.track === 'arena' && key === 'arena') ||
-                    (activeProblem?.track !== 'arena' && key === 'problems')));
+                  ((activeSummary?.track === 'arena' && key === 'arena') ||
+                    (activeSummary?.track !== 'arena' && key === 'problems')));
               return (
                 <button
                   key={key}
@@ -365,7 +383,11 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {view === 'workspace' && activeProblem ? (
+        {view === 'workspace' && !activeProblem ? (
+          <p className="p-6 text-sm" role="status" style={{ color: loadError ? 'var(--danger)' : 'var(--muted)' }}>
+            {loadError || 'Loading problem...'}
+          </p>
+        ) : view === 'workspace' && activeProblem ? (
           activeProblem.track === 'design' ? (
             <SystemDesignView
               problem={activeProblem}
@@ -380,7 +402,15 @@ export function App() {
               onSaveNotes={(notes) => void upsertProgress(activeProblem.slug, { notes })}
             />
           ) : (
+            <Suspense
+              fallback={
+                <p className="p-6 text-sm" role="status" style={{ color: 'var(--muted)' }}>
+                  Loading editor...
+                </p>
+              }
+            >
             <WorkspaceView
+              key={activeProblem.slug}
               problem={activeProblem}
               files={workspaces[activeProblem.slug] || activeProblem.workspace}
               progress={progressMap[activeProblem.slug]}
@@ -400,6 +430,7 @@ export function App() {
               }
               onOpenSyncSettings={() => setSyncOpen(true)}
             />
+            </Suspense>
           )
         ) : view === 'dashboard' ? (
           <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
@@ -574,7 +605,10 @@ export function App() {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {PROBLEMS.filter((p) => p.track === 'arena').map((p) => {
+              {[...PROBLEMS.filter((p) => p.track === 'arena')]
+                .sort((a, b) => Number(b === weekly.problem) - Number(a === weekly.problem))
+                .map((p) => {
+                const isWeekly = p === weekly.problem;
                 const prog = progressMap[p.slug];
                 return (
                   <div
@@ -585,7 +619,9 @@ export function App() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded" style={{ background: 'var(--gold-bg)', color: 'var(--gold)' }}>
-                          Active Challenge · AI-Allowed
+                          {isWeekly
+                            ? `This week · ends ${weekly.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`
+                            : 'Practice'}
                         </span>
                         <h2 className="text-lg font-bold mt-2">{p.title}</h2>
                         <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--muted)' }}>{p.summary}</p>

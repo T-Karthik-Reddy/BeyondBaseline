@@ -150,25 +150,28 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     onSaveDiagnosisChecklist(next);
   };
 
+  const pareto = problem.pareto_config;
   const paretoPoints = useMemo<ParetoPoint[]>(() => {
-    const pts: ParetoPoint[] = [
-      { id: 'starter', label: 'Starter', f1: 0.72, sizeKb: 0.8, latencyRatio: 0.4, tier: 'baseline' },
-      { id: 'ref-poly', label: 'Ref (Poly+L2)', f1: 0.865, sizeKb: 0.5, latencyRatio: 1.0, tier: 'reference' },
-    ];
+    if (!pareto) return [];
+    const pts: ParetoPoint[] = pareto.references.map(({ id, label, x, y, tier }) => ({ id, label, x, y, tier }));
     const m = result?.metrics || progress?.bestMetrics;
-    if (m && typeof m.f1 === 'number' && typeof m.model_size_kb === 'number') {
+    const x = m?.[pareto.xKey];
+    const y = m?.[pareto.yKey];
+    if (typeof x === 'number' && typeof y === 'number') {
       pts.push({
         id: 'you',
-        label: 'Your Best',
-        f1: m.f1,
-        sizeKb: m.model_size_kb,
-        latencyRatio: typeof m.latency_ratio === 'number' ? m.latency_ratio : 1.0,
-        tier: m.tier === 'gold' ? 'gold' : m.tier === 'pass' ? 'pass' : 'baseline',
+        label: result ? 'This run' : 'Your best',
+        x,
+        y,
+        tier: m?.tier === 'gold' ? 'gold' : m?.tier === 'pass' ? 'pass' : 'baseline',
         isUser: true,
       });
     }
     return pts;
-  }, [result, progress]);
+  }, [pareto, result, progress]);
+  const paretoMetrics = pareto
+    ? [...new Set([pareto.yKey, pareto.xKey, 'latency_ratio', 'pareto_score'])]
+    : [];
 
   const policyLabel =
     problem.ai_policy === 'closed-book'
@@ -351,14 +354,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             {leftTab === 'pareto' && (
               <div className="space-y-3">
                 <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                  Trade off F1 score against serialized model size (KB). Aim for the dashed <strong>Gold Zone</strong> (top-left).
+                  Trade off {pareto?.yLabel} against {pareto?.xLabel}. Aim for the dashed <strong>Gold Zone</strong> (top-left).
                 </p>
                 <div className="p-2 rounded-xl border" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
-                  <ParetoScatterChart points={paretoPoints} />
+                  {pareto && <ParetoScatterChart points={paretoPoints} config={pareto} />}
                 </div>
                 {progress?.bestMetrics && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    {['f1', 'recall', 'model_size_kb', 'latency_ratio'].map((k) => (
+                    {paretoMetrics.map((k) => (
                       <div key={k} className="p-2.5 rounded-lg border" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[10px] uppercase" style={{ color: 'var(--muted)' }}>{k.replace(/_/g, ' ')}</div>
                         <div className="font-mono font-bold text-sm">{String(progress.bestMetrics?.[k] ?? '—')}</div>

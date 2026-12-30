@@ -125,6 +125,12 @@ export interface Problem {
   designSpec: DesignSpec | null;
 }
 
+/** What the lists need. Everything else is loaded when a problem is opened. */
+export type ProblemSummary = Pick<
+  Problem,
+  'slug' | 'title' | 'track' | 'domain' | 'difficulty' | 'ai_policy' | 'estimated_minutes' | 'tags' | 'summary'
+>;
+
 export interface CheckResult {
   id: string;
   name: string;

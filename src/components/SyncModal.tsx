@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppSettings, ExportBundle, ThemePref } from '../types';
+import { MAX_IMPORT_BYTES, cleanRuntimeUrl, parseBundleJson } from '../services/validate';
 import { DEFAULT_PYODIDE_CDN, buildExportBundle, clearAllLocalData, mergeExportBundles } from '../services/storage';
 import { pullProgressFromGitHub, pushProgressToGitHub, verifyGitHubToken } from '../services/githubSync';
 import { downloadTextFile } from '../services/computeExport';
@@ -137,9 +138,8 @@ export const SyncModal: React.FC<SyncModalProps> = ({
 
   const handleImportJson = async (file: File) => {
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as ExportBundle;
-      if (!parsed.progress) throw new Error('Invalid backup JSON: missing "progress" field.');
+      if (file.size > MAX_IMPORT_BYTES) throw new Error('This backup is larger than the 10 MB limit.');
+      const parsed = parseBundleJson(await file.text());
       const local = await buildExportBundle();
       const merged = mergeExportBundles(local, parsed);
       await onBundleImported(merged);
@@ -150,7 +150,12 @@ export const SyncModal: React.FC<SyncModalProps> = ({
   };
 
   const handleSavePrefs = async () => {
-    await onSaveSettings(draft);
+    const pyodideIndexUrl = cleanRuntimeUrl(draft.pyodideIndexUrl, '', window.location.href);
+    if (!pyodideIndexUrl) {
+      setStatus({ kind: 'err', text: 'The runtime URL must use https:// or be a path on this site.' });
+      return;
+    }
+    await onSaveSettings({ ...draft, pyodideIndexUrl });
     setStatus({ kind: 'ok', text: 'Saved local engine & theme settings.' });
   };
 
