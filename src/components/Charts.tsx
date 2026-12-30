@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ParetoConfig } from '../types';
 
 interface RadarDatum {
   label: string;
@@ -101,27 +102,39 @@ export const SkillRadarChart: React.FC<{ data: RadarDatum[] }> = ({ data }) => {
 export interface ParetoPoint {
   id: string;
   label: string;
-  f1: number;
-  sizeKb: number;
-  latencyRatio: number;
+  x: number;
+  y: number;
   tier: 'gold' | 'pass' | 'baseline' | 'reference';
   isUser?: boolean;
 }
 
-export const ParetoScatterChart: React.FC<{ points: ParetoPoint[] }> = ({ points }) => {
+function axisTicks(min: number, max: number, log: boolean): number[] {
+  if (log) {
+    const ticks: number[] = [];
+    for (let p = Math.floor(Math.log10(min)); p <= Math.ceil(Math.log10(max)); p += 1) {
+      for (const m of [1, 3]) ticks.push(m * 10 ** p);
+    }
+    return ticks.filter((t) => t >= min && t <= max);
+  }
+  return Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4);
+}
+
+const tick = (v: number) => String(Number(v.toPrecision(2)));
+
+export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: ParetoConfig }> = ({ points, config }) => {
   const w = 460;
   const h = 230;
   const pad = { top: 20, right: 24, bottom: 38, left: 48 };
   const iw = w - pad.left - pad.right;
   const ih = h - pad.top - pad.bottom;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const scale = (v: number) => (config.xLog ? Math.log10(v) : v);
 
-  // X: log scale size KB [0.3, 300], Y: F1 [0.55, 0.96]
-  const minLog = Math.log10(0.3);
-  const maxLog = Math.log10(300);
-  const xFor = (kb: number) =>
-    pad.left + ((Math.log10(Math.min(300, Math.max(0.3, kb))) - minLog) / (maxLog - minLog)) * iw;
-  const yFor = (f1: number) =>
-    pad.top + ih - ((Math.min(0.96, Math.max(0.55, f1)) - 0.55) / (0.96 - 0.55)) * ih;
+  const xFor = (v: number) =>
+    pad.left +
+    ((scale(clamp(v, config.xMin, config.xMax)) - scale(config.xMin)) / (scale(config.xMax) - scale(config.xMin))) * iw;
+  const yFor = (v: number) =>
+    pad.top + ih - ((clamp(v, config.yMin, config.yMax) - config.yMin) / (config.yMax - config.yMin)) * ih;
 
   const colorFor = (tier: ParetoPoint['tier']) => {
     if (tier === 'gold') return 'var(--gold)';
@@ -131,43 +144,45 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[] }> = ({ points
   };
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label="Pareto frontier scatter chart comparing F1 score against model size">
-      {/* Gold zone highlight */}
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      className="w-full"
+      role="img"
+      aria-label={`${config.yLabel} against ${config.xLabel}: ${points.map((p) => `${p.label} ${tick(p.y)} at ${tick(p.x)}`).join(', ')}`}
+    >
       <rect
         x={pad.left}
         y={pad.top}
-        width={xFor(25) - pad.left}
-        height={yFor(0.86) - pad.top}
+        width={xFor(config.goldXMax) - pad.left}
+        height={yFor(config.goldYMin) - pad.top}
         fill="color-mix(in srgb, var(--gold) 12%, transparent)"
         stroke="var(--gold)"
         strokeDasharray="3 3"
         strokeWidth={1}
       />
-      <text x={pad.left + 6} y={pad.top + 12} fontSize="9.5" fill="var(--gold)" fontWeight="600">
-        Gold Zone (F1≥0.86, ≤25 KB)
+      <text x={pad.left + 6} y={pad.top - 6} fontSize="9.5" fill="var(--gold)" fontWeight="600">
+        Gold: ≥ {config.goldYMin} and ≤ {config.goldXMax}
       </text>
 
-      {/* Grid lines */}
-      {[0.6, 0.7, 0.8, 0.86, 0.92].map((f) => (
-        <g key={f}>
-          <line x1={pad.left} y1={yFor(f)} x2={w - pad.right} y2={yFor(f)} stroke="var(--border)" strokeWidth={0.8} />
-          <text x={pad.left - 8} y={yFor(f)} textAnchor="end" dominantBaseline="middle" fontSize="9.5" fill="var(--muted)">
-            {f.toFixed(2)}
+      {axisTicks(config.yMin, config.yMax, false).map((v) => (
+        <g key={v}>
+          <line x1={pad.left} y1={yFor(v)} x2={w - pad.right} y2={yFor(v)} stroke="var(--border)" strokeWidth={0.8} />
+          <text x={pad.left - 8} y={yFor(v)} textAnchor="end" dominantBaseline="middle" fontSize="9.5" fill="var(--muted)">
+            {v.toFixed(2)}
           </text>
         </g>
       ))}
-      {[0.5, 1, 5, 25, 100, 250].map((kb) => (
-        <g key={kb}>
-          <line x1={xFor(kb)} y1={pad.top} x2={xFor(kb)} y2={h - pad.bottom} stroke="var(--border)" strokeWidth={0.7} strokeDasharray="2 3" />
-          <text x={xFor(kb)} y={h - pad.bottom + 14} textAnchor="middle" fontSize="9.5" fill="var(--muted)">
-            {kb < 1 ? kb : `${kb}`}
+      {axisTicks(config.xMin, config.xMax, Boolean(config.xLog)).map((v) => (
+        <g key={v}>
+          <line x1={xFor(v)} y1={pad.top} x2={xFor(v)} y2={h - pad.bottom} stroke="var(--border)" strokeWidth={0.7} strokeDasharray="2 3" />
+          <text x={xFor(v)} y={h - pad.bottom + 14} textAnchor="middle" fontSize="9.5" fill="var(--muted)">
+            {tick(v)}
           </text>
         </g>
       ))}
 
-      {/* Axes labels */}
       <text x={pad.left + iw / 2} y={h - 6} textAnchor="middle" fontSize="10" fill="var(--text)" fontWeight="500">
-        Serialized Model Size (KB, log scale · lower is better ←)
+        {config.xLabel} (lower is better ←)
       </text>
       <text
         x={13}
@@ -178,29 +193,28 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[] }> = ({ points
         fontWeight="500"
         transform={`rotate(-90 13 ${pad.top + ih / 2})`}
       >
-        F1 Score (higher ↑)
+        {config.yLabel} (higher ↑)
       </text>
 
-      {/* Points */}
       {points.map((pt) => {
-        const cx = xFor(pt.sizeKb);
-        const cy = yFor(pt.f1);
-        const r = pt.isUser ? 7.5 : 5.5;
+        const cx = xFor(pt.x);
+        const cy = yFor(pt.y);
+        const left = cx > w - 120;
         return (
           <g key={pt.id}>
             <circle
               cx={cx}
               cy={cy}
-              r={r}
+              r={pt.isUser ? 7.5 : 5.5}
               fill={colorFor(pt.tier)}
               stroke={pt.isUser ? 'var(--text)' : 'var(--surface)'}
               strokeWidth={pt.isUser ? 2 : 1.5}
               opacity={0.92}
             />
             <text
-              x={cx + (cx > w - 120 ? -10 : 10)}
-              y={pt.id === 'ref-poly' ? cy - 8 : cy + 3}
-              textAnchor={cx > w - 120 ? 'end' : 'start'}
+              x={cx + (left ? -10 : 10)}
+              y={pt.isUser ? cy + 14 : cy - 6}
+              textAnchor={left ? 'end' : 'start'}
               fontSize="9.5"
               fill="var(--text)"
               fontWeight={pt.isUser ? '700' : '500'}
