@@ -12,25 +12,51 @@
 | Progress Storage | IndexedDB locally + optional **BYO-GitHub Sync** (user's own private Repo or Gist) + JSON export/import | $0 |
 | Heavy CPU / GPU | One-click **Colab / Kaggle `.ipynb` Export** + `kernel-metadata.json` + one-click GitHub→Colab URL + Receipt Import | $0 |
 
-## Included Launch Problems (Stages 1–4 Slice)
+## Problems (28)
 
-- **Gym (4):** Stable Softmax & Cross-Entropy, Linear Regression (GD), Logistic Regression (Stable BCE), Layer Normalization
-- **Flight Simulator (2 multi-file repos, mutant-killing diagnosis + patch grading):**
-  - *The 99% Accuracy Trap* (target proxy leakage, duplicate users across splits, scaler fitted before split)
-  - *Broken Hybrid RAG Service* (missing L2 normalization, dropped metadata, unbounded cache + mid-session memory cap shift)
-- **System Design (1):** Constrained RAG Service Capacity Design (instant quantitative grader + architecture trade-off)
-- **Arena (1):** Compact High-F1 Classifier (multi-objective Pareto chart: F1, Recall, Model Size, Latency Ratio)
+- **Gym (14):** build it from scratch, from stable softmax and backpropagation to KV-cache, BPE and hybrid search
+- **Flight Simulator (8):** find and fix the bugs in small multi-file ML repos. You are graded on the test you write to expose the bugs, and on the fix
+- **System Design (3):** size a RAG service, a recommender and a fraud detection system
+- **Arena (3):** compact classifier, fast retrieval and small image classifier, scored on accuracy, size and speed together. One is featured each week
 
-Every problem follows the `problems/<slug>/` format (`problem.yaml`, `statement.md`, `hints.md`, `editorial.md`, `workspace/`, `grader/`, `solutions/`, and `mutants/` for Flight Simulator) and is validated by `scripts/check_problems.py`.
+Every problem follows the `problems/<slug>/` format (`problem.yaml`, `statement.md`, `hints.md`, `editorial.md`, `workspace/`, `grader/`, `solutions/`, and `mutants/` for Flight Simulator). [PLAN.md](PLAN.md) has the full list and the roadmap.
 
 ## Development
 
+Needs Node 22 or newer. The problem checks also need Python 3.12 with NumPy, pandas, scikit-learn and PyYAML.
+
 ```bash
 npm install
-npm run check:problems   # Verify starter fails, mutants fail, ref + alt pass, determinism
-npm run dev              # Bundle problems & start local workbench
-npm run build            # Type-check, bundle problems, and build static dist/
+npm run dev              # Bundle problems and start the site
+npm run build            # Type-check and build the static site into dist/
+npm test                 # Service tests, then every graded problem in the site's own Python engine
+npm run check:problems   # Starters and mutants fail, both solutions pass, results repeat
 ```
+
+To check only what you are working on:
+
+```bash
+python scripts/check_problems.py sim-agent-loop
+PROBLEMS=sim-agent-loop npm run test:engine
+```
+
+If you change dependencies, use npm 11.21 or newer (`npx npm@11 install`). npm 11.6 on Windows leaves Linux packages out of the lockfile, and `npm ci` then fails in GitHub Actions.
+
+### Adding a problem
+
+Add a folder under `problems/`. The bundler picks it up and rejects missing or invalid metadata. Each problem is a separate file that loads when it is opened, so a bigger library does not slow down the first page. GitHub Actions splits the checks into parallel parts; raise the number of parts in `.github/workflows/check-problems.yml` as the library grows.
+
+## Security
+
+- Your code runs in its own worker. Before it starts, the worker loses access to browser storage, network requests and messaging, so it cannot read a saved GitHub token. The grader runs in a second worker.
+- One gap remains: code can still ask the browser to load a script from a URL with a dynamic `import()`. The page's Content Security Policy does not cover the worker, so this is not blocked. The worker holds no token or saved progress to send.
+- Imported and synced files are checked before they are saved, and Markdown is sanitized before it is shown.
+- The GitHub token stays in this browser's storage and is never included in exports. Use a fine-grained token limited to one private repo.
+- Hidden tests ship with the site, so scores are for personal practice only.
+
+## Offline use
+
+The published build saves the whole site for offline use after the first visit. Python and its packages are saved the first time a problem needs them.
 
 To self-host Pyodide for 100% offline execution, place the Pyodide distribution in `public/pyodide/` and point **Settings → Pyodide Runtime Base URL** to `./pyodide/`.
 
