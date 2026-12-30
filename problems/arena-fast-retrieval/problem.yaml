@@ -1,0 +1,35 @@
+slug: arena-fast-retrieval
+title: Low-Latency Retrieval
+track: arena
+domain: RAG Engineering
+difficulty: hard
+ai_policy: ai-allowed
+hardware: cpu
+packages:
+  - numpy
+seed: 77
+time_limit_ms: 20000
+estimated_minutes: 40
+tags:
+  - pareto-arena
+  - vector-search
+  - quantization
+  - latency
+  - ai-allowed
+entry_file: retrieval.py
+summary: Brute-force vector search finds the right documents but needs a 2 MB index. Shrink the index and keep it fast without losing the top 10 results.
+pareto_config:
+  xKey: index_size_kb
+  xLabel: Index size (KB)
+  yKey: recall_at_10
+  yLabel: Recall@10
+  xMin: 20
+  xMax: 3000
+  xLog: true
+  yMin: 0.5
+  yMax: 1.0
+  goldXMax: 80
+  goldYMin: 0.94
+  references:
+    - { id: starter, label: Starter, x: 2000, y: 1.0, latencyRatio: 60, tier: baseline }
+    - { id: reference, label: Reference, x: 63, y: 0.965, latencyRatio: 1.0, tier: reference }
