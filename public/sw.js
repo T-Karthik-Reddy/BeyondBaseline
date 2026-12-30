@@ -88,8 +88,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept GitHub API calls or user-owned PAT traffic
-  if (url.hostname === 'api.github.com') return;
+  // Never intercept authenticated requests or GitHub API / user-owned PAT traffic
+  if (req.headers.has('authorization') || url.hostname === 'api.github.com') return;
 
   // Cache the pinned Pyodide CDN runtime & packages (numpy, pandas, scikit-learn, duckdb)
   if (

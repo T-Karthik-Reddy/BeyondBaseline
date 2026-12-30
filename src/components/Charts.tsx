@@ -199,7 +199,10 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
       {points.map((pt) => {
         const cx = xFor(pt.x);
         const cy = yFor(pt.y);
-        const left = cx > w - 120;
+        const nearRightEdge = cx > w - 120;
+        const nearGoldRight = Math.abs(cx - xFor(config.goldXMax)) < 48 && cy < yFor(config.goldYMin) + 12;
+        const anchorLeft = nearRightEdge || (pt.tier === 'reference' && nearGoldRight);
+        const labelY = pt.isUser ? cy + 14 : cy < pad.top + 18 ? cy + 14 : cy - 7;
         return (
           <g key={pt.id}>
             <circle
@@ -212,9 +215,9 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
               opacity={0.92}
             />
             <text
-              x={cx + (left ? -10 : 10)}
-              y={pt.isUser ? cy + 14 : cy - 6}
-              textAnchor={left ? 'end' : 'start'}
+              x={cx + (anchorLeft ? -10 : 10)}
+              y={labelY}
+              textAnchor={anchorLeft ? 'end' : 'start'}
               fontSize="9.5"
               fill="var(--text)"
               fontWeight={pt.isUser ? '700' : '500'}

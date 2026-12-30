@@ -185,6 +185,9 @@ export const ComputeOffloadModal: React.FC<ComputeOffloadModalProps> = ({
           <h2 className="text-sm font-semibold">2. Kaggle Notebooks Bundle</h2>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
+              id="kaggle-username"
+              name="kaggle-username"
+              aria-label="Kaggle username"
               type="text"
               value={kaggleUser}
               onChange={(e) => setKaggleUser(e.target.value)}
@@ -234,6 +237,9 @@ export const ComputeOffloadModal: React.FC<ComputeOffloadModalProps> = ({
             />
           </div>
           <textarea
+            id="compute-receipt-input"
+            name="compute-receipt-input"
+            aria-label="Paste receipt JSON"
             rows={3}
             placeholder="Paste receipt JSON printed at the bottom of the notebook..."
             value={receiptText}
