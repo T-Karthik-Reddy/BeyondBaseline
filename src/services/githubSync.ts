@@ -172,6 +172,6 @@ export async function pushNotebookForColab(
   const branch = cfg.branch.split('/').map(encodeURIComponent).join('/');
   return {
     notebookPath,
-    colabUrl: `https://colab.research.google.com/github/${cfg.owner}/${cfg.repo}/blob/${branch}/${notebookPath}`,
+    colabUrl: `https://colab.research.google.com/github/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/blob/${branch}/${notebookPath}`,
   };
 }

@@ -28,7 +28,7 @@ test('user code cannot reach stored data or the network', async () => {
     'main.py': `
 import js, json
 from pyodide.code import run_js
-names = ["indexedDB", "fetch", "XMLHttpRequest", "WebSocket", "Worker", "BroadcastChannel", "caches", "postMessage", "importScripts"]
+names = ["indexedDB", "IDBDatabase", "IDBOpenDBRequest", "fetch", "Request", "Response", "Headers", "XMLHttpRequest", "WebSocket", "Worker", "BroadcastChannel", "caches", "postMessage", "close", "importScripts", "showOpenFilePicker", "showSaveFilePicker", "showDirectoryPicker"]
 found = [n for n in names if run_js(f"typeof globalThis.{n}") != "undefined"]
 found += [n for n in names if run_js(f"(() => {{ let o = globalThis; while (o) {{ const d = Object.getOwnPropertyDescriptor(o, '{n}'); if (d && (d.get || d.value !== undefined)) return true; o = Object.getPrototypeOf(o); }} return false; }})()")]
 try:

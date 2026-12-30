@@ -217,6 +217,7 @@ export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
                     }}
                   >
                     <input
+                      id={`tradeoff-${opt.id}`}
                       type="radio"
                       name="tradeoff"
                       checked={selectedOption === opt.id}

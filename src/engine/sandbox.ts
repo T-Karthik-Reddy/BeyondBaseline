@@ -13,16 +13,17 @@
 const BLOCKED = [
   // Stored data
   'indexedDB', 'caches', 'cookieStore', 'localStorage', 'sessionStorage',
-  'IDBFactory', 'CacheStorage', 'StorageManager',
-  // Network
-  'fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'EventSource', 'WebTransport',
-  'RTCPeerConnection', 'importScripts', 'FontFace', 'fonts',
+  'IDBFactory', 'IDBDatabase', 'IDBOpenDBRequest', 'CacheStorage', 'StorageManager',
+  // Network & request constructors
+  'fetch', 'Request', 'Response', 'Headers', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream',
+  'EventSource', 'WebTransport', 'RTCPeerConnection', 'importScripts', 'FontFace', 'fonts',
   // Fresh scopes and other tabs, which would undo the two groups above
   'Worker', 'SharedWorker', 'BroadcastChannel', 'ServiceWorkerContainer', 'clients',
-  // Forged replies to the page
-  'postMessage',
+  // Forged replies to the page or silently killing the worker
+  'postMessage', 'close',
   // File pickers and device access
-  'navigator', 'webkitRequestFileSystem', 'webkitRequestFileSystemSync',
+  'navigator', 'showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker',
+  'webkitRequestFileSystem', 'webkitRequestFileSystemSync',
   'webkitResolveLocalFileSystemURL', 'webkitResolveLocalFileSystemSyncURL', 'Notification',
 ] as const;
 

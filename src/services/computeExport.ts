@@ -99,7 +99,9 @@ export function generateNotebook(problem: Problem, files: Record<string, string>
         'The last cell grades your work and prints a receipt to paste back into BeyondBaseline.' +
         (problem.track === 'simulator' ? ' Diagnosis tests are graded only on the site.' : '')
     ),
-    code(`%pip install -q ${problem.packages.join(' ')}\nimport os\nfor folder in ${JSON.stringify(folders)}:\n    os.makedirs(folder, exist_ok=True)`),
+    code(
+      `${problem.packages.length > 0 ? `%pip install -q ${problem.packages.join(' ')}\n` : ''}import os\nfor folder in ${JSON.stringify(folders)}:\n    os.makedirs(folder, exist_ok=True)`
+    ),
     ...names.map((name) => code(`%%writefile ${dir}/${name}\n${files[name]}`)),
     code(GRADE_CELL.replace('__CONFIG__', config)),
   ];
