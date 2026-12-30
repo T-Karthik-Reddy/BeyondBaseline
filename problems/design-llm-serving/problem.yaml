@@ -1,0 +1,19 @@
+slug: design-llm-serving
+title: Serving an LLM Chat Product on GPUs
+track: design
+domain: ML System Design
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages: []
+seed: 717
+time_limit_ms: 2000
+estimated_minutes: 35
+tags:
+  - system-design
+  - llm-serving
+  - kv-cache
+  - continuous-batching
+  - capacity-planning
+entry_file: spec.json
+summary: Work out how many GPUs a chat product needs from its KV-cache memory, its token throughput and its peak traffic, then choose how to keep replies smooth when prompts get longer.

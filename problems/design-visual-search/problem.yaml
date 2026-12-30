@@ -1,0 +1,19 @@
+slug: design-visual-search
+title: Visual Search over 500 Million Images
+track: design
+domain: ML System Design
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages: []
+seed: 727
+time_limit_ms: 2000
+estimated_minutes: 30
+tags:
+  - system-design
+  - vector-search
+  - quantization
+  - embeddings
+  - backfill
+entry_file: spec.json
+summary: Size a search-by-photo service with compressed vectors in memory, exact re-ranking from disk and a full re-embedding job, then plan a safe switch to a new embedding model.
