@@ -1,0 +1,19 @@
+slug: gym-gradient-boosting
+title: Gradient Boosting from Stumps
+track: gym
+domain: ML Fundamentals
+difficulty: hard
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 866
+time_limit_ms: 12000
+estimated_minutes: 40
+tags:
+  - gradient-boosting
+  - decision-trees
+  - ensembles
+  - residuals
+entry_file: solution.py
+summary: Fit the best one-split tree to the residuals, then add many of them together to build a gradient boosting regressor.

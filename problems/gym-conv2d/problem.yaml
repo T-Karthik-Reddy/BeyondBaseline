@@ -1,0 +1,20 @@
+slug: gym-conv2d
+title: 2D Convolution, Forward & Backward
+track: gym
+domain: Computer Vision
+difficulty: hard
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 822
+time_limit_ms: 12000
+estimated_minutes: 40
+tags:
+  - convolution
+  - backpropagation
+  - stride
+  - padding
+  - gradient-check
+entry_file: solution.py
+summary: Write a multi-channel conv layer with stride and padding, then its gradients for the input, the filters and the bias.

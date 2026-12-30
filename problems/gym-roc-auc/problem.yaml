@@ -1,0 +1,21 @@
+slug: gym-roc-auc
+title: ROC AUC & Average Precision with Ties
+track: gym
+domain: Data Science & Engineering
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 811
+time_limit_ms: 10000
+estimated_minutes: 25
+visualizer: pr-threshold
+tags:
+  - metrics
+  - roc-auc
+  - average-precision
+  - ranking
+  - ties
+entry_file: solution.py
+summary: Compute ROC AUC and average precision from scratch so that tied scores are handled correctly and the row order never changes the answer.
