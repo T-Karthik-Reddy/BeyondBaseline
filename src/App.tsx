@@ -49,8 +49,11 @@ import { SystemDesignView } from './components/SystemDesignView';
 const WorkspaceView = lazy(() =>
   import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }))
 );
+const LabsView = lazy(() =>
+  import('./components/LabsView').then((m) => ({ default: m.LabsView }))
+);
 
-type ViewMode = 'dashboard' | 'problems' | 'arena' | 'workspace';
+type ViewMode = 'dashboard' | 'problems' | 'arena' | 'labs' | 'workspace';
 
 const TRACK_LABELS: Record<Track, string> = {
   gym: 'Gym',
@@ -329,6 +332,7 @@ export function App() {
               ['dashboard', 'Dashboard'],
               ['problems', 'Problems'],
               ['arena', 'Arena'],
+              ['labs', 'Labs'],
             ] as const).map(([key, label]) => {
               const active =
                 view === key ||
@@ -594,6 +598,16 @@ export function App() {
               </div>
             </div>
           </div>
+        ) : view === 'labs' ? (
+          <Suspense
+            fallback={
+              <p className="p-6 text-sm" role="status" style={{ color: 'var(--muted)' }}>
+                Loading interactive labs...
+              </p>
+            }
+          >
+            <LabsView />
+          </Suspense>
         ) : view === 'arena' ? (
           <div className="max-w-7xl mx-auto px-4 py-6 space-y-5">
             <div className="space-y-1">

@@ -187,13 +187,12 @@ An automated check runs on every problem in GitHub Actions. A problem is rejecte
 | 2 | Dashboard, problem browser, IndexedDB, BYO-GitHub Sync, Colab/Kaggle offload | ✅ Done | Progress survives reload, syncs via GitHub/JSON, exports `.ipynb` |
 | 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | ✅ Done | All Gym (14) and Flight Simulator (8) problems pass `scripts/check_problems.py` |
 | 4 | Arena and System Design | ✅ Done | System Design (3/3) and Arena (3/3) scored, personal bests saved, weekly contest |
-| 5 | Five (+1 stats) interactive labs | ⬜ Remaining | Each lab responds to controls and works offline |
+| 5 | Five interactive labs | ✅ Done | ML Playground, Transformer Inspector, RAG Playground, Agent Failure Lab, and Research & Ablation Lab run offline in-browser (lazy-loaded, `11.7 kB` gzip) |
 | 6 | Interview/60s triage drills, reference sheets, data previewer, offline PWA, polish | ⬜ Remaining | Full site works with network turned off |
 
 ### Recommended Next Milestones
-1. Test the published build in a real browser: solving, GitHub sync, Colab/Kaggle export and offline use.
-2. Build **Stage 5**: the 5 core interactive labs (+ optional ML Statistics & Experimental Rigor Lab) client-side with lightweight NumPy/SVG/canvas.
-3. Build **Stage 6**: 60-second Diagnostic Triage Drills, Interview Simulator, Reference/Flashcards, Data Previewer, domain-weakness recommender, and optional self-hosted `/pyodide/`.
+1. Build **Stage 6**: 60-second Diagnostic Triage Drills, Interview Simulator, Reference/Flashcards, Data Previewer, domain-weakness recommender, and optional self-hosted `/pyodide/`.
+2. Optional: Add the 6th lab from Blueprint §11 (ML Statistics & Experimental Rigor Lab: bootstrap CIs, paired tests, power analysis, calibration).
 
 ## Limits of the first version
 

@@ -1,0 +1,270 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
+import {
+  generateDataset,
+  initMlp,
+  predictProb,
+  trainEpoch,
+  type ActivationKind,
+  type DatasetKind,
+  type TinyMlp,
+} from './mlPlaygroundEngine';
+
+interface HistoryPoint {
+  epoch: number;
+  loss: number;
+  acc: number;
+}
+
+export const MlPlayground: React.FC = () => {
+  const [dataset, setDataset] = useState<DatasetKind>('moons');
+  const [noise, setNoise] = useState(0.14);
+  const [seed, setSeed] = useState(42);
+  const [hidden, setHidden] = useState(8);
+  const [activation, setActivation] = useState<ActivationKind>('tanh');
+  const [lr, setLr] = useState(0.24);
+  const [l2, setL2] = useState(0.002);
+  const [running, setRunning] = useState(false);
+  const [history, setHistory] = useState<HistoryPoint[]>([]);
+  const [epoch, setEpoch] = useState(0);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const modelRef = useRef<TinyMlp>(initMlp(hidden, activation, seed));
+
+  const points = useMemo(() => generateDataset(dataset, 160, noise, seed), [dataset, noise, seed]);
+
+  const draw = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const size = 300;
+    const cells = 44;
+    const cellPx = size / cells;
+    const minX = -2.05;
+    const maxX = 2.05;
+    const range = maxX - minX;
+
+    ctx.clearRect(0, 0, size, size);
+    const m = modelRef.current;
+
+    for (let gy = 0; gy < cells; gy += 1) {
+      const y = maxX - ((gy + 0.5) / cells) * range;
+      for (let gx = 0; gx < cells; gx += 1) {
+        const x = minX + ((gx + 0.5) / cells) * range;
+        const p = predictProb(m, x, y);
+        // Teal for class 1, amber/orange for class 0
+        const r = Math.round(234 * (1 - p) + 15 * p);
+        const g = Math.round(138 * (1 - p) + 118 * p);
+        const b = Math.round(62 * (1 - p) + 110 * p);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.14 + Math.abs(p - 0.5) * 0.55})`;
+        ctx.fillRect(gx * cellPx, gy * cellPx, cellPx + 0.6, cellPx + 0.6);
+      }
+    }
+
+    // Axes
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(size / 2, 0);
+    ctx.lineTo(size / 2, size);
+    ctx.moveTo(0, size / 2);
+    ctx.lineTo(size, size / 2);
+    ctx.stroke();
+
+    // Points
+    for (const pt of points) {
+      const px = ((pt.x - minX) / range) * size;
+      const py = ((maxX - pt.y) / range) * size;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = pt.label === 1 ? '#0f766e' : '#d97706';
+      ctx.fill();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    }
+  };
+
+  const resetModel = () => {
+    setRunning(false);
+    modelRef.current = initMlp(hidden, activation, seed);
+    const { loss, accuracy } = trainEpoch(modelRef.current, points, 0, l2);
+    setEpoch(0);
+    setHistory([{ epoch: 0, loss, acc: accuracy }]);
+    requestAnimationFrame(draw);
+  };
+
+  useEffect(() => {
+    resetModel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataset, noise, seed, hidden, activation]);
+
+  useEffect(() => {
+    draw();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history]);
+
+  const stepBatch = (steps = 5) => {
+    let last = { loss: 0, accuracy: 0 };
+    const newEntries: HistoryPoint[] = [];
+    let ep = epoch;
+    for (let i = 0; i < steps; i += 1) {
+      ep += 1;
+      last = trainEpoch(modelRef.current, points, lr, l2);
+      newEntries.push({ epoch: ep, loss: last.loss, acc: last.accuracy });
+    }
+    setEpoch(ep);
+    setHistory((prev) => [...prev, ...newEntries].slice(-240));
+  };
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => stepBatch(4), 60);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, epoch, lr, l2, points]);
+
+  const latest = history[history.length - 1];
+  const maxLoss = Math.max(0.8, ...history.map((h) => h.loss));
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="lg:col-span-4 rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setRunning((r) => !r)}
+            className="text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
+            style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
+          >
+            {running ? <Pause size={13} /> : <Play size={13} />}
+            {running ? 'Pause' : 'Train'}
+          </button>
+          <button
+            type="button"
+            onClick={() => stepBatch(10)}
+            className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1 cursor-pointer"
+            style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+          >
+            <StepForward size={13} /> +10 Epochs
+          </button>
+          <button
+            type="button"
+            onClick={resetModel}
+            className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1 cursor-pointer"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
+            <RotateCcw size={13} /> Reset
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 text-xs">
+          <label className="space-y-1">
+            <span className="font-medium">Dataset</span>
+            <select id="ml-dataset" name="ml-dataset" value={dataset} onChange={(e) => setDataset(e.target.value as DatasetKind)} className="w-full px-2 py-1.5 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+              <option value="moons">Two Moons</option>
+              <option value="circles">Circles</option>
+              <option value="xor">XOR</option>
+              <option value="blobs">Linear Blobs</option>
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="font-medium">Activation</span>
+            <select id="ml-activation" name="ml-activation" value={activation} onChange={(e) => setActivation(e.target.value as ActivationKind)} className="w-full px-2 py-1.5 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+              <option value="tanh">tanh</option>
+              <option value="relu">ReLU</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="space-y-2.5 text-xs">
+          <label className="block space-y-1">
+            <div className="flex justify-between"><span>Learning Rate</span><span className="font-mono font-semibold">{lr.toFixed(2)}</span></div>
+            <input id="ml-lr" name="ml-lr" type="range" min={0.02} max={1.0} step={0.02} value={lr} onChange={(e) => setLr(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="block space-y-1">
+            <div className="flex justify-between"><span>Hidden Units</span><span className="font-mono font-semibold">{hidden}</span></div>
+            <input id="ml-hidden" name="ml-hidden" type="range" min={2} max={16} step={1} value={hidden} onChange={(e) => setHidden(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="block space-y-1">
+            <div className="flex justify-between"><span>L2 Regularization</span><span className="font-mono font-semibold">{l2.toFixed(4)}</span></div>
+            <input id="ml-l2" name="ml-l2" type="range" min={0} max={0.05} step={0.001} value={l2} onChange={(e) => setL2(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="block space-y-1">
+            <div className="flex justify-between"><span>Noise</span><span className="font-mono font-semibold">{noise.toFixed(2)}</span></div>
+            <input id="ml-noise" name="ml-noise" type="range" min={0.02} max={0.4} step={0.02} value={noise} onChange={(e) => setNoise(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="flex items-center justify-between gap-2">
+            <span>Seed</span>
+            <input id="ml-seed" name="ml-seed" type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} className="w-24 px-2 py-1 rounded border font-mono text-xs" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t text-center" style={{ borderColor: 'var(--border)' }}>
+          <div className="p-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
+            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>Epoch</div>
+            <div className="font-mono font-bold text-sm">{epoch}</div>
+          </div>
+          <div className="p-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
+            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>BCE Loss</div>
+            <div className="font-mono font-bold text-sm">{latest ? latest.loss.toFixed(3) : '—'}</div>
+          </div>
+          <div className="p-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
+            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>Accuracy</div>
+            <div className="font-mono font-bold text-sm">{latest ? `${(latest.acc * 100).toFixed(1)}%` : '—'}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="rounded-xl border p-4 space-y-2 flex flex-col items-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <h3 className="text-xs font-semibold w-full">Live Decision Boundary (2-Layer MLP)</h3>
+          <canvas ref={canvasRef} width={300} height={300} className="w-full max-w-[300px] aspect-square rounded-lg border" style={{ borderColor: 'var(--border)' }} />
+          <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+            Real batch gradient descent on 160 points running in TypeScript (no server, offline-ready).
+          </p>
+        </div>
+
+        <div className="rounded-xl border p-4 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <h3 className="text-xs font-semibold">Loss &amp; Accuracy Curve</h3>
+          <svg viewBox="0 0 320 220" className="w-full" role="img" aria-label="Training loss and accuracy curve">
+            {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+              <line key={f} x1={32} y1={16 + f * 170} x2={308} y2={16 + f * 170} stroke="var(--border)" strokeWidth={0.8} strokeDasharray="2 3" />
+            ))}
+            {history.length > 1 && (
+              <>
+                <polyline
+                  fill="none"
+                  stroke="var(--danger)"
+                  strokeWidth={2}
+                  points={history
+                    .map((h, i) => {
+                      const x = 32 + (i / Math.max(1, history.length - 1)) * 276;
+                      const y = 16 + (1 - Math.min(1, h.loss / maxLoss)) * 170;
+                      return `${x},${y}`;
+                    })
+                    .join(' ')}
+                />
+                <polyline
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth={2}
+                  points={history
+                    .map((h, i) => {
+                      const x = 32 + (i / Math.max(1, history.length - 1)) * 276;
+                      const y = 16 + (1 - h.acc) * 170;
+                      return `${x},${y}`;
+                    })
+                    .join(' ')}
+                />
+              </>
+            )}
+            <text x={32} y={208} fontSize="10" fill="var(--danger)" fontWeight="600">● Loss (max {maxLoss.toFixed(2)})</text>
+            <text x={180} y={208} fontSize="10" fill="var(--accent)" fontWeight="600">● Accuracy (0–100%)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+};
