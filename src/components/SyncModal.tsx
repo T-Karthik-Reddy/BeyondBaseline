@@ -11,9 +11,9 @@ import {
   X,
 } from 'lucide-react';
 import type { AppSettings, ExportBundle, ThemePref } from '../types';
-import { DEFAULT_PYODIDE_CDN, buildExportBundle, clearAllLocalData, mergeExportBundles } from '../lib/storage';
-import { pullProgressFromGitHub, pushProgressToGitHub, verifyGitHubToken } from '../lib/githubSync';
-import { downloadTextFile } from '../lib/computeExport';
+import { DEFAULT_PYODIDE_CDN, buildExportBundle, clearAllLocalData, mergeExportBundles } from '../services/storage';
+import { pullProgressFromGitHub, pushProgressToGitHub, verifyGitHubToken } from '../services/githubSync';
+import { downloadTextFile } from '../services/computeExport';
 
 interface SyncModalProps {
   open: boolean;

@@ -6,8 +6,8 @@ import {
   generateKaggleMetadata,
   generateNotebook,
   parseAndVerifyReceipt,
-} from '../lib/computeExport';
-import { pushNotebookForColab } from '../lib/githubSync';
+} from '../services/computeExport';
+import { pushNotebookForColab } from '../services/githubSync';
 
 interface ComputeOffloadModalProps {
   open: boolean;
