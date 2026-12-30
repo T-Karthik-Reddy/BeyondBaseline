@@ -51,7 +51,7 @@ export const InterviewSimulator: React.FC<InterviewSimulatorProps> = ({
     <div className="space-y-4">
       <div className="rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
-          Honest scope: self-paced mock round builder drawing from your local 28-problem bank. No live interviewer or AI grading.
+          Honest scope: self-paced mock round builder drawing from your local {problems.length}-problem bank. No live interviewer or AI grading.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
           <label className="space-y-1">
