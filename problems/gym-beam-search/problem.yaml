@@ -1,0 +1,19 @@
+slug: gym-beam-search
+title: Beam Search with Length Penalty
+track: gym
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 855
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+  - decoding
+  - beam-search
+  - length-penalty
+  - sequence-models
+entry_file: solution.py
+summary: Decode the most likely sequence with a beam, handling finished sequences, impossible tokens and the bias toward short answers.

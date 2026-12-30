@@ -1,0 +1,20 @@
+slug: gym-rope
+title: Rotary Position Embeddings (RoPE)
+track: gym
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 844
+time_limit_ms: 8000
+estimated_minutes: 20
+tags:
+  - transformers
+  - position-embeddings
+  - rope
+  - kv-cache
+  - invariants
+entry_file: solution.py
+summary: Rotate query and key vectors by their position so that attention scores depend only on the distance between tokens.

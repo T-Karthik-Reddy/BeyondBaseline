@@ -1,0 +1,19 @@
+slug: gym-nms
+title: Box IoU & Non-Maximum Suppression
+track: gym
+domain: Computer Vision
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 833
+time_limit_ms: 8000
+estimated_minutes: 25
+tags:
+  - object-detection
+  - iou
+  - nms
+  - post-processing
+entry_file: solution.py
+summary: Remove duplicate detections the way an object detector does, including per-class suppression, empty images and boxes with no area.
