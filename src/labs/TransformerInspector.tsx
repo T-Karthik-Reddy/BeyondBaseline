@@ -151,7 +151,7 @@ export const TransformerInspector: React.FC = () => {
                         style={{
                           borderColor: 'var(--border)',
                           background: `color-mix(in srgb, var(--accent) ${Math.round(w * 92)}%, transparent)`,
-                          color: w > 0.45 ? 'var(--accent-text)' : 'var(--text)',
+                          color: w > 0.62 ? 'var(--accent-text)' : 'var(--text)',
                         }}
                       >
                         {w.toFixed(2)}

@@ -87,15 +87,15 @@ export const AblationLab: React.FC = () => {
     <div className="space-y-4">
       <div className="rounded-xl border p-4 flex flex-wrap items-end gap-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <label className="text-xs space-y-1">
-          <span className="font-semibold">Seeds (comma-separated)</span>
+          <span className="font-semibold block">Seeds (comma-separated)</span>
           <input id="ab-seeds" name="ab-seeds" type="text" value={seedsText} onChange={(e) => setSeedsText(e.target.value)} className="w-40 px-2.5 py-1.5 rounded-lg border font-mono" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
         </label>
         <label className="text-xs space-y-1">
-          <span className="font-semibold">Epochs</span>
+          <span className="font-semibold block">Epochs</span>
           <input id="ab-epochs" name="ab-epochs" type="number" min={10} max={250} value={epochs} onChange={(e) => setEpochs(Math.max(10, Math.min(250, Number(e.target.value) || 80)))} className="w-24 px-2.5 py-1.5 rounded-lg border font-mono" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
         </label>
         <label className="text-xs space-y-1">
-          <span className="font-semibold">Noise</span>
+          <span className="font-semibold block">Noise</span>
           <input id="ab-noise" name="ab-noise" type="number" min={0.02} max={0.4} step={0.02} value={noise} onChange={(e) => setNoise(Math.max(0.02, Math.min(0.4, Number(e.target.value) || 0.18)))} className="w-24 px-2.5 py-1.5 rounded-lg border font-mono" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
         </label>
         <button

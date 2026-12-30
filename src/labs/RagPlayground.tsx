@@ -168,7 +168,7 @@ export const RagPlayground: React.FC = () => {
       <div className="rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex flex-wrap gap-3 items-end">
           <label className="flex-1 min-w-[240px] space-y-1 text-xs">
-            <span className="font-semibold">Query</span>
+            <span className="font-semibold block">Query</span>
             <input
               id="rag-query"
               name="rag-query"
