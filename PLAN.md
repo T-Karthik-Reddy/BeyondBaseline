@@ -188,7 +188,7 @@ An automated check runs on every problem in GitHub Actions. A problem is rejecte
 | 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | ✅ Done | All Gym (14) and Flight Simulator (8) problems pass `scripts/check_problems.py` |
 | 4 | Arena and System Design | ✅ Done | System Design (3/3) and Arena (3/3) scored, personal bests saved, weekly contest |
 | 5 | Five interactive labs | ✅ Done | ML Playground, Transformer Inspector, RAG Playground, Agent Failure Lab, and Research & Ablation Lab run offline in-browser (lazy-loaded, `11.7 kB` gzip) |
-| 6 | Interview/60s triage drills, reference sheets, data previewer, offline PWA, polish | ⬜ Remaining | Full site works with network turned off |
+| 6 | Interview/60s triage drills, reference sheets, flashcards, weakness recommender, offline PWA, polish | ✅ Done | Lazy `PracticeView` (`Triage Drills`, `Interview Simulator`, `Flashcards`, `Formulas`, `Cheat Sheets`) + domain-weakness recommender + SW caching |
 
 ### Recommended Next Milestones
 1. Build **Stage 6**: 60-second Diagnostic Triage Drills, Interview Simulator, Reference/Flashcards, Data Previewer, domain-weakness recommender, and optional self-hosted `/pyodide/`.

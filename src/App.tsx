@@ -52,8 +52,11 @@ const WorkspaceView = lazy(() =>
 const LabsView = lazy(() =>
   import('./components/LabsView').then((m) => ({ default: m.LabsView }))
 );
+const PracticeView = lazy(() =>
+  import('./components/PracticeView').then((m) => ({ default: m.PracticeView }))
+);
 
-type ViewMode = 'dashboard' | 'problems' | 'arena' | 'labs' | 'workspace';
+type ViewMode = 'dashboard' | 'problems' | 'arena' | 'labs' | 'practice' | 'workspace';
 
 const TRACK_LABELS: Record<Track, string> = {
   gym: 'Gym',
@@ -173,13 +176,31 @@ export function App() {
     });
   }, [progressMap]);
 
+  const weakestDomain = useMemo(() => {
+    const domains = Array.from(new Set(PROBLEMS.map((p) => p.domain)));
+    let weakest = domains[0] || '';
+    let lowestScore = Infinity;
+    for (const d of domains) {
+      const list = PROBLEMS.filter((p) => p.domain === d);
+      const unsolved = list.filter((p) => progressMap[p.slug]?.status !== 'solved').length;
+      if (unsolved === 0) continue;
+      const avgBest = list.reduce((s, p) => s + (progressMap[p.slug]?.bestScore || 0), 0) / list.length;
+      if (avgBest < lowestScore) {
+        lowestScore = avgBest;
+        weakest = d;
+      }
+    }
+    return weakest;
+  }, [progressMap]);
+
   const nextProblem = useMemo(() => {
     return (
+      PROBLEMS.find((p) => p.domain === weakestDomain && progressMap[p.slug]?.status !== 'solved') ||
       PROBLEMS.find((p) => progressMap[p.slug]?.status !== 'solved' && p.track === 'gym') ||
       PROBLEMS.find((p) => progressMap[p.slug]?.status !== 'solved') ||
       PROBLEMS[0]
     );
-  }, [progressMap]);
+  }, [progressMap, weakestDomain]);
 
   const filteredProblems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -333,6 +354,7 @@ export function App() {
               ['problems', 'Problems'],
               ['arena', 'Arena'],
               ['labs', 'Labs'],
+              ['practice', 'Practice'],
             ] as const).map(([key, label]) => {
               const active =
                 view === key ||
@@ -598,6 +620,20 @@ export function App() {
               </div>
             </div>
           </div>
+        ) : view === 'practice' ? (
+          <Suspense
+            fallback={
+              <p className="p-6 text-sm" role="status" style={{ color: 'var(--muted)' }}>
+                Loading practice &amp; reference...
+              </p>
+            }
+          >
+            <PracticeView
+              problems={PROBLEMS}
+              progressMap={progressMap}
+              onOpenProblem={openProblem}
+            />
+          </Suspense>
         ) : view === 'labs' ? (
           <Suspense
             fallback={
