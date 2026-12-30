@@ -38,8 +38,8 @@ import {
   saveSettings,
   saveSubmission,
   saveWorkspace,
-} from './lib/storage';
-import { pushProgressToGitHub } from './lib/githubSync';
+} from './services/storage';
+import { pushProgressToGitHub } from './services/githubSync';
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
 import { WorkspaceView } from './components/WorkspaceView';

@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import type { GradeResult, Problem, ProblemProgress } from '../types';
 import { gradeSystemDesign } from '../engine/designGrader';
-import { renderSafeMarkdown } from '../lib/markdown';
+import { renderSafeMarkdown } from '../services/markdown';
 
 interface SystemDesignViewProps {
   problem: Problem;

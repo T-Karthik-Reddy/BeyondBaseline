@@ -21,7 +21,7 @@ import type {
   ProblemProgress,
 } from '../types';
 import { engine, type EnginePhase } from '../engine/engineClient';
-import { renderSafeMarkdown } from '../lib/markdown';
+import { renderSafeMarkdown } from '../services/markdown';
 import { CodeEditor } from './CodeEditor';
 import { ParetoScatterChart, type ParetoPoint } from './Charts';
 import { ComputeOffloadModal } from './ComputeOffloadModal';
