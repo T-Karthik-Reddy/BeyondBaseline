@@ -1,5 +1,11 @@
 /* Worker A: Untrusted User Code Sandbox (terminated on timeout or Stop). */
 
+import { lockDownScope } from './sandbox.ts';
+
+// Kept privately because the sandbox removes the global one before user code runs.
+const send: (message: unknown) => void = self.postMessage.bind(self);
+let locked = false;
+
 interface PyodideInstance {
   loadPackage(packages: string | string[]): Promise<void>;
   runPythonAsync(code: string): Promise<unknown>;
@@ -64,7 +70,7 @@ function postStatus(
   phase: 'loading-runtime' | 'loading-packages' | 'running',
   detail: string
 ) {
-  self.postMessage({ id, kind: 'status', phase, detail });
+  send({ id, kind: 'status', phase, detail });
 }
 
 async function ensurePyodide(
@@ -87,6 +93,7 @@ async function ensurePyodide(
 
   const missing = packages.filter((p) => p && !loadedPackages.has(p));
   if (missing.length > 0) {
+    if (locked) throw new Error('The sandbox is locked and cannot load more packages.');
     postStatus(id, 'loading-packages', `Loading packages: ${missing.join(', ')}...`);
     await pyodide.loadPackage(missing);
     for (const m of missing) loadedPackages.add(m);
@@ -412,8 +419,13 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     const py = await ensurePyodide(req.id, req.indexUrl, req.packages);
 
     if (req.type === 'warmup') {
-      self.postMessage({ id: req.id, kind: 'result', ok: true });
+      send({ id: req.id, kind: 'result', ok: true });
       return;
+    }
+
+    if (!locked) {
+      lockDownScope(self);
+      locked = true;
     }
 
     resetWorkspaceFiles(py, req.files);
@@ -447,7 +459,7 @@ json.dumps({'ok': _ok, 'stdout': _out.getvalue(), 'stderr': _err.getvalue()})`
       )) as string;
       const elapsedMs = performance.now() - t0;
       const parsed = JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string };
-      self.postMessage({ id: req.id, kind: 'result', ...parsed, elapsedMs });
+      send({ id: req.id, kind: 'result', ...parsed, elapsedMs });
       return;
     }
 
@@ -482,7 +494,7 @@ json.dumps({'ok': _ok, 'payload': _bb_sanitize_json(_payload), 'stdout': _out.ge
         stdout: string;
         stderr: string;
       };
-      self.postMessage({ id: req.id, kind: 'result', ...parsed, elapsedMs });
+      send({ id: req.id, kind: 'result', ...parsed, elapsedMs });
       return;
     }
 
@@ -517,7 +529,7 @@ except Exception as _exc:
 json.dumps({'ok': _ok, 'error': _error})`
       )) as string;
       const parsed = JSON.parse(raw) as { ok: boolean; error: string };
-      self.postMessage({ id: req.id, kind: 'result', ...parsed });
+      send({ id: req.id, kind: 'result', ...parsed });
       return;
     }
 
@@ -544,10 +556,10 @@ except Exception as _exc:
 json.dumps(_preview, allow_nan=False)`
       )) as string;
       const parsed = JSON.parse(raw) as Record<string, unknown>;
-      self.postMessage({ id: req.id, kind: 'result', preview: parsed });
+      send({ id: req.id, kind: 'result', preview: parsed });
     }
   } catch (err) {
-    self.postMessage({
+    send({
       id: req.id,
       kind: 'error',
       message: err instanceof Error ? err.message : String(err),
