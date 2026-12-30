@@ -64,6 +64,7 @@ class DualWorkerEngine {
   private pendingB = new Map<string, PendingCall>();
   private refTimingCache = new Map<string, number>();
   private seq = 0;
+  private runtimeA = { indexUrl: '', packages: new Set<string>() };
 
   private getWorkerA(): Worker {
     if (!this.workerA) {
@@ -136,6 +137,7 @@ class DualWorkerEngine {
   }
 
   private abortWorkerA(reason: string): void {
+    this.runtimeA = { indexUrl: '', packages: new Set() };
     if (this.workerA) {
       this.workerA.terminate();
       this.workerA = null;
@@ -165,6 +167,25 @@ class DualWorkerEngine {
     });
   }
 
+  /**
+   * Loads Python and the packages a run needs. Worker A locks itself once user code has run,
+   * so a run that needs anything new gets a fresh worker instead.
+   */
+  private async prepareA(
+    indexUrl: string,
+    packages: string[],
+    onStatus?: EngineStatusListener
+  ): Promise<void> {
+    const covered =
+      this.runtimeA.indexUrl === indexUrl && packages.every((p) => this.runtimeA.packages.has(p));
+    if (this.workerA && !covered) {
+      this.abortWorkerA('Restarting Python with the packages this problem needs.');
+    }
+    if (this.workerA) return;
+    await this.callA({ type: 'warmup', indexUrl, packages }, 180000, onStatus);
+    this.runtimeA = { indexUrl, packages: new Set(packages) };
+  }
+
   private callB(payload: Record<string, unknown>, timeoutMs = 45000): Promise<Record<string, unknown>> {
     const id = `b_${++this.seq}`;
     const worker = this.getWorkerB();
@@ -192,11 +213,7 @@ class DualWorkerEngine {
   ): Promise<RunSnippetResult> {
     const execLimit = Math.max(2000, Math.round(problem.time_limit_ms * timeoutMultiplier));
     try {
-      await this.callA(
-        { type: 'warmup', indexUrl, packages: problem.packages },
-        90000,
-        onStatus
-      );
+      await this.prepareA(indexUrl, problem.packages, onStatus);
       const res = await this.callA(
         {
           type: 'run',
@@ -234,11 +251,7 @@ class DualWorkerEngine {
   ): Promise<RunSnippetResult> {
     const execLimit = Math.max(2000, timeoutMs);
     try {
-      await this.callA(
-        { type: 'warmup', indexUrl, packages },
-        90000,
-        onStatus
-      );
+      await this.prepareA(indexUrl, packages, onStatus);
       const res = await this.callA(
         {
           type: 'run',
@@ -273,11 +286,7 @@ class DualWorkerEngine {
     onStatus?: EngineStatusListener
   ): Promise<DataPreviewResult> {
     try {
-      await this.callA(
-        { type: 'warmup', indexUrl, packages: problem.packages },
-        90000,
-        onStatus
-      );
+      await this.prepareA(indexUrl, problem.packages, onStatus);
       const res = await this.callA(
         {
           type: 'preview_data',
@@ -332,11 +341,7 @@ class DualWorkerEngine {
   ): Promise<RunSnippetResult> {
     const execLimit = Math.max(2000, Math.round(drill.time_limit_ms * timeoutMultiplier));
     try {
-      await this.callA(
-        { type: 'warmup', indexUrl, packages: drill.packages },
-        90000,
-        onStatus
-      );
+      await this.prepareA(indexUrl, drill.packages, onStatus);
       if (drill.kind === 'python-ml') {
         const res = await this.callA(
           {
@@ -417,11 +422,7 @@ class DualWorkerEngine {
     const execLimit = Math.max(2000, Math.round(drill.time_limit_ms * timeoutMultiplier));
     const entryName = drill.kind === 'sql-ml' ? 'query.sql' : 'solution.py';
     try {
-      await this.callA(
-        { type: 'warmup', indexUrl, packages: drill.packages },
-        90000,
-        onStatus
-      );
+      await this.prepareA(indexUrl, drill.packages, onStatus);
 
       const cacheKey = `drill:${drill.slug}`;
       let refElapsedMs = this.refTimingCache.get(cacheKey) ?? null;
@@ -552,11 +553,7 @@ class DualWorkerEngine {
 
     try {
       // Warm up Worker A runtime first so Pyodide download time doesn't trigger the user-code timeout!
-      await this.callA(
-        { type: 'warmup', indexUrl, packages: problem.packages },
-        90000,
-        onStatus
-      );
+      await this.prepareA(indexUrl, problem.packages, onStatus);
 
       // 1. Run reference timing once per session for relative speed benchmarking
       let refElapsedMs = this.refTimingCache.get(problem.slug) ?? null;

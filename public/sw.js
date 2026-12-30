@@ -1,5 +1,7 @@
 const SHELL_CACHE = 'beyondbaseline-shell-v1';
-const PYODIDE_CACHE = 'beyondbaseline-pyodide-v0.27.5';
+/** Keep in step with DEFAULT_PYODIDE_CDN in src/services/storage.ts. */
+const PYODIDE_VERSION = 'v0.27.5';
+const PYODIDE_CACHE = `beyondbaseline-pyodide-${PYODIDE_VERSION}`;
 const KEEP_CACHES = new Set([SHELL_CACHE, PYODIDE_CACHE]);
 
 const CORE_SHELL_URLS = [
@@ -7,6 +9,7 @@ const CORE_SHELL_URLS = [
   './index.html',
   './manifest.webmanifest',
   './favicon.svg',
+  './theme.js',
 ];
 
 function getScopeBasePath() {
@@ -88,10 +91,10 @@ self.addEventListener('fetch', (event) => {
   // Never intercept GitHub API calls or user-owned PAT traffic
   if (url.hostname === 'api.github.com') return;
 
-  // Cache Pyodide CDN v0.27.5 runtime & packages (numpy, pandas, scikit-learn, duckdb)
+  // Cache the pinned Pyodide CDN runtime & packages (numpy, pandas, scikit-learn, duckdb)
   if (
     url.hostname === 'cdn.jsdelivr.net' &&
-    url.pathname.startsWith('/pyodide/v0.27.5/')
+    url.pathname.startsWith(`/pyodide/${PYODIDE_VERSION}/`)
   ) {
     event.respondWith(cacheFirst(req, PYODIDE_CACHE));
     return;
@@ -125,7 +128,8 @@ self.addEventListener('fetch', (event) => {
 
   if (
     url.pathname === `${basePath}manifest.webmanifest` ||
-    url.pathname === `${basePath}favicon.svg`
+    url.pathname === `${basePath}favicon.svg` ||
+    url.pathname === `${basePath}theme.js`
   ) {
     event.respondWith(cacheFirst(req, SHELL_CACHE));
   }
@@ -162,6 +166,15 @@ async function precacheUrls(urls) {
       }
     } catch {
       // Skip individual failing URLs without aborting batch
+    }
+  }
+  // Files from older releases are never requested again, so remove them.
+  if (list.length > 0) {
+    const wanted = new Set(list.map(String));
+    for (const request of await cache.keys()) {
+      if (new URL(request.url).pathname.includes('/assets/') && !wanted.has(request.url)) {
+        await cache.delete(request);
+      }
     }
   }
   return getCacheStatus();

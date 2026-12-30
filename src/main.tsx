@@ -9,29 +9,12 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>
 );
 
-function collectPrecacheUrls(): string[] {
-  const origin = window.location.origin;
-  const baseUrls = [
-    new URL('./', window.location.href).href,
-    new URL('./index.html', window.location.href).href,
-    new URL('./manifest.webmanifest', window.location.href).href,
-    new URL('./favicon.svg', window.location.href).href,
-  ];
-  const assetUrls: string[] = [];
-  if (typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
-    const entries = performance.getEntriesByType('resource');
-    for (const entry of entries) {
-      try {
-        const u = new URL(entry.name);
-        if (u.origin === origin && u.pathname.includes('/assets/')) {
-          assetUrls.push(u.href);
-        }
-      } catch {
-        // Ignore malformed resource URLs
-      }
-    }
-  }
-  return Array.from(new Set([...baseUrls, ...assetUrls]));
+async function collectPrecacheUrls(): Promise<string[]> {
+  const res = await fetch('./offline-files.json', { cache: 'no-store' });
+  const files = res.ok ? ((await res.json()) as string[]) : [];
+  return ['./', './index.html', './theme.js', './manifest.webmanifest', './favicon.svg', ...files].map(
+    (f) => new URL(f, window.location.href).href
+  );
 }
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -44,7 +27,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         if (target) {
           target.postMessage({
             type: 'BB_PRECACHE_URLS',
-            urls: collectPrecacheUrls(),
+            urls: await collectPrecacheUrls(),
           });
         }
       })
