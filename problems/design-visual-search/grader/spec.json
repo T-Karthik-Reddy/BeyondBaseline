@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    { "label": "Library", "value": "500,000,000 images × 512 dims × 4 bytes" },
+    { "label": "Compressed Code", "value": "64 bytes + 8-byte id per image, in memory" },
+    { "label": "Search", "value": "65,536 clusters, 64 scanned per query, 200 re-ranked" },
+    { "label": "Peak Traffic", "value": "1,000 queries/s" },
+    { "label": "Latency Limit (p99)", "value": "150 ms (10 network + 30 embed + 25 re-rank + 15 filters)" },
+    { "label": "Backfill", "value": "5 days, 400 images/s per GPU" }
+  ],
+  "fields": [
+    {
+      "id": "full_vectors_gb",
+      "label": "Full Vectors on SSD",
+      "unit": "GB",
+      "expected": 1024,
+      "tolerance_pct": 5,
+      "formula": "500,000,000 * 512 * 4 / 1e9"
+    },
+    {
+      "id": "codes_ram_gb",
+      "label": "Compressed Codes in Memory",
+      "unit": "GB",
+      "expected": 36,
+      "tolerance_pct": 5,
+      "formula": "500,000,000 * (64 + 8) / 1e9"
+    },
+    {
+      "id": "codes_scanned",
+      "label": "Codes Scanned per Query",
+      "unit": "codes",
+      "expected": 488281,
+      "tolerance_pct": 3,
+      "formula": "500,000,000 * 64 / 65,536"
+    },
+    {
+      "id": "scan_budget_ms",
+      "label": "Time Left for Scanning Clusters",
+      "unit": "ms",
+      "expected": 70,
+      "tolerance_pct": 2,
+      "formula": "150 - (10 + 30 + 25 + 15)"
+    },
+    {
+      "id": "rerank_read_mb_s",
+      "label": "SSD Reads for Re-Ranking at the Peak",
+      "unit": "MB/s",
+      "expected": 409.6,
+      "tolerance_pct": 5,
+      "formula": "1,000 * 200 * 512 * 4 / 1e6"
+    },
+    {
+      "id": "backfill_gpus",
+      "label": "GPUs to Re-Embed All Images in 5 Days",
+      "unit": "GPUs",
+      "expected": 3,
+      "tolerance_pct": 1,
+      "formula": "ceil(500,000,000 / (5 * 86,400) / 400)"
+    }
+  ],
+  "tradeoff_question": {
+    "id": "model_switch_strategy",
+    "prompt": "Mid-session constraint shift: the new embedding model must replace the old one without downtime, and search quality may not drop during the change. How do you switch?",
+    "options": [
+      { "id": "in-place", "label": "Overwrite the old vectors in the live index one by one, and use the new model for queries from the first day" },
+      { "id": "parallel-index", "label": "Build a complete second index with the new model, write new products to both, compare quality on real queries, then move all traffic at once and keep the old index as a fallback" },
+      { "id": "queries-only", "label": "Use the new model for queries only, since both models return 512 dimensions" },
+      { "id": "maintenance", "label": "Turn search off for five days while the images are embedded again" }
+    ],
+    "correct_option": "parallel-index",
+    "wrong_hint": "Vectors from two different models cannot be compared, even if they have the same size. What does a query see while the index holds both kinds?",
+    "explanation": "Each model has its own vector space, so queries and images must always come from the same one. A complete second index keeps every query consistent, lets you compare quality before the switch and gives you a quick way back. Mixing the two fails silently, with poor results and no error."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    { "label": "Traffic", "value": "2,592,000 requests/day, 4x peak, 13 s per request" },
+    { "label": "Tokens per Request", "value": "1,500 input + 500 output" },
+    { "label": "Model", "value": "8B parameters, 2 bytes each" },
+    { "label": "KV-Cache Shape", "value": "32 layers × 8 KV heads × 128 dims, 2 bytes per number" },
+    { "label": "GPU Memory", "value": "80 GB, 90% usable, 4 GB working memory" },
+    { "label": "GPU Speed & Price", "value": "5,000 output tokens/s, $2.50 per hour" }
+  ],
+  "fields": [
+    {
+      "id": "peak_rps",
+      "label": "Peak Request Rate",
+      "unit": "requests/s",
+      "expected": 120,
+      "tolerance_pct": 5,
+      "formula": "2,592,000 / 86,400 * 4"
+    },
+    {
+      "id": "kv_per_request_gb",
+      "label": "KV-Cache per Full Request",
+      "unit": "GB",
+      "expected": 0.262,
+      "tolerance_pct": 5,
+      "formula": "2 * 32 * 8 * 128 * 2 bytes * 2,000 tokens / 1e9"
+    },
+    {
+      "id": "requests_per_gpu",
+      "label": "Requests That Fit on One GPU",
+      "unit": "requests",
+      "expected": 198,
+      "tolerance_pct": 4,
+      "formula": "(80 * 0.9 - 16 - 4) / kv_per_request_gb"
+    },
+    {
+      "id": "active_requests",
+      "label": "Active Requests at the Peak",
+      "unit": "requests",
+      "expected": 1560,
+      "tolerance_pct": 5,
+      "formula": "peak_rps * 13"
+    },
+    {
+      "id": "gpus_needed",
+      "label": "GPUs Needed at the Peak",
+      "unit": "GPUs",
+      "expected": 12,
+      "tolerance_pct": 2,
+      "formula": "max(ceil(active_requests / requests_per_gpu), ceil(peak_rps * 500 / 5,000))"
+    },
+    {
+      "id": "daily_cost_usd",
+      "label": "Daily GPU Cost",
+      "unit": "USD/day",
+      "expected": 720,
+      "tolerance_pct": 4,
+      "formula": "gpus_needed * 24 * 2.50"
+    }
+  ],
+  "tradeoff_question": {
+    "id": "long_prompt_strategy",
+    "prompt": "Mid-session constraint shift: a new feature puts the same 6,000-token company handbook at the start of every prompt. Replies now freeze for a moment whenever another user's prompt is being read. Average GPU load is still fine. What do you change?",
+    "options": [
+      { "id": "static-batching", "label": "Switch to static batching: collect 64 requests, run them to the end together, then start the next batch" },
+      { "id": "bigger-memory", "label": "Move to GPUs with twice the memory and the same speed, so more requests fit at once" },
+      { "id": "prefix-cache-chunked", "label": "Keep continuous batching, cache the shared handbook prefix, and read the rest of each prompt in small chunks between generation steps" },
+      { "id": "truncate", "label": "Cut every prompt to its first 1,500 tokens" }
+    ],
+    "correct_option": "prefix-cache-chunked",
+    "wrong_hint": "The freeze comes from reading long prompts, not from missing memory. How can the same 6,000 tokens be read only once, and how can the rest of the reading share the GPU fairly?",
+    "explanation": "Prefix caching reads the shared handbook once per GPU, and chunked prefill mixes the remaining prompt work with generation, so no single prompt can hold up the other replies. Static batching makes everyone wait for the longest request, more memory does not make reading faster, and cutting the prompt removes the user's question."
+  }
+}
