@@ -1,0 +1,31 @@
+slug: sim-agent-loop
+title: The Agent That Never Stops
+track: simulator
+domain: AI Agents
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+seed: 707
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+  - agents
+  - tool-calling
+  - failure-recovery
+  - loop-guard
+  - audit-the-ai
+entry_file: agent.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+  - id: free-retries
+    label: Failed tool calls do not use up the step budget
+    file: agent.py
+  - id: hidden-failure
+    label: A failed tool call is reported to the policy as a success
+    file: executor.py
+  - id: blind-guard
+    label: The loop guard never recognises a repeated call
+    file: guard.py
+summary: A tool-calling agent works in the demo, then burns through its budget and reports error messages as answers when a tool goes down. Find the three bugs, prove each one with a test, and fix them.

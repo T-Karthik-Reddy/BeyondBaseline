@@ -1,0 +1,37 @@
+slug: arena-small-image-classifier
+title: Small Image Classifier
+track: arena
+domain: Computer Vision
+difficulty: hard
+ai_policy: ai-allowed
+hardware: cpu
+packages:
+  - numpy
+  - scikit-learn
+seed: 91
+time_limit_ms: 30000
+estimated_minutes: 45
+tags:
+  - pareto-arena
+  - image-classification
+  - feature-extraction
+  - model-compression
+  - ai-allowed
+entry_file: classifier.py
+summary: Tell six noisy, shifted shapes apart with a model that fits in 20 KB. Remembering the training images is accurate enough, but it takes more than 2 MB.
+pareto_config:
+  xKey: model_size_kb
+  xLabel: Model size (KB)
+  yKey: accuracy
+  yLabel: Accuracy
+  xMin: 1
+  xMax: 3000
+  xLog: true
+  yMin: 0.4
+  yMax: 1.0
+  goldXMax: 20
+  goldYMin: 0.94
+  references:
+    - { id: starter, label: Starter, x: 2309, y: 0.938, latencyRatio: 10, tier: baseline }
+    - { id: linear, label: Linear on pixels, x: 10, y: 0.53, latencyRatio: 0.5, tier: baseline }
+    - { id: reference, label: Reference, x: 4.2, y: 0.968, latencyRatio: 1.0, tier: reference }
