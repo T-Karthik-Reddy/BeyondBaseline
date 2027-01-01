@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, Pause, Play, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Pause, Play, RotateCcw, Shuffle, XCircle } from 'lucide-react';
 
 interface TriageDrill {
   id: string;
@@ -168,7 +168,100 @@ const DRILLS: TriageDrill[] = [
     explanation: 'Because cross-entropy averages over each microbatch, summing K microbatch gradients scales the gradient magnitude by K—multiplying the effective learning rate by K.',
     nextCheck: 'Compare 1 step with (accum=4, B=8) against 1 full step (accum=1, B=32) with dropout disabled.',
   },
+  {
+    id: 'duplicate-entity',
+    title: 'Offline AUC 0.96, New-User AUC 0.69',
+    category: 'Data Leakage',
+    prompt: 'Random row split produces 0.96 AUC, but new users in shadow traffic score 0.69. Inspect the split IDs:',
+    artifact: (
+      <div className="font-mono text-[11px] p-2.5 rounded-lg border space-y-1 max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+        <div>train user_ids: [&apos;u_04&apos;, &apos;u_11&apos;, <span style={{ color: 'var(--danger)', fontWeight: 700 }}>&apos;u_07&apos;</span>, &apos;u_19&apos;]</div>
+        <div>test  user_ids: [&apos;u_02&apos;, <span style={{ color: 'var(--danger)', fontWeight: 700 }}>&apos;u_07&apos;</span>, &apos;u_28&apos;]</div>
+      </div>
+    ),
+    options: [
+      { id: 'entity-overlap', label: 'Duplicate entities (user_id) appear in both train and test splits' },
+      { id: 'low-eps', label: 'Softmax temperature is set too high' },
+      { id: 'int8', label: 'INT8 quantization distorted the class balance' },
+    ],
+    correctId: 'entity-overlap',
+    explanation: 'Multi-row event tables must be grouped by entity before splitting; otherwise the model memorizes users seen in training.',
+    nextCheck: 'Assert set(train.user_id).isdisjoint(set(test.user_id)) in CI.',
+  },
+  {
+    id: 'silent-broadcast',
+    title: 'Vector Loss Suddenly Returns (N, N) Matrix',
+    category: 'NumPy Bugs',
+    prompt: 'Computing per-sample residuals silently expands memory 1000× without throwing an error:',
+    artifact: (
+      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+        y_pred.shape == (128, 1)<br />
+        y_true.shape == (128,)<br />
+        <span style={{ color: 'var(--danger)' }}>(y_pred - y_true).shape == (128, 128)</span>
+      </div>
+    ),
+    options: [
+      { id: 'broadcast', label: 'Silent NumPy broadcasting of (N, 1) minus (N,) into an (N, N) outer matrix' },
+      { id: 'underflow', label: 'float64 underflow during subtraction' },
+      { id: 'shuffle-bug', label: 'RNG seed was not passed to np.mean' },
+    ],
+    correctId: 'broadcast',
+    explanation: 'NumPy right-aligns shapes: (N, 1) and (1, N) silently broadcast to (N, N), averaging completely unrelated pairs.',
+    nextCheck: 'Assert y_pred.shape == y_true.shape before computing elementwise residuals.',
+  },
+  {
+    id: 'dropped-metadata',
+    title: 'RAG Tenant Filter Returns Zero Results',
+    category: 'RAG / Serving',
+    prompt: 'After switching text splitters, unfiltered search works but filtering by section="security" returns []. Chunk sample:',
+    artifact: (
+      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+        {`{"text": "Rotate keys hourly...", `}<span style={{ color: 'var(--danger)', fontWeight: 700 }}>{`"metadata": {}`}</span>{`}`}
+      </div>
+    ),
+    options: [
+      { id: 'meta-drop', label: 'Document chunker discarded metadata needed for downstream RBAC/section filters' },
+      { id: 'norm-miss', label: 'Embeddings are missing cosine scaling' },
+      { id: 'k-too-small', label: 'RRF constant k=60 is too large' },
+    ],
+    correctId: 'meta-drop',
+    explanation: 'Empty metadata dicts silently fail equality checks in downstream filters while smoke tests without filters still pass.',
+    nextCheck: 'Add a unit test asserting every emitted chunk retains doc_id, section, and version.',
+  },
+  {
+    id: 'bpe-order',
+    title: 'BPE encode() Produces Different Tokens Than train_bpe()',
+    category: 'Tokenization',
+    prompt: 'Round-trip decode(encode(text)) works, yet token IDs disagree with the reference vocabulary on repeated text.',
+    artifact: (
+      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[360px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+        <span style={{ color: 'var(--danger)' }}>while most_frequent_pair(ids): merge(ids, pair)</span><br />
+        # ignores learned merge priority order!
+      </div>
+    ),
+    options: [
+      { id: 'merge-order', label: 'Encoding merged by local text frequency instead of applying learned merges in exact order' },
+      { id: 'utf8', label: 'UTF-8 decoding used errors="replace"' },
+      { id: 'id-start', label: 'New token IDs started at 256' },
+    ],
+    correctId: 'merge-order',
+    explanation: 'During encoding, merges must be applied strictly in the order they were learned during training (lowest merge rank first).',
+    nextCheck: 'Compare encode() output token IDs directly against the reference merge table.',
+  },
 ];
+
+const TRIAGE_STORAGE_KEY = 'bb-triage-done-v1';
+
+function loadDoneIds(): string[] {
+  try {
+    const raw = localStorage.getItem(TRIAGE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export const TriageDrills: React.FC = () => {
   const [idx, setIdx] = useState(0);
@@ -177,6 +270,7 @@ export const TriageDrills: React.FC = () => {
   const [selected, setSelected] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [stats, setStats] = useState({ correct: 0, answered: 0 });
+  const [completedIds, setCompletedIds] = useState<string[]>(loadDoneIds);
 
   const drill = DRILLS[idx];
 
@@ -204,10 +298,20 @@ export const TriageDrills: React.FC = () => {
     if (!selected || submitted) return;
     setRunning(false);
     setSubmitted(true);
+    const ok = selected === drill.correctId;
     setStats((s) => ({
-      correct: s.correct + (selected === drill.correctId ? 1 : 0),
+      correct: s.correct + (ok ? 1 : 0),
       answered: s.answered + 1,
     }));
+    if (ok && !completedIds.includes(drill.id)) {
+      const next = [...completedIds, drill.id];
+      setCompletedIds(next);
+      try {
+        localStorage.setItem(TRIAGE_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore quota errors
+      }
+    }
   };
 
   const isCorrect = submitted && selected === drill.correctId;
@@ -215,13 +319,13 @@ export const TriageDrills: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <div className="flex items-center gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           <span className="font-semibold">Drill {idx + 1} / {DRILLS.length}</span>
           <span className="px-2 py-0.5 rounded font-semibold" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
             {drill.category}
           </span>
           <span className="font-mono" style={{ color: 'var(--muted)' }}>
-            Score: {stats.correct}/{stats.answered}
+            Session: {stats.correct}/{stats.answered} · Mastered: {completedIds.length}/{DRILLS.length}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -242,6 +346,15 @@ export const TriageDrills: React.FC = () => {
             style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
           >
             {running ? <Pause size={12} /> : <Play size={12} />} {running ? 'Pause' : 'Start Timer'}
+          </button>
+          <button
+            type="button"
+            onClick={() => loadDrill(Math.floor(Math.random() * DRILLS.length))}
+            className="text-xs px-2.5 py-1 rounded-lg border flex items-center gap-1 cursor-pointer"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            aria-label="Random triage drill"
+          >
+            <Shuffle size={12} />
           </button>
           <button
             type="button"

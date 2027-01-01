@@ -1,22 +1,25 @@
 import React, { useState } from 'react';
-import { BookOpen, ClipboardCheck, Code2, Layers, Timer } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Code2, Database, Layers, Timer } from 'lucide-react';
 import type { ProblemProgress, ProblemSummary } from '../types';
 import { TriageDrills } from '../stage6/TriageDrills';
 import { InterviewSimulator } from '../stage6/InterviewSimulator';
+import { SqlDrills } from '../stage6/SqlDrills';
 import { CheatSheetsPanel, FlashcardsPanel, FormulasPanel } from '../stage6/ReferenceView';
 
-type PracticeTab = 'triage' | 'interview' | 'flashcards' | 'formulas' | 'cheatsheets';
+type PracticeTab = 'triage' | 'sql' | 'interview' | 'flashcards' | 'formulas' | 'cheatsheets';
 
 interface PracticeViewProps {
   problems: ProblemSummary[];
   progressMap: Record<string, ProblemProgress>;
+  pyodideIndexUrl: string;
   onOpenProblem: (slug: string) => void;
 }
 
 const TABS: { id: PracticeTab; label: string; icon: React.ReactNode }[] = [
   { id: 'triage', label: '60s Triage Drills', icon: <Timer size={14} /> },
+  { id: 'sql', label: 'SQL-for-ML', icon: <Database size={14} /> },
   { id: 'interview', label: 'Interview Simulator', icon: <ClipboardCheck size={14} /> },
-  { id: 'flashcards', label: 'Flashcards', icon: <Layers size={14} /> },
+  { id: 'flashcards', label: 'Flashcards (SM-2)', icon: <Layers size={14} /> },
   { id: 'formulas', label: 'Formulas', icon: <BookOpen size={14} /> },
   { id: 'cheatsheets', label: 'Cheat Sheets', icon: <Code2 size={14} /> },
 ];
@@ -24,6 +27,7 @@ const TABS: { id: PracticeTab; label: string; icon: React.ReactNode }[] = [
 export const PracticeView: React.FC<PracticeViewProps> = ({
   problems,
   progressMap,
+  pyodideIndexUrl,
   onOpenProblem,
 }) => {
   const [active, setActive] = useState<PracticeTab>('triage');
@@ -55,6 +59,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       </div>
 
       <div hidden={active !== 'triage'}><TriageDrills /></div>
+      <div hidden={active !== 'sql'}><SqlDrills pyodideIndexUrl={pyodideIndexUrl} /></div>
       <div hidden={active !== 'interview'}>
         <InterviewSimulator problems={problems} progressMap={progressMap} onOpenProblem={onOpenProblem} />
       </div>

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Bot, FlaskConical, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BarChart3, Bot, FlaskConical, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MlPlayground } from '../labs/MlPlayground';
 import { TransformerInspector } from '../labs/TransformerInspector';
 import { RagPlayground } from '../labs/RagPlayground';
 import { AgentFailureLab } from '../labs/AgentFailureLab';
 import { AblationLab } from '../labs/AblationLab';
+import { StatsLab } from '../labs/StatsLab';
 
-type LabId = 'ml' | 'transformer' | 'rag' | 'agent' | 'ablation';
+type LabId = 'ml' | 'transformer' | 'rag' | 'agent' | 'ablation' | 'stats';
 
 const LABS: { id: LabId; label: string; icon: React.ReactNode; note: string }[] = [
   { id: 'ml', label: 'ML Playground', icon: <SlidersHorizontal size={14} />, note: 'Real 2-layer MLP trained in-browser with live Canvas decision boundary' },
@@ -14,6 +15,7 @@ const LABS: { id: LabId; label: string; icon: React.ReactNode; note: string }[] 
   { id: 'rag', label: 'RAG Playground', icon: <Search size={14} />, note: 'Client-side chunking, metadata filtering, BM25, TF-IDF cosine & Hybrid RRF' },
   { id: 'agent', label: 'Agent Failure Lab', icon: <Bot size={14} />, note: 'Scripted tool-calling state machine with fault injection & loop-guard toggles' },
   { id: 'ablation', label: 'Research & Ablations', icon: <FlaskConical size={14} />, note: 'Multi-seed controlled ablation runner with Markdown report export' },
+  { id: 'stats', label: 'Statistics & Rigor', icon: <BarChart3 size={14} />, note: 'Bootstrap 95% CIs, paired McNemar test, p-hacking simulator, and calibration reliability diagrams' },
 ];
 
 export const LabsView: React.FC = () => {
@@ -27,7 +29,7 @@ export const LabsView: React.FC = () => {
           <FlaskConical size={20} style={{ color: 'var(--accent)' }} /> Interactive Labs
         </h1>
         <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          Five self-contained, zero-cost, offline-ready sandboxes. All math runs locally in your browser—no external API keys or hidden servers.
+          Six self-contained, zero-cost, offline-ready sandboxes. All math runs locally in your browser—no external API keys or hidden servers.
         </p>
       </div>
 
@@ -55,6 +57,7 @@ export const LabsView: React.FC = () => {
       <div hidden={active !== 'rag'}><RagPlayground /></div>
       <div hidden={active !== 'agent'}><AgentFailureLab /></div>
       <div hidden={active !== 'ablation'}><AblationLab /></div>
+      <div hidden={active !== 'stats'}><StatsLab /></div>
     </div>
   );
 };

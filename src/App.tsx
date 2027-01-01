@@ -631,6 +631,7 @@ export function App() {
             <PracticeView
               problems={PROBLEMS}
               progressMap={progressMap}
+              pyodideIndexUrl={settings.pyodideIndexUrl}
               onOpenProblem={openProblem}
             />
           </Suspense>

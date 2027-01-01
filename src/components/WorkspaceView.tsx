@@ -25,6 +25,7 @@ import { renderSafeMarkdown } from '../services/markdown';
 import { CodeEditor } from './CodeEditor';
 import { ParetoScatterChart, type ParetoPoint } from './Charts';
 import { ComputeOffloadModal } from './ComputeOffloadModal';
+import { DataPreviewTab } from './DataPreviewTab';
 
 interface WorkspaceViewProps {
   problem: Problem;
@@ -60,7 +61,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     fileList.includes(problem.entry_file) ? problem.entry_file : fileList[0]
   );
   const [diffMode, setDiffMode] = useState(false);
-  const [leftTab, setLeftTab] = useState<'statement' | 'hints' | 'editorial' | 'diagnosis' | 'pareto' | 'notes'>('statement');
+  const [leftTab, setLeftTab] = useState<'statement' | 'data' | 'hints' | 'editorial' | 'diagnosis' | 'pareto' | 'notes'>('statement');
   const [outTab, setOutTab] = useState<'checks' | 'console'>('checks');
   const [hintsShown, setHintsShown] = useState(progress?.hintsRevealed || 0);
   const [editorialRevealed, setEditorialRevealed] = useState(progress?.status === 'solved');
@@ -283,6 +284,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <button type="button" role="tab" aria-selected={leftTab === 'statement'} onClick={() => setLeftTab('statement')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
               Problem
             </button>
+            <button type="button" role="tab" aria-selected={leftTab === 'data'} onClick={() => setLeftTab('data')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
+              Data
+            </button>
             {problem.track === 'simulator' && (
               <button type="button" role="tab" aria-selected={leftTab === 'diagnosis'} onClick={() => setLeftTab('diagnosis')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
                 Diagnosis ({diagChecked.length}/{problem.diagnosis_items?.length || 0})
@@ -320,6 +324,10 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
             {leftTab === 'statement' && (
               <div className="bb-prose" dangerouslySetInnerHTML={{ __html: statementHtml }} />
+            )}
+
+            {leftTab === 'data' && (
+              <DataPreviewTab problem={problem} files={files} pyodideIndexUrl={settings.pyodideIndexUrl} />
             )}
 
             {leftTab === 'diagnosis' && problem.diagnosis_items && (
