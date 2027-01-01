@@ -1,0 +1,1 @@
+Broadcasting or the quadratic expansion yields the full `(N_test, N_train)` distance matrix cleanly in one vectorized step. Taking `np.bincount` with tie-breaking via `np.argmax` naturally selects the smallest label on ties.

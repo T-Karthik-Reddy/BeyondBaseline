@@ -1,0 +1,18 @@
+slug: gym-knn-classifier
+title: Vectorized K-Nearest Neighbors
+track: gym
+domain: ML Fundamentals
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 502
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - knn
+  - vectorization
+  - classification
+entry_file: solution.py
+summary: Implement Euclidean distance matrix computation and majority-vote KNN prediction in NumPy.

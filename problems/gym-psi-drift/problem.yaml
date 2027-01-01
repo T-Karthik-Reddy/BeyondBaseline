@@ -1,0 +1,18 @@
+slug: gym-psi-drift
+title: Population Stability Index (PSI) Drift Detector
+track: gym
+domain: MLOps & Deployment
+difficulty: medium
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 506
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - mlops
+  - drift
+  - monitoring
+entry_file: solution.py
+summary: Compute binned Population Stability Index (PSI) between reference and production feature distributions.

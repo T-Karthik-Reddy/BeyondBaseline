@@ -1,0 +1,18 @@
+slug: gym-cosine-retrieval
+title: Cosine Top-K Retrieval & Recall@K
+track: gym
+domain: RAG Engineering
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 504
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - cosine-similarity
+  - rag
+  - retrieval
+entry_file: solution.py
+summary: Implement zero-norm-safe dense cosine similarity top-k retrieval and Recall@k scoring.

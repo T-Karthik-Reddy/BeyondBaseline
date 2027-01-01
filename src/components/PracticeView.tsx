@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { BookOpen, ClipboardCheck, Code2, Database, Layers, Timer } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Code2, Database, FileSpreadsheet, FolderCode, Layers, Terminal, Timer } from 'lucide-react';
 import type { ProblemProgress, ProblemSummary } from '../types';
 import { TriageDrills } from '../stage6/TriageDrills';
 import { InterviewSimulator } from '../stage6/InterviewSimulator';
 import { SqlDrills } from '../stage6/SqlDrills';
+import { PythonDrills } from '../stage6/PythonDrills';
+import { ProjectsScratchpad } from '../stage6/ProjectsScratchpad';
+import { DatasetGenerator } from '../stage6/DatasetGenerator';
 import { CheatSheetsPanel, FlashcardsPanel, FormulasPanel } from '../stage6/ReferenceView';
 
-type PracticeTab = 'triage' | 'sql' | 'interview' | 'flashcards' | 'formulas' | 'cheatsheets';
+type PracticeTab = 'triage' | 'sql' | 'python' | 'scratchpad' | 'datasets' | 'interview' | 'flashcards' | 'formulas' | 'cheatsheets';
 
 interface PracticeViewProps {
   problems: ProblemSummary[];
@@ -18,6 +21,9 @@ interface PracticeViewProps {
 const TABS: { id: PracticeTab; label: string; icon: React.ReactNode }[] = [
   { id: 'triage', label: '60s Triage Drills', icon: <Timer size={14} /> },
   { id: 'sql', label: 'SQL-for-ML', icon: <Database size={14} /> },
+  { id: 'python', label: 'Python-for-ML', icon: <Terminal size={14} /> },
+  { id: 'scratchpad', label: 'Scratchpad', icon: <FolderCode size={14} /> },
+  { id: 'datasets', label: 'Dataset Gen', icon: <FileSpreadsheet size={14} /> },
   { id: 'interview', label: 'Interview Simulator', icon: <ClipboardCheck size={14} /> },
   { id: 'flashcards', label: 'Flashcards (SM-2)', icon: <Layers size={14} /> },
   { id: 'formulas', label: 'Formulas', icon: <BookOpen size={14} /> },
@@ -39,7 +45,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <Timer size={20} style={{ color: 'var(--accent)' }} /> Practice, Interview &amp; Reference
         </h1>
         <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          Rapid diagnostic triage drills, timed self-paced mock rounds, spaced-recall flashcards, core formulas, and cheat sheets—100% offline with zero accounts or APIs.
+          Diagnostic triage, SQL/Python drills, local scratchpad, dataset generator, mock interviews, SM-2 flashcards, formulas, and cheat sheets—100% offline.
         </p>
       </div>
 
@@ -60,6 +66,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
       <div hidden={active !== 'triage'}><TriageDrills /></div>
       <div hidden={active !== 'sql'}><SqlDrills pyodideIndexUrl={pyodideIndexUrl} /></div>
+      <div hidden={active !== 'python'}><PythonDrills pyodideIndexUrl={pyodideIndexUrl} /></div>
+      <div hidden={active !== 'scratchpad'}><ProjectsScratchpad pyodideIndexUrl={pyodideIndexUrl} /></div>
+      <div hidden={active !== 'datasets'}><DatasetGenerator /></div>
       <div hidden={active !== 'interview'}>
         <InterviewSimulator problems={problems} progressMap={progressMap} onOpenProblem={onOpenProblem} />
       </div>

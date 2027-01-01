@@ -1,0 +1,18 @@
+slug: gym-kl-divergence
+title: Entropy, Cross-Entropy & KL Divergence
+track: gym
+domain: Math & Statistics
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 505
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - information-theory
+  - kl-divergence
+  - numerical-stability
+entry_file: solution.py
+summary: Compute numerically stable Shannon entropy, cross-entropy, and KL(P || Q) using natural logs.

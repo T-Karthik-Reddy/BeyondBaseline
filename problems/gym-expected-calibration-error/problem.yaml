@@ -1,0 +1,19 @@
+slug: gym-expected-calibration-error
+title: Calibration Metrics (Brier Score & ECE)
+track: gym
+domain: MLOps & Deployment
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 508
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - calibration
+  - brier-score
+  - ece
+visualizer: pr-threshold
+entry_file: solution.py
+summary: Implement Brier score and uniform-bin Expected Calibration Error (ECE) to catch overconfident classifiers.

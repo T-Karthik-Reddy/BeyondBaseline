@@ -1,0 +1,19 @@
+slug: gym-ridge-regression
+title: Ridge Regression (Unpenalized Bias)
+track: gym
+domain: ML Fundamentals
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 501
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - ridge
+  - regularization
+  - linear-algebra
+visualizer: bias-variance
+entry_file: solution.py
+summary: Implement closed-form L2-regularized linear regression without penalizing the intercept term.

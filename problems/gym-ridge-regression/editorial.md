@@ -1,0 +1,1 @@
+Centering `X` and `y` decouples the unpenalized intercept `b` from the L2-regularized slope vector `w`. Using `np.linalg.solve` avoids explicitly inverting the Gram matrix and stays numerically stable even with strong multicollinearity.

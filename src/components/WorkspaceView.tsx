@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Bookmark,
+  BookOpen,
   CheckCircle2,
   Cpu,
   GitCompareArrows,
@@ -26,6 +27,8 @@ import { CodeEditor } from './CodeEditor';
 import { ParetoScatterChart, type ParetoPoint } from './Charts';
 import { ComputeOffloadModal } from './ComputeOffloadModal';
 import { DataPreviewTab } from './DataPreviewTab';
+import { ConceptVisualizer } from './ConceptVisualizer';
+import { DocsDrawer } from './DocsDrawer';
 
 interface WorkspaceViewProps {
   problem: Problem;
@@ -39,6 +42,7 @@ interface WorkspaceViewProps {
   onToggleBookmark: () => void;
   onSaveNotes: (notes: string) => void;
   onSaveDiagnosisChecklist: (checked: string[]) => void;
+  onRateReview?: (days: number) => void;
   onOpenSyncSettings: () => void;
 }
 
@@ -54,6 +58,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   onToggleBookmark,
   onSaveNotes,
   onSaveDiagnosisChecklist,
+  onRateReview,
   onOpenSyncSettings,
 }) => {
   const fileList = useMemo(() => Object.keys(problem.workspace).sort(), [problem.workspace]);
@@ -79,6 +84,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     stderr: '',
   });
   const [offloadOpen, setOffloadOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
 
   const statementHtml = useMemo(() => renderSafeMarkdown(problem.statement), [problem.statement]);
   const editorialHtml = useMemo(() => renderSafeMarkdown(problem.editorial), [problem.editorial]);
@@ -219,6 +225,15 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setDocsOpen(true)}
+            className="text-xs font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 cursor-pointer"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            title="Open offline API quick reference"
+          >
+            <BookOpen size={13} style={{ color: 'var(--accent)' }} /> Docs
+          </button>
           <button
             type="button"
             onClick={() => setOffloadOpen(true)}
@@ -407,7 +422,10 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
             {leftTab === 'editorial' && (
               editorialRevealed ? (
-                <div className="bb-prose" dangerouslySetInnerHTML={{ __html: editorialHtml }} />
+                <div className="space-y-4">
+                  <div className="bb-prose" dangerouslySetInnerHTML={{ __html: editorialHtml }} />
+                  {problem.visualizer && <ConceptVisualizer kind={problem.visualizer} compact />}
+                </div>
               ) : (
                 <div className="p-4 rounded-xl border text-center space-y-2.5" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
                   <p className="text-xs" style={{ color: 'var(--muted)' }}>
@@ -594,6 +612,28 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                       </span>
                     </div>
 
+                    {result.passed && onRateReview && (
+                      <div className="flex flex-wrap items-center gap-1.5 px-2.5 py-2 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                        <span className="text-[11px] font-medium mr-1" style={{ color: 'var(--muted)' }}>Schedule SM-2 Review:</span>
+                        {([
+                          ['Again (1d)', 1],
+                          ['Hard (2d)', 2],
+                          ['Good (4d)', 4],
+                          ['Easy (7d)', 7],
+                        ] as const).map(([label, days]) => (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => onRateReview(days)}
+                            className="text-[10.5px] font-semibold px-2 py-0.5 rounded border cursor-pointer"
+                            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                       {result.checks.map((chk) => (
                         <div
@@ -671,6 +711,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </section>
       </div>
 
+      <DocsDrawer open={docsOpen} onClose={() => setDocsOpen(false)} />
       <ComputeOffloadModal
         open={offloadOpen}
         problem={problem}

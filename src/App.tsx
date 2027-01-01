@@ -148,6 +148,14 @@ export function App() {
     [progressMap]
   );
 
+  const revisionDueCount = useMemo(() => {
+    const nowIso = new Date().toISOString();
+    return PROBLEMS.filter((p) => {
+      const rev = progressMap[p.slug]?.nextReviewAt;
+      return Boolean(rev && rev <= nowIso);
+    }).length;
+  }, [progressMap]);
+
   const streak = useMemo(() => computeStreak(submissions), [submissions]);
 
   const trackStats = useMemo(() => {
@@ -453,6 +461,11 @@ export function App() {
               onSaveNotes={(notes) => void upsertProgress(activeProblem.slug, { notes })}
               onSaveDiagnosisChecklist={(checked) =>
                 void upsertProgress(activeProblem.slug, { diagnosisChecked: checked })
+              }
+              onRateReview={(days) =>
+                void upsertProgress(activeProblem.slug, {
+                  nextReviewAt: new Date(Date.now() + days * 86400_000).toISOString(),
+                })
               }
               onOpenSyncSettings={() => setSyncOpen(true)}
             />
@@ -786,7 +799,7 @@ export function App() {
                   color: onlyRevision ? 'var(--warn)' : 'var(--text)',
                 }}
               >
-                Revision Due
+                Revision Due{revisionDueCount > 0 ? ` (${revisionDueCount})` : ''}
               </button>
             </div>
 

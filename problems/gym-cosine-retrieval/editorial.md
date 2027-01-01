@@ -1,0 +1,1 @@
+Normalizing embeddings before dot-product search converts inner products into cosine similarities bounded in `[-1, 1]`. Guarding norms against zero prevents silent `NaN` propagation when empty documents are embedded.
