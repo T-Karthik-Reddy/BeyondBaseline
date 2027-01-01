@@ -222,6 +222,7 @@ ref_sql = ${JSON.stringify(drill.solutionSql)}
 
 def _run(sql):
     con = sqlite3.connect(":memory:")
+    con.execute("PRAGMA max_page_count = 4096")
     con.executescript(setup)
     cur = con.execute(sql)
     cols = [d[0] for d in (cur.description or [])]

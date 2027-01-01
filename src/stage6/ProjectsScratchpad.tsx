@@ -43,9 +43,28 @@ function quickHash(text: string): string {
 function loadProjects(): ScratchProject[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PROJECTS;
-    const parsed = JSON.parse(raw) as ScratchProject[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_PROJECTS;
+    if (!raw || raw.length > 500_000) return DEFAULT_PROJECTS;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return DEFAULT_PROJECTS;
+    const clean = parsed
+      .filter((p): p is ScratchProject =>
+        Boolean(
+          p &&
+            typeof p === 'object' &&
+            typeof (p as ScratchProject).id === 'string' &&
+            typeof (p as ScratchProject).title === 'string' &&
+            typeof (p as ScratchProject).code === 'string' &&
+            Array.isArray((p as ScratchProject).packages)
+        )
+      )
+      .slice(0, 30)
+      .map((p) => ({
+        ...p,
+        title: p.title.slice(0, 80),
+        code: p.code.slice(0, 100_000),
+        packages: p.packages.filter((x) => x === 'numpy' || x === 'pandas' || x === 'scikit-learn' || x === 'scipy'),
+      }));
+    return clean.length > 0 ? clean : DEFAULT_PROJECTS;
   } catch {
     return DEFAULT_PROJECTS;
   }

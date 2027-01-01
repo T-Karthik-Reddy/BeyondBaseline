@@ -71,14 +71,16 @@ async function readRepoFile(cfg: GitHubSyncConfig, filePath: string): Promise<Re
     if (err instanceof GitHubError && err.status === 404) return null;
     throw err;
   }
-  if (!isRecord(meta) || typeof meta.sha !== 'string') throw new Error('Unexpected reply from GitHub.');
+  if (!isRecord(meta) || typeof meta.sha !== 'string' || !/^[a-f0-9]{40}$/i.test(meta.sha)) {
+    throw new Error('Unexpected reply from GitHub.');
+  }
   if (meta.encoding === 'base64' && typeof meta.content === 'string') {
     return { sha: meta.sha, text: fromBase64(meta.content) };
   }
   // The contents endpoint leaves out files over 1 MB, so read those as a blob.
   const blob = await api(
     cfg.token,
-    `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/blobs/${meta.sha}`
+    `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/blobs/${encodeURIComponent(meta.sha)}`
   );
   if (!isRecord(blob) || typeof blob.content !== 'string') throw new Error('Unexpected reply from GitHub.');
   return { sha: meta.sha, text: fromBase64(blob.content) };
@@ -99,7 +101,7 @@ async function writeRepoFile(
 
 async function readGist(cfg: GitHubSyncConfig): Promise<ExportBundle | null> {
   if (!cfg.gistId) return null;
-  const gist = await api(cfg.token, `/gists/${cfg.gistId}`);
+  const gist = await api(cfg.token, `/gists/${encodeURIComponent(cfg.gistId)}`);
   const file = isRecord(gist) && isRecord(gist.files) ? gist.files[GIST_FILE] : undefined;
   if (!isRecord(file) || typeof file.content !== 'string') return null;
   // Refusing is safer than merging half a file and writing the result back.

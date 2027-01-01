@@ -40,6 +40,7 @@ import {
   saveWorkspace,
 } from './services/storage';
 import { pushProgressToGitHub } from './services/githubSync';
+import { isSlug } from './services/validate';
 import { PROBLEMS, loadProblem, weeklyArena, weeklyRotation } from './services/problems';
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
@@ -76,7 +77,27 @@ export function App() {
   const [boardEntries, setBoardEntries] = useState<{ handle: string; slug: string; score: number; exportedAt: string }[]>(() => {
     try {
       const raw = localStorage.getItem('bb-arena-board-v1');
-      return raw ? (JSON.parse(raw) as { handle: string; slug: string; score: number; exportedAt: string }[]) : [];
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((x): x is { handle: string; slug: string; score: number; exportedAt: string } =>
+          Boolean(
+            x &&
+              typeof x === 'object' &&
+              typeof (x as Record<string, unknown>).handle === 'string' &&
+              isSlug((x as Record<string, unknown>).slug) &&
+              typeof (x as Record<string, unknown>).score === 'number' &&
+              Number.isFinite((x as Record<string, unknown>).score)
+          )
+        )
+        .map((x) => ({
+          handle: x.handle.slice(0, 40),
+          slug: x.slug,
+          score: Math.min(100, Math.max(0, x.score)),
+          exportedAt: typeof x.exportedAt === 'string' ? x.exportedAt.slice(0, 40) : '',
+        }))
+        .slice(0, 50);
     } catch {
       return [];
     }
@@ -738,12 +759,24 @@ export function App() {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     file.text().then((txt) => {
+                      if (txt.length > 200_000) return;
                       try {
-                        const parsed = JSON.parse(txt) as { entries?: { handle: string; slug: string; score: number; exportedAt: string }[] };
-                        if (!Array.isArray(parsed.entries)) return;
-                        const clean = parsed.entries
-                          .filter((x) => x && typeof x.handle === 'string' && typeof x.slug === 'string' && typeof x.score === 'number')
-                          .slice(0, 100);
+                        const parsed: unknown = JSON.parse(txt);
+                        const rawEntries =
+                          parsed && typeof parsed === 'object' && Array.isArray((parsed as Record<string, unknown>).entries)
+                            ? ((parsed as Record<string, unknown>).entries as unknown[])
+                            : [];
+                        const clean = rawEntries
+                          .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
+                          .filter((x) => typeof x.handle === 'string' && isSlug(x.slug) && typeof x.score === 'number' && Number.isFinite(x.score))
+                          .map((x) => ({
+                            handle: String(x.handle).slice(0, 40),
+                            slug: String(x.slug),
+                            score: Math.min(100, Math.max(0, Number(x.score))),
+                            exportedAt: typeof x.exportedAt === 'string' && !Number.isNaN(Date.parse(x.exportedAt)) ? new Date(Date.parse(x.exportedAt)).toISOString() : '',
+                          }))
+                          .slice(0, 50);
+                        if (clean.length === 0) return;
                         const merged = [...clean, ...boardEntries].sort((a, b) => b.score - a.score).slice(0, 50);
                         setBoardEntries(merged);
                         localStorage.setItem('bb-arena-board-v1', JSON.stringify(merged));

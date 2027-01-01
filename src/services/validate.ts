@@ -120,9 +120,32 @@ export function cleanSubmission(value: unknown): SubmissionRecord | null {
   };
 }
 
-/** Newer app versions add these. They are carried through a sync untouched so no data is lost. */
+/** Newer app versions add these. They are carried through a sync safely (no prototype keys, capped depth/size). */
 const PASSTHROUGH_ARRAYS = ['experiments', 'projects', 'interviews', 'eloHistory'] as const;
 const PASSTHROUGH_MAPS = ['flashcards', 'drillProgress'] as const;
+
+function sanitizeJsonValue(value: unknown, depth = 0): unknown {
+  if (depth > 8) return undefined;
+  if (value === null || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'string') return value.slice(0, MAX_FILE_CHARS);
+  if (Array.isArray(value)) {
+    return value
+      .slice(0, MAX_RECORDS)
+      .map((item) => sanitizeJsonValue(item, depth + 1))
+      .filter((item) => item !== undefined);
+  }
+  if (isRecord(value)) {
+    const out: Dict = {};
+    for (const [k, v] of Object.entries(value).slice(0, 500)) {
+      if (FORBIDDEN_KEYS.has(k) || k.length > 160) continue;
+      const clean = sanitizeJsonValue(v, depth + 1);
+      if (clean !== undefined) out[k] = clean;
+    }
+    return out;
+  }
+  return undefined;
+}
 
 export function cleanBundle(value: unknown): ExportBundle {
   if (!isRecord(value) || !isRecord(value.progress)) {
@@ -147,10 +170,14 @@ export function cleanBundle(value: unknown): ExportBundle {
 
   const extras: Dict = {};
   for (const key of PASSTHROUGH_ARRAYS) {
-    if (Array.isArray(value[key])) extras[key] = value[key];
+    if (Array.isArray(value[key])) {
+      extras[key] = sanitizeJsonValue(value[key]);
+    }
   }
   for (const key of PASSTHROUGH_MAPS) {
-    if (isRecord(value[key])) extras[key] = value[key];
+    if (isRecord(value[key])) {
+      extras[key] = sanitizeJsonValue(value[key]);
+    }
   }
   return {
     ...(extras as Partial<ExportBundle>),

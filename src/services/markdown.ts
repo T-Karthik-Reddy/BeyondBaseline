@@ -3,8 +3,19 @@ import { marked } from 'marked';
 
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (node.tagName === 'A' && node.hasAttribute('href')) {
-    node.setAttribute('target', '_blank');
-    node.setAttribute('rel', 'noopener noreferrer');
+    const href = (node.getAttribute('href') || '').trim();
+    const safe =
+      href.startsWith('https://') ||
+      href.startsWith('http://') ||
+      href.startsWith('#') ||
+      href.startsWith('./') ||
+      (href.startsWith('/') && !href.startsWith('//'));
+    if (!safe) {
+      node.removeAttribute('href');
+    } else {
+      node.setAttribute('target', '_blank');
+      node.setAttribute('rel', 'noopener noreferrer');
+    }
   }
 });
 

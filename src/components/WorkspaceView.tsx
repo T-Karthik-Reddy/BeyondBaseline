@@ -76,7 +76,20 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const [telemetryLog, setTelemetryLog] = useState<{ ts: string; note: string }[]>(() => {
     try {
       const raw = localStorage.getItem(`bb-telemetry-${problem.slug}`);
-      return raw ? (JSON.parse(raw) as { ts: string; note: string }[]) : [];
+      if (!raw || raw.length > 100_000) return [];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((e): e is { ts: string; note: string } =>
+          Boolean(
+            e &&
+              typeof e === 'object' &&
+              typeof (e as Record<string, unknown>).ts === 'string' &&
+              typeof (e as Record<string, unknown>).note === 'string'
+          )
+        )
+        .map((e) => ({ ts: e.ts.slice(0, 40), note: e.note.slice(0, 1000) }))
+        .slice(0, 50);
     } catch {
       return [];
     }

@@ -101,14 +101,14 @@ test('pushing merges with GitHub first, retries a conflict, and never uploads th
       uploads.push(JSON.parse(init.body));
       return uploads.length === 1 ? new Response('{}', { status: 409 }) : Response.json({});
     }
-    return Response.json({ sha: 'abc', encoding: 'base64', content: Buffer.from(JSON.stringify(remote)).toString('base64') });
+    return Response.json({ sha: 'a'.repeat(40), encoding: 'base64', content: Buffer.from(JSON.stringify(remote)).toString('base64') });
   };
   await pushProgressToGitHub(cfg, bundle({ mine: progress('mine', { notes: 'naïve ✓' }) }));
   assert.equal(uploads.length, 2);
   const saved = Buffer.from(uploads[1].content, 'base64').toString('utf8');
   assert.deepEqual(Object.keys(JSON.parse(saved).progress).sort(), ['mine', 'other']);
   assert.equal(JSON.parse(saved).progress.mine.notes, 'naïve ✓');
-  assert.equal(uploads[1].sha, 'abc');
+  assert.equal(uploads[1].sha, 'a'.repeat(40));
   assert.equal(saved.includes('SECRET'), false);
 });
 
