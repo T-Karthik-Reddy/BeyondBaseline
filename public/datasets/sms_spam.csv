@@ -1,0 +1,161 @@
+id,text,label
+1,Verify account password immediately ref74,spam
+2,WIN free cash prize now ref46,spam
+3,Limited offer double bonus ref83,spam
+4,Limited offer double bonus ref82,spam
+5,Verify account password immediately ref47,spam
+6,Verify account password immediately ref41,spam
+7,Claim urgent reward link ref44,spam
+8,Claim urgent reward link ref57,spam
+9,Claim urgent reward link ref36,spam
+10,Claim urgent reward link ref18,spam
+11,Claim urgent reward link ref19,spam
+12,WIN free cash prize now ref67,spam
+13,WIN free cash prize now ref67,spam
+14,WIN free cash prize now ref24,spam
+15,Claim urgent reward link ref32,spam
+16,WIN free cash prize now ref45,spam
+17,WIN free cash prize now ref66,spam
+18,Claim urgent reward link ref28,spam
+19,Limited offer double bonus ref17,spam
+20,Limited offer double bonus ref13,spam
+21,Verify account password immediately ref41,spam
+22,Claim urgent reward link ref66,spam
+23,WIN free cash prize now ref72,spam
+24,Verify account password immediately ref69,spam
+25,Verify account password immediately ref44,spam
+26,Verify account password immediately ref98,spam
+27,WIN free cash prize now ref67,spam
+28,Claim urgent reward link ref30,spam
+29,Limited offer double bonus ref67,spam
+30,Limited offer double bonus ref57,spam
+31,Limited offer double bonus ref25,spam
+32,Limited offer double bonus ref33,spam
+33,Claim urgent reward link ref28,spam
+34,WIN free cash prize now ref35,spam
+35,WIN free cash prize now ref80,spam
+36,Claim urgent reward link ref24,spam
+37,Limited offer double bonus ref53,spam
+38,WIN free cash prize now ref43,spam
+39,WIN free cash prize now ref67,spam
+40,Limited offer double bonus ref44,spam
+41,Pushed the dataset fix to main ref25,ham
+42,Lunch near the office at 12:30 ref54,ham
+43,Can you review the PR before noon ref38,ham
+44,Lunch near the office at 12:30 ref49,ham
+45,Can you review the PR before noon ref80,ham
+46,Lunch near the office at 12:30 ref73,ham
+47,Pushed the dataset fix to main ref53,ham
+48,Lunch near the office at 12:30 ref87,ham
+49,Meeting moved to 3pm tomorrow ref90,ham
+50,Pushed the dataset fix to main ref41,ham
+51,Meeting moved to 3pm tomorrow ref16,ham
+52,Lunch near the office at 12:30 ref92,ham
+53,Meeting moved to 3pm tomorrow ref68,ham
+54,Pushed the dataset fix to main ref37,ham
+55,Can you review the PR before noon ref46,ham
+56,Can you review the PR before noon ref29,ham
+57,Lunch near the office at 12:30 ref30,ham
+58,Can you review the PR before noon ref52,ham
+59,Pushed the dataset fix to main ref76,ham
+60,Can you review the PR before noon ref53,ham
+61,Can you review the PR before noon ref34,ham
+62,Can you review the PR before noon ref31,ham
+63,Pushed the dataset fix to main ref33,ham
+64,Lunch near the office at 12:30 ref18,ham
+65,Meeting moved to 3pm tomorrow ref87,ham
+66,Can you review the PR before noon ref47,ham
+67,Pushed the dataset fix to main ref42,ham
+68,Meeting moved to 3pm tomorrow ref12,ham
+69,Meeting moved to 3pm tomorrow ref92,ham
+70,Pushed the dataset fix to main ref58,ham
+71,Pushed the dataset fix to main ref18,ham
+72,Can you review the PR before noon ref83,ham
+73,Pushed the dataset fix to main ref31,ham
+74,Meeting moved to 3pm tomorrow ref32,ham
+75,Meeting moved to 3pm tomorrow ref30,ham
+76,Meeting moved to 3pm tomorrow ref43,ham
+77,Meeting moved to 3pm tomorrow ref28,ham
+78,Can you review the PR before noon ref43,ham
+79,Meeting moved to 3pm tomorrow ref30,ham
+80,Meeting moved to 3pm tomorrow ref38,ham
+81,Lunch near the office at 12:30 ref39,ham
+82,Can you review the PR before noon ref21,ham
+83,Lunch near the office at 12:30 ref33,ham
+84,Pushed the dataset fix to main ref19,ham
+85,Can you review the PR before noon ref22,ham
+86,Pushed the dataset fix to main ref52,ham
+87,Meeting moved to 3pm tomorrow ref67,ham
+88,Lunch near the office at 12:30 ref41,ham
+89,Meeting moved to 3pm tomorrow ref44,ham
+90,Pushed the dataset fix to main ref23,ham
+91,Can you review the PR before noon ref54,ham
+92,Can you review the PR before noon ref40,ham
+93,Meeting moved to 3pm tomorrow ref48,ham
+94,Can you review the PR before noon ref33,ham
+95,Meeting moved to 3pm tomorrow ref94,ham
+96,Can you review the PR before noon ref22,ham
+97,Pushed the dataset fix to main ref72,ham
+98,Can you review the PR before noon ref42,ham
+99,Can you review the PR before noon ref28,ham
+100,Pushed the dataset fix to main ref70,ham
+101,Pushed the dataset fix to main ref18,ham
+102,Lunch near the office at 12:30 ref76,ham
+103,Lunch near the office at 12:30 ref28,ham
+104,Pushed the dataset fix to main ref88,ham
+105,Can you review the PR before noon ref16,ham
+106,Meeting moved to 3pm tomorrow ref58,ham
+107,Pushed the dataset fix to main ref51,ham
+108,Meeting moved to 3pm tomorrow ref78,ham
+109,Can you review the PR before noon ref97,ham
+110,Meeting moved to 3pm tomorrow ref90,ham
+111,Lunch near the office at 12:30 ref92,ham
+112,Pushed the dataset fix to main ref62,ham
+113,Lunch near the office at 12:30 ref89,ham
+114,Meeting moved to 3pm tomorrow ref57,ham
+115,Meeting moved to 3pm tomorrow ref97,ham
+116,Meeting moved to 3pm tomorrow ref61,ham
+117,Meeting moved to 3pm tomorrow ref80,ham
+118,Lunch near the office at 12:30 ref71,ham
+119,Can you review the PR before noon ref61,ham
+120,Can you review the PR before noon ref69,ham
+121,Meeting moved to 3pm tomorrow ref19,ham
+122,Pushed the dataset fix to main ref47,ham
+123,Meeting moved to 3pm tomorrow ref78,ham
+124,Lunch near the office at 12:30 ref28,ham
+125,Can you review the PR before noon ref62,ham
+126,Lunch near the office at 12:30 ref43,ham
+127,Can you review the PR before noon ref51,ham
+128,Pushed the dataset fix to main ref33,ham
+129,Can you review the PR before noon ref43,ham
+130,Meeting moved to 3pm tomorrow ref89,ham
+131,Can you review the PR before noon ref27,ham
+132,Pushed the dataset fix to main ref32,ham
+133,Can you review the PR before noon ref37,ham
+134,Meeting moved to 3pm tomorrow ref70,ham
+135,Can you review the PR before noon ref23,ham
+136,Can you review the PR before noon ref47,ham
+137,Meeting moved to 3pm tomorrow ref62,ham
+138,Meeting moved to 3pm tomorrow ref49,ham
+139,Can you review the PR before noon ref83,ham
+140,Meeting moved to 3pm tomorrow ref79,ham
+141,Pushed the dataset fix to main ref63,ham
+142,Meeting moved to 3pm tomorrow ref31,ham
+143,Pushed the dataset fix to main ref18,ham
+144,Pushed the dataset fix to main ref39,ham
+145,Meeting moved to 3pm tomorrow ref24,ham
+146,Can you review the PR before noon ref50,ham
+147,Pushed the dataset fix to main ref92,ham
+148,Can you review the PR before noon ref75,ham
+149,Can you review the PR before noon ref36,ham
+150,Lunch near the office at 12:30 ref14,ham
+151,Lunch near the office at 12:30 ref75,ham
+152,Lunch near the office at 12:30 ref20,ham
+153,Lunch near the office at 12:30 ref65,ham
+154,Meeting moved to 3pm tomorrow ref40,ham
+155,Pushed the dataset fix to main ref18,ham
+156,Meeting moved to 3pm tomorrow ref19,ham
+157,Meeting moved to 3pm tomorrow ref15,ham
+158,Meeting moved to 3pm tomorrow ref68,ham
+159,Meeting moved to 3pm tomorrow ref46,ham
+160,Pushed the dataset fix to main ref57,ham

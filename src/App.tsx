@@ -73,6 +73,14 @@ export function App() {
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [boardEntries, setBoardEntries] = useState<{ handle: string; slug: string; score: number; exportedAt: string }[]>(() => {
+    try {
+      const raw = localStorage.getItem('bb-arena-board-v1');
+      return raw ? (JSON.parse(raw) as { handle: string; slug: string; score: number; exportedAt: string }[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [osDark, setOsDark] = useState<boolean>(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
@@ -697,6 +705,57 @@ export function App() {
                 AI-Allowed multi-objective optimization contests. Push past the baseline along F1, recall, latency ratio, and serialized model size simultaneously.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const arenaScores = PROBLEMS.filter((p) => p.track === 'arena').map((p) => ({
+                    handle: settings.github.owner || 'local-learner',
+                    slug: p.slug,
+                    score: progressMap[p.slug]?.bestScore || 0,
+                    exportedAt: new Date().toISOString(),
+                  }));
+                  const blob = new Blob([JSON.stringify({ schema: 'bb-leaderboard-v1', entries: arenaScores }, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'beyondbaseline-arena-receipt.json';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              >
+                Export Arena Receipt JSON
+              </button>
+              <label className="text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                Import Peer Manifest
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    file.text().then((txt) => {
+                      try {
+                        const parsed = JSON.parse(txt) as { entries?: { handle: string; slug: string; score: number; exportedAt: string }[] };
+                        if (!Array.isArray(parsed.entries)) return;
+                        const clean = parsed.entries
+                          .filter((x) => x && typeof x.handle === 'string' && typeof x.slug === 'string' && typeof x.score === 'number')
+                          .slice(0, 100);
+                        const merged = [...clean, ...boardEntries].sort((a, b) => b.score - a.score).slice(0, 50);
+                        setBoardEntries(merged);
+                        localStorage.setItem('bb-arena-board-v1', JSON.stringify(merged));
+                      } catch {
+                        // ignore invalid json
+                      }
+                    });
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[...PROBLEMS.filter((p) => p.track === 'arena')]
                 .sort((a, b) => Number(b === weekly.problem) - Number(a === weekly.problem))
@@ -740,6 +799,31 @@ export function App() {
                 );
               })}
             </div>
+            {boardEntries.length > 0 && (
+              <div className="rounded-xl border p-4 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <h2 className="text-sm font-bold">Local Static Leaderboard (Imported Peer Receipts)</h2>
+                <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }}>
+                  <table className="bb-table text-xs font-mono">
+                    <thead>
+                      <tr>
+                        <th className="px-3 py-1.5 text-left">Learner</th>
+                        <th className="px-3 py-1.5 text-left">Challenge</th>
+                        <th className="px-3 py-1.5 text-right">Pareto Score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {boardEntries.map((row, idx) => (
+                        <tr key={`${row.handle}-${row.slug}-${idx}`} className="border-t" style={{ borderColor: 'var(--border)' }}>
+                          <td className="px-3 py-1.5">{row.handle}</td>
+                          <td className="px-3 py-1.5">{row.slug}</td>
+                          <td className="px-3 py-1.5 text-right font-bold">{row.score}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           /* Problem Browser */

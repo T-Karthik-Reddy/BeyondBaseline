@@ -43,7 +43,7 @@ export function weeklyRotation(now = Date.now()): {
   return {
     modeLabel: slot.modeLabel,
     track: slot.track,
-    problem: pool[Math.floor(week / 3) % Math.max(1, pool.length)],
+    problem: slot.track === 'arena' ? weeklyArena(now).problem : pool[Math.floor(week / 3) % Math.max(1, pool.length)],
     endsAt: new Date(FIRST_MONDAY_MS + (week + 1) * WEEK_MS),
   };
 }

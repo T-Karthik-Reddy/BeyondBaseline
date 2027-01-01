@@ -1,0 +1,288 @@
+[
+  {
+    "id": "iris-compact",
+    "file": "./datasets/iris_compact.csv",
+    "filename": "iris_compact.csv",
+    "title": "Iris (Compact)",
+    "task": "Classification",
+    "useCase": "Multi-class baseline & feature scaling",
+    "rows": 150,
+    "cols": 5,
+    "columns": [
+      "sepal_len",
+      "sepal_wid",
+      "petal_len",
+      "petal_wid",
+      "species"
+    ],
+    "sizeBytes": 5134,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "wine-quality",
+    "file": "./datasets/wine_quality.csv",
+    "filename": "wine_quality.csv",
+    "title": "Wine Quality",
+    "task": "Regression",
+    "useCase": "Linear vs tree baselines & regularization",
+    "rows": 180,
+    "cols": 6,
+    "columns": [
+      "acidity",
+      "volatile_acid",
+      "residual_sugar",
+      "alcohol",
+      "sulphates",
+      "quality"
+    ],
+    "sizeBytes": 5979,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "breast-cancer",
+    "file": "./datasets/breast_cancer.csv",
+    "filename": "breast_cancer.csv",
+    "title": "Breast Cancer Diagnostic",
+    "task": "Binary Classification",
+    "useCase": "Calibration, ROC-AUC & PR threshold tuning",
+    "rows": 180,
+    "cols": 6,
+    "columns": [
+      "radius_mean",
+      "texture_mean",
+      "perimeter_mean",
+      "area_mean",
+      "concavity_mean",
+      "malignant"
+    ],
+    "sizeBytes": 6423,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "titanic-tabular",
+    "file": "./datasets/titanic_tabular.csv",
+    "filename": "titanic_tabular.csv",
+    "title": "Titanic Survival",
+    "task": "Binary Classification",
+    "useCase": "Missing values, categoricals & leak-free pipelines",
+    "rows": 200,
+    "cols": 6,
+    "columns": [
+      "pclass",
+      "sex",
+      "age",
+      "sibsp",
+      "fare",
+      "survived"
+    ],
+    "sizeBytes": 4554,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "customer-churn",
+    "file": "./datasets/customer_churn.csv",
+    "filename": "customer_churn.csv",
+    "title": "Customer Churn",
+    "task": "Binary Classification",
+    "useCase": "Imbalanced F1/Recall constraints & leakage traps",
+    "rows": 220,
+    "cols": 6,
+    "columns": [
+      "tenure_months",
+      "monthly_spend",
+      "tickets_30d",
+      "plan",
+      "auto_pay",
+      "churned"
+    ],
+    "sizeBytes": 4561,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "housing-regression",
+    "file": "./datasets/housing_regression.csv",
+    "filename": "housing_regression.csv",
+    "title": "California Housing (Compact)",
+    "task": "Regression",
+    "useCase": "Spatial splits, outliers & residual diagnostics",
+    "rows": 200,
+    "cols": 6,
+    "columns": [
+      "med_inc",
+      "house_age",
+      "avg_rooms",
+      "lat",
+      "lon",
+      "med_value"
+    ],
+    "sizeBytes": 7096,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "credit-fraud",
+    "file": "./datasets/credit_fraud.csv",
+    "filename": "credit_fraud.csv",
+    "title": "Synthetic Credit Fraud",
+    "task": "Anomaly Detection",
+    "useCase": "Extreme imbalance (3% pos) & PR-AUC evaluation",
+    "rows": 250,
+    "cols": 5,
+    "columns": [
+      "amount",
+      "velocity_1h",
+      "distance_km",
+      "merchant_risk",
+      "is_fraud"
+    ],
+    "sizeBytes": 5558,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "timeseries-drift",
+    "file": "./datasets/timeseries_drift.csv",
+    "filename": "timeseries_drift.csv",
+    "title": "Time-Series Covariate Drift",
+    "task": "Drift / Forecasting",
+    "useCase": "Temporal splits & PSI drift monitoring",
+    "rows": 200,
+    "cols": 5,
+    "columns": [
+      "day",
+      "split",
+      "feature_a",
+      "feature_b",
+      "target"
+    ],
+    "sizeBytes": 5032,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "sms-spam",
+    "file": "./datasets/sms_spam.csv",
+    "filename": "sms_spam.csv",
+    "title": "SMS Spam Messages",
+    "task": "Text Classification",
+    "useCase": "TF-IDF, Naive Bayes & precision/recall tradeoffs",
+    "rows": 160,
+    "cols": 3,
+    "columns": [
+      "id",
+      "text",
+      "label"
+    ],
+    "sizeBytes": 7217,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "movielens-compact",
+    "file": "./datasets/movielens_compact.csv",
+    "filename": "movielens_compact.csv",
+    "title": "MovieLens (Compact Ratings)",
+    "task": "Recommendation",
+    "useCase": "Collaborative filtering, two-tower & NDCG",
+    "rows": 220,
+    "cols": 4,
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "timestamp"
+    ],
+    "sizeBytes": 4755,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "digits-features",
+    "file": "./datasets/digits_features.csv",
+    "filename": "digits_features.csv",
+    "title": "Digits Compact Features",
+    "task": "Vision / Clustering",
+    "useCase": "PCA, KNN & K-Means clustering",
+    "rows": 180,
+    "cols": 5,
+    "columns": [
+      "stroke_density",
+      "horiz_sym",
+      "vert_sym",
+      "aspect_ratio",
+      "label"
+    ],
+    "sizeBytes": 4838,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "rag-eval-pairs",
+    "file": "./datasets/rag_eval_pairs.csv",
+    "filename": "rag_eval_pairs.csv",
+    "title": "RAG Eval Queries",
+    "task": "RAG Evaluation",
+    "useCase": "Context recall, RRF & metadata filtering",
+    "rows": 60,
+    "cols": 5,
+    "columns": [
+      "query_id",
+      "section",
+      "query",
+      "gold_doc_id",
+      "difficulty"
+    ],
+    "sizeBytes": 4012,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "fairness-audit",
+    "file": "./datasets/fairness_audit.csv",
+    "filename": "fairness_audit.csv",
+    "title": "Slice Fairness Audit",
+    "task": "Responsible AI",
+    "useCase": "DP gap, EO gap & error analysis slicing",
+    "rows": 200,
+    "cols": 5,
+    "columns": [
+      "region",
+      "tenure_group",
+      "risk_score",
+      "predicted",
+      "label"
+    ],
+    "sizeBytes": 4593,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "calibration-probs",
+    "file": "./datasets/calibration_probs.csv",
+    "filename": "calibration_probs.csv",
+    "title": "Overconfident Classifier Logits",
+    "task": "Calibration",
+    "useCase": "ECE, Brier score & reliability diagrams",
+    "rows": 200,
+    "cols": 3,
+    "columns": [
+      "model_id",
+      "pred_prob",
+      "y_true"
+    ],
+    "sizeBytes": 4206,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  },
+  {
+    "id": "agent-traces",
+    "file": "./datasets/agent_traces.csv",
+    "filename": "agent_traces.csv",
+    "title": "Agent Tool-Call Traces",
+    "task": "AI Agents",
+    "useCase": "Loop detection, latency & retry auditing",
+    "rows": 160,
+    "cols": 6,
+    "columns": [
+      "trace_id",
+      "step",
+      "tool_name",
+      "status",
+      "latency_ms",
+      "tokens"
+    ],
+    "sizeBytes": 4418,
+    "license": "CC0 / Synthetic BeyondBaseline Benchmark"
+  }
+]

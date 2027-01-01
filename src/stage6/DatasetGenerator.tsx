@@ -1,5 +1,19 @@
-import React, { useMemo, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Database, Download, Eye, RefreshCw } from 'lucide-react';
+
+interface BundledDataset {
+  id: string;
+  file: string;
+  filename: string;
+  title: string;
+  task: string;
+  useCase: string;
+  rows: number;
+  cols: number;
+  columns: string[];
+  sizeBytes: number;
+  license: string;
+}
 
 type DatasetMode = 'classification' | 'regression' | 'drift-timeseries';
 
@@ -28,6 +42,31 @@ export const DatasetGenerator: React.FC = () => {
   const [missingPct, setMissingPct] = useState(8);
   const [posRate, setPosRate] = useState(0.25);
   const [driftShift, setDriftShift] = useState(1.2);
+  const [library, setLibrary] = useState<BundledDataset[]>([]);
+  const [previewed, setPreviewed] = useState<{ title: string; cols: string[]; rows: string[][] } | null>(null);
+
+  useEffect(() => {
+    fetch('./datasets/manifest.json')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setLibrary(data as BundledDataset[]);
+      })
+      .catch(() => {
+        // offline or missing manifest
+      });
+  }, []);
+
+  const previewDataset = async (ds: BundledDataset) => {
+    try {
+      const text = await fetch(ds.file).then((r) => r.text());
+      const lines = text.trim().split('\n').slice(0, 9);
+      const cols = (lines[0] || '').split(',');
+      const rows = lines.slice(1).map((ln) => ln.split(','));
+      setPreviewed({ title: ds.title, cols, rows });
+    } catch {
+      setPreviewed(null);
+    }
+  };
 
   const generated = useMemo(() => {
     const rng = mulberry32(seed);
@@ -178,6 +217,84 @@ export const DatasetGenerator: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Bundled 15-Dataset Offline Library */}
+      {library.length > 0 && (
+        <div className="rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold flex items-center gap-1.5">
+                <Database size={15} style={{ color: 'var(--accent)' }} /> Bundled Offline Dataset Library ({library.length} CSVs)
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                Compact CC0 / synthetic benchmark datasets served locally with zero external dependencies ({(library.reduce((a, b) => a + b.sizeBytes, 0) / 1024).toFixed(1)} KB total).
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {library.map((ds) => (
+              <div key={ds.id} className="p-3 rounded-lg border flex flex-col justify-between gap-2 text-xs" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold">{ds.title}</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+                      {ds.rows}×{ds.cols}
+                    </span>
+                  </div>
+                  <div className="text-[11px]" style={{ color: 'var(--muted)' }}>{ds.task} · {ds.useCase}</div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>{(ds.sizeBytes / 1024).toFixed(1)} KB</span>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void previewDataset(ds)}
+                      className="text-[11px] font-medium px-2 py-1 rounded border flex items-center gap-1 cursor-pointer"
+                      style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                    >
+                      <Eye size={11} /> Preview
+                    </button>
+                    <a
+                      href={ds.file}
+                      download={ds.filename}
+                      className="text-[11px] font-semibold px-2 py-1 rounded flex items-center gap-1"
+                      style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
+                    >
+                      <Download size={11} /> CSV
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {previewed && (
+            <div className="space-y-1.5 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold">Preview: {previewed.title} (first {previewed.rows.length} rows)</span>
+                <button type="button" onClick={() => setPreviewed(null)} className="text-[11px] underline cursor-pointer" style={{ color: 'var(--muted)' }}>
+                  Close preview
+                </button>
+              </div>
+              <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }}>
+                <table className="bb-table text-[11px] font-mono">
+                  <thead>
+                    <tr>{previewed.cols.map((c) => <th key={c} className="px-2.5 py-1.5 text-left font-semibold">{c}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {previewed.rows.map((r, ri) => (
+                      <tr key={ri} className="border-t" style={{ borderColor: 'var(--border)' }}>
+                        {r.map((cell, ci) => <td key={ci} className="px-2.5 py-1">{cell || 'NULL'}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
