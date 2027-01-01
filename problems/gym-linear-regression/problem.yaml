@@ -15,5 +15,6 @@ tags:
   - gradient-descent
   - mse
   - optimization
+visualizer: bias-variance
 entry_file: solution.py
 summary: Implement vectorized MSE loss, analytical gradients, and batch gradient descent training for linear regression using NumPy only.

@@ -105,6 +105,84 @@ GROUP BY s.cohort
 ORDER BY s.cohort ASC;`,
     hint: 'LEFT JOIN purchases ON s.user_id = p.user_id and use COUNT(DISTINCT p.user_id) so repeat purchases count once and empty cohorts return 0.',
   },
+  {
+    id: 'rolling-7d-avg',
+    title: '5. Causal 3-Row Rolling Average',
+    difficulty: 'Medium',
+    prompt: 'For each day, compute rolling_avg over the current day and up to 2 preceding days (rounded to 2 decimals), ordered by day ASC. Never include future days!',
+    schema: 'metrics(day INTEGER, val REAL)',
+    setupSql: `
+CREATE TABLE metrics (day INTEGER, val REAL);
+INSERT INTO metrics VALUES (1, 10.0), (2, 20.0), (3, 30.0), (4, 60.0), (5, 90.0);
+`,
+    starterSql: `SELECT day, val, 0.0 AS rolling_avg\nFROM metrics\nORDER BY day ASC;`,
+    solutionSql: `SELECT day, val,
+       ROUND(AVG(val) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS rolling_avg
+FROM metrics
+ORDER BY day ASC;`,
+    hint: 'Use AVG(val) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).',
+  },
+  {
+    id: 'train-test-entity-leak',
+    title: '6. Detect Duplicate Entities Across Splits',
+    difficulty: 'Easy',
+    prompt: 'Return every entity_id that appears in BOTH train and test splits, ordered by entity_id ASC. Columns: entity_id.',
+    schema: 'splits(entity_id TEXT, split TEXT)',
+    setupSql: `
+CREATE TABLE splits (entity_id TEXT, split TEXT);
+INSERT INTO splits VALUES ('e1','train'), ('e2','train'), ('e2','test'), ('e3','test'), ('e4','train'), ('e4','test'), ('e5','train');
+`,
+    starterSql: `SELECT DISTINCT entity_id\nFROM splits\nORDER BY entity_id ASC;`,
+    solutionSql: `SELECT entity_id
+FROM splits
+GROUP BY entity_id
+HAVING COUNT(DISTINCT split) > 1
+ORDER BY entity_id ASC;`,
+    hint: 'GROUP BY entity_id and filter HAVING COUNT(DISTINCT split) > 1.',
+  },
+  {
+    id: 'top-2-per-group',
+    title: '7. Top-2 Highest Scored Items per Category',
+    difficulty: 'Medium',
+    prompt: 'Return the top 2 highest-score items per category (tie-break by item_id ASC). Columns: category, item_id, score. Order by category ASC, score DESC, item_id ASC.',
+    schema: 'recs(category TEXT, item_id TEXT, score REAL)',
+    setupSql: `
+CREATE TABLE recs (category TEXT, item_id TEXT, score REAL);
+INSERT INTO recs VALUES
+ ('books','b1',0.9), ('books','b2',0.7), ('books','b3',0.9),
+ ('music','m1',0.8), ('music','m2',0.95), ('music','m3',0.6);
+`,
+    starterSql: `SELECT category, item_id, score\nFROM recs\nORDER BY category ASC, score DESC, item_id ASC;`,
+    solutionSql: `WITH ranked AS (
+  SELECT category, item_id, score,
+         ROW_NUMBER() OVER (PARTITION BY category ORDER BY score DESC, item_id ASC) AS rn
+  FROM recs
+)
+SELECT category, item_id, score
+FROM ranked
+WHERE rn <= 2
+ORDER BY category ASC, score DESC, item_id ASC;`,
+    hint: 'Use ROW_NUMBER() OVER (PARTITION BY category ORDER BY score DESC, item_id ASC) and filter WHERE rn <= 2.',
+  },
+  {
+    id: 'class-imbalance-share',
+    title: '8. Class Distribution Percentage',
+    difficulty: 'Easy',
+    prompt: 'Return each label, its row count cnt, and pct (percentage of total rows rounded to 1 decimal), ordered by label ASC. Columns: label, cnt, pct.',
+    schema: 'labels(id INTEGER, label TEXT)',
+    setupSql: `
+CREATE TABLE labels (id INTEGER, label TEXT);
+INSERT INTO labels VALUES (1,'neg'),(2,'neg'),(3,'neg'),(4,'pos'),(5,'neg');
+`,
+    starterSql: `SELECT label, COUNT(*) AS cnt, 0.0 AS pct\nFROM labels\nGROUP BY label\nORDER BY label ASC;`,
+    solutionSql: `SELECT label,
+       COUNT(*) AS cnt,
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM labels), 1) AS pct
+FROM labels
+GROUP BY label
+ORDER BY label ASC;`,
+    hint: 'Divide 100.0 * COUNT(*) by the scalar subquery (SELECT COUNT(*) FROM labels).',
+  },
 ];
 
 interface QueryResult {

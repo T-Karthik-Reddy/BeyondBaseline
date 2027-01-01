@@ -58,6 +58,33 @@ export const StatsLab: React.FC = () => {
   // 3. p-Hacking / multiple comparisons
   const [numTests, setNumTests] = useState(20);
   const [alpha, setAlpha] = useState(0.05);
+
+  // 5. Statistical Power & Sample-Size Analysis (two-proportion z-test)
+  const [baseRate, setBaseRate] = useState(0.12);
+  const [mdePp, setMdePp] = useState(0.03);
+  const [powerTarget, setPowerTarget] = useState(0.8);
+
+  const powerCalc = useMemo(() => {
+    const p1 = baseRate;
+    const p2 = Math.min(0.99, p1 + mdePp);
+    const pBar = 0.5 * (p1 + p2);
+    const zAlpha = 1.95996; // two-sided alpha=0.05
+    const zBeta = powerTarget >= 0.9 ? 1.28155 : powerTarget >= 0.85 ? 1.03643 : 0.84162;
+    const num = Math.pow(
+      zAlpha * Math.sqrt(2 * pBar * (1 - pBar)) + zBeta * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)),
+      2
+    );
+    const nPerArm = Math.ceil(num / Math.max(1e-6, Math.pow(p2 - p1, 2)));
+    const curve = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08].map((d) => {
+      const q2 = Math.min(0.99, p1 + d);
+      const qBar = 0.5 * (p1 + q2);
+      const se = Math.sqrt(qBar * (1 - qBar) * (2 / nPerArm));
+      const z = Math.abs(q2 - p1) / Math.max(1e-6, se) - zAlpha;
+      const pwr = 0.5 * erfc(-z / Math.SQRT2);
+      return { mde: d, power: Math.max(0.02, Math.min(0.999, pwr)) };
+    });
+    return { nPerArm, totalN: nPerArm * 2, curve, p2 };
+  }, [baseRate, mdePp, powerTarget]);
   const [hackSeed, setHackSeed] = useState(9);
 
   // 4. Calibration
@@ -303,6 +330,57 @@ export const StatsLab: React.FC = () => {
           <span>ECE: <strong>{calib.ece.toFixed(3)}</strong></span>
           <span>Brier Score: <strong>{calib.brier.toFixed(3)}</strong></span>
         </div>
+      </section>
+
+      {/* 5. Statistical Power & Sample-Size Analysis */}
+      <section className="lg:col-span-2 rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold">5. Statistical Power &amp; A/B Sample-Size Calculator</h2>
+          <div className="flex gap-2 text-[11px] font-mono">
+            <span className="px-2.5 py-1 rounded border" style={{ background: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent)' }}>
+              n / arm: <strong>{powerCalc.nPerArm.toLocaleString()}</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+              Total N: <strong>{powerCalc.totalN.toLocaleString()}</strong>
+            </span>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <label className="space-y-1">
+            <span className="block" style={{ color: 'var(--muted)' }}>Baseline rate p₁: {(baseRate * 100).toFixed(0)}%</span>
+            <input type="range" min={0.05} max={0.5} step={0.01} value={baseRate} onChange={(e) => setBaseRate(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="space-y-1">
+            <span className="block" style={{ color: 'var(--muted)' }}>Min Detectable Effect (Δ): +{(mdePp * 100).toFixed(1)} pp (p₂={(powerCalc.p2 * 100).toFixed(1)}%)</span>
+            <input type="range" min={0.01} max={0.12} step={0.005} value={mdePp} onChange={(e) => setMdePp(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="space-y-1">
+            <span className="block" style={{ color: 'var(--muted)' }}>Target Power (1 − β): {(powerTarget * 100).toFixed(0)}%</span>
+            <select value={powerTarget} onChange={(e) => setPowerTarget(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+              <option value={0.8}>80% (standard)</option>
+              <option value={0.85}>85%</option>
+              <option value={0.9}>90% (high rigor)</option>
+            </select>
+          </label>
+        </div>
+        <svg viewBox="0 0 420 110" className="w-full max-w-[520px]" role="img" aria-label="Power curve vs minimum detectable effect">
+          <line x1="36" y1="88" x2="404" y2="88" stroke="var(--border)" />
+          <line x1="36" y1="12" x2="36" y2="88" stroke="var(--border)" />
+          <line x1="36" y1={88 - powerTarget * 74} x2="404" y2={88 - powerTarget * 74} stroke="var(--ok)" strokeDasharray="3 3" />
+          <polyline
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2.5"
+            points={powerCalc.curve.map((c, i) => `${52 + i * 54},${88 - c.power * 74}`).join(' ')}
+          />
+          {powerCalc.curve.map((c, i) => (
+            <g key={c.mde}>
+              <circle cx={52 + i * 54} cy={88 - c.power * 74} r="3.5" fill="var(--accent)" />
+              <text x={52 + i * 54} y="102" fontSize="8.5" textAnchor="middle" fill="var(--muted)">+{(c.mde * 100).toFixed(0)}pp</text>
+            </g>
+          ))}
+          <text x="12" y="52" fontSize="8.5" fill="var(--muted)" textAnchor="middle" transform="rotate(-90 12 52)">Power</text>
+        </svg>
       </section>
     </div>
   );

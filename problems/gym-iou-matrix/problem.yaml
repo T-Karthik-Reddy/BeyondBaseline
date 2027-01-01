@@ -1,0 +1,18 @@
+slug: gym-iou-matrix
+title: Vectorized Bounding-Box IoU Matrix
+track: gym
+domain: Computer Vision
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 601
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - computer-vision
+  - iou
+  - vectorization
+entry_file: solution.py
+summary: Compute the pairwise Intersection-over-Union (IoU) matrix between two sets of [x1, y1, x2, y2] boxes in NumPy.

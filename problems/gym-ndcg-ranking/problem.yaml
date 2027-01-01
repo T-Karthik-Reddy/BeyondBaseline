@@ -1,0 +1,18 @@
+slug: gym-ndcg-ranking
+title: Ranking Metrics (DCG@K & NDCG@K)
+track: gym
+domain: RAG Engineering
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 602
+time_limit_ms: 8000
+estimated_minutes: 15
+tags:
+  - ranking
+  - ndcg
+  - search
+entry_file: solution.py
+summary: Compute discounted cumulative gain (DCG@K) and normalized DCG (NDCG@K) with exponential gain formula.

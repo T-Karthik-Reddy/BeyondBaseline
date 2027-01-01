@@ -40,7 +40,7 @@ import {
   saveWorkspace,
 } from './services/storage';
 import { pushProgressToGitHub } from './services/githubSync';
-import { PROBLEMS, loadProblem, weeklyArena } from './services/problems';
+import { PROBLEMS, loadProblem, weeklyArena, weeklyRotation } from './services/problems';
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
 import { SystemDesignView } from './components/SystemDesignView';
@@ -142,6 +142,7 @@ export function App() {
   }, [activeSlug]);
 
   const weekly = useMemo(() => weeklyArena(), []);
+  const rotating = useMemo(() => weeklyRotation(), []);
 
   const solvedCount = useMemo(
     () => Object.values(progressMap).filter((p) => p.status === 'solved').length,
@@ -574,6 +575,34 @@ export function App() {
                 </div>
               ))}
             </section>
+
+            {/* Rotating Weekly Local Challenge Banner */}
+            {rotating.problem && (
+              <section
+                className="rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="text-[10px] font-bold uppercase px-2 py-1 rounded shrink-0" style={{ background: 'var(--gold-bg)', color: 'var(--gold)' }}>
+                    Weekly Rotation
+                  </span>
+                  <div className="min-w-0 text-xs">
+                    <div className="font-semibold truncate">{rotating.modeLabel}: {rotating.problem.title}</div>
+                    <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                      Ends {rotating.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · 100% deterministic local schedule
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openProblem(rotating.problem!.slug)}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer shrink-0"
+                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+                >
+                  Open Weekly Challenge
+                </button>
+              </section>
+            )}
 
             {/* Progress + Skill Radar + Recent Runs */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

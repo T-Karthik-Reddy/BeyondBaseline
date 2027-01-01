@@ -24,3 +24,26 @@ export function weeklyArena(now = Date.now()): { problem: ProblemSummary | undef
     endsAt: new Date(FIRST_MONDAY_MS + (week + 1) * WEEK_MS),
   };
 }
+
+/** Rotates weekly across Arena (Pareto), Flight Simulator (Incident), and Gym (Sprint). */
+export function weeklyRotation(now = Date.now()): {
+  modeLabel: string;
+  track: 'arena' | 'simulator' | 'gym';
+  problem: ProblemSummary | undefined;
+  endsAt: Date;
+} {
+  const week = Math.floor((now - FIRST_MONDAY_MS) / WEEK_MS);
+  const rotation: { track: 'arena' | 'simulator' | 'gym'; modeLabel: string }[] = [
+    { track: 'arena', modeLabel: 'Pareto Optimization Contest' },
+    { track: 'simulator', modeLabel: 'Timed Flight-Simulator Incident' },
+    { track: 'gym', modeLabel: 'Closed-Book Gym Sprint' },
+  ];
+  const slot = rotation[((week % 3) + 3) % 3];
+  const pool = PROBLEMS.filter((p) => p.track === slot.track);
+  return {
+    modeLabel: slot.modeLabel,
+    track: slot.track,
+    problem: pool[Math.floor(week / 3) % Math.max(1, pool.length)],
+    endsAt: new Date(FIRST_MONDAY_MS + (week + 1) * WEEK_MS),
+  };
+}

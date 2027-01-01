@@ -1,0 +1,18 @@
+slug: gym-rrf-fusion
+title: Reciprocal Rank Fusion (RRF)
+track: gym
+domain: RAG Engineering
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 603
+time_limit_ms: 8000
+estimated_minutes: 10
+tags:
+  - rag
+  - rrf
+  - hybrid-search
+entry_file: solution.py
+summary: Merge ranked BM25 and dense retrieval lists using rank-only Reciprocal Rank Fusion (1 / (k + rank)).

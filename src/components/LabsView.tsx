@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { BarChart3, Bot, FlaskConical, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BarChart3, Bot, FlaskConical, Search, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MlPlayground } from '../labs/MlPlayground';
 import { TransformerInspector } from '../labs/TransformerInspector';
 import { RagPlayground } from '../labs/RagPlayground';
 import { AgentFailureLab } from '../labs/AgentFailureLab';
 import { AblationLab } from '../labs/AblationLab';
 import { StatsLab } from '../labs/StatsLab';
+import { RobustnessLab } from '../labs/RobustnessLab';
 
-type LabId = 'ml' | 'transformer' | 'rag' | 'agent' | 'ablation' | 'stats';
+type LabId = 'ml' | 'transformer' | 'rag' | 'agent' | 'ablation' | 'stats' | 'robustness';
 
 const LABS: { id: LabId; label: string; icon: React.ReactNode; note: string }[] = [
   { id: 'ml', label: 'ML Playground', icon: <SlidersHorizontal size={14} />, note: 'Real 2-layer MLP trained in-browser with live Canvas decision boundary' },
@@ -15,7 +16,8 @@ const LABS: { id: LabId; label: string; icon: React.ReactNode; note: string }[] 
   { id: 'rag', label: 'RAG Playground', icon: <Search size={14} />, note: 'Client-side chunking, metadata filtering, BM25, TF-IDF cosine & Hybrid RRF' },
   { id: 'agent', label: 'Agent Failure Lab', icon: <Bot size={14} />, note: 'Scripted tool-calling state machine with fault injection & loop-guard toggles' },
   { id: 'ablation', label: 'Research & Ablations', icon: <FlaskConical size={14} />, note: 'Multi-seed controlled ablation runner with Markdown report export' },
-  { id: 'stats', label: 'Statistics & Rigor', icon: <BarChart3 size={14} />, note: 'Bootstrap 95% CIs, paired McNemar test, p-hacking simulator, and calibration reliability diagrams' },
+  { id: 'stats', label: 'Statistics & Rigor', icon: <BarChart3 size={14} />, note: 'Bootstrap 95% CIs, paired McNemar test, p-hacking simulator, calibration reliability diagrams & A/B power analysis' },
+  { id: 'robustness', label: 'Error, XAI & Fairness', icon: <ShieldCheck size={14} />, note: 'Confusion-matrix error slicer, permutation feature importance, perturbation flip rate & slice fairness audit' },
 ];
 
 export const LabsView: React.FC = () => {
@@ -29,7 +31,7 @@ export const LabsView: React.FC = () => {
           <FlaskConical size={20} style={{ color: 'var(--accent)' }} /> Interactive Labs
         </h1>
         <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          Six self-contained, zero-cost, offline-ready sandboxes. All math runs locally in your browser—no external API keys or hidden servers.
+          Seven self-contained, zero-cost, offline-ready sandboxes. All math runs locally in your browser—no external API keys or hidden servers.
         </p>
       </div>
 
@@ -58,6 +60,7 @@ export const LabsView: React.FC = () => {
       <div hidden={active !== 'agent'}><AgentFailureLab /></div>
       <div hidden={active !== 'ablation'}><AblationLab /></div>
       <div hidden={active !== 'stats'}><StatsLab /></div>
+      <div hidden={active !== 'robustness'}><RobustnessLab /></div>
     </div>
   );
 };

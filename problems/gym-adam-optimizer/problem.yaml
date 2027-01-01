@@ -15,5 +15,6 @@ tags:
   - optimization
   - momentum
   - bias-correction
+visualizer: loss-landscape
 entry_file: solution.py
 summary: Implement a stateful Adam optimizer step with first/second moment tracking, bias correction, and Rosenbrock minimization test.

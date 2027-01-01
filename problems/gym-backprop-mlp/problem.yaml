@@ -15,5 +15,6 @@ tags:
   - chain-rule
   - mlp
   - gradient-check
+visualizer: gradient-flow
 entry_file: solution.py
 summary: Implement forward and backward passes for a 2-layer tanh MLP with MSE loss, verified against central finite-difference gradient checks.

@@ -15,5 +15,6 @@ tags:
   - sigmoid
   - bce-loss
   - l2-regularization
+visualizer: pr-threshold
 entry_file: solution.py
 summary: Implement numerically stable sigmoid, L2-regularized binary cross-entropy loss directly from logits, and batch gradient descent fitting.

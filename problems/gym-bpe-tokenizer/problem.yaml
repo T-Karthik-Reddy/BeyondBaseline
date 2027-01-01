@@ -14,5 +14,6 @@ tags:
   - bpe
   - llm
   - strings
+visualizer: token-boundaries
 entry_file: solution.py
 summary: Implement deterministic BPE merge training (with deterministic tie-breaking) and token encoding/decoding in pure Python.

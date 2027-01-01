@@ -1,0 +1,18 @@
+slug: gym-agent-retry-backoff
+title: Agent Tool Retry with Exponential Backoff
+track: gym
+domain: AI Agents
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 606
+time_limit_ms: 8000
+estimated_minutes: 10
+tags:
+  - agents
+  - reliability
+  - backoff
+entry_file: solution.py
+summary: Implement deterministic exponential backoff retry logic that stops on non-retryable errors and tracks sleep delays.

@@ -184,6 +184,115 @@ print("PASS: Strictly causal O(n) running mean with zero future leakage.")
 `,
     hint: 'Maintain a `running` sum, append `running / i` (or `0.0` when `i == 0`) BEFORE adding `val` to `running`.',
   },
+  {
+    id: 'safe-json-nan',
+    title: '6. Reject NaN / Inf in Telemetry JSON',
+    difficulty: 'Medium',
+    concept: 'Serialization Safety',
+    prompt: 'Implement sanitize_metrics(d) replacing any non-finite float (NaN, +Inf, -Inf) with None so RFC 8259 JSON serialization stays valid across workers.',
+    starterCode: `def sanitize_metrics(d):
+    # Bug: leaves NaN / inf untouched, breaking strict JSON parsers
+    return dict(d)
+`,
+    solutionCode: `import math
+
+def sanitize_metrics(d):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, float) and not math.isfinite(v):
+            out[k] = None
+        else:
+            out[k] = v
+    return out
+`,
+    testCode: `
+import json
+raw = {"loss": float("nan"), "lr": 0.001, "grad": float("inf"), "neg": float("-inf"), "step": 10}
+clean = sanitize_metrics(raw)
+assert clean == {"loss": None, "lr": 0.001, "grad": None, "neg": None, "step": 10}, f"Got {clean}"
+dumped = json.dumps(clean, allow_nan=False)
+assert "null" in dumped
+print("PASS: Non-finite floats sanitized for strict RFC 8259 JSON.")
+`,
+    hint: 'Use `math.isfinite(v)` when `isinstance(v, float)`.',
+  },
+  {
+    id: 'lru-memo-cache',
+    title: '7. Bounded LRU Cache for Feature Lookups',
+    difficulty: 'Medium',
+    concept: 'Memory Bounds',
+    prompt: 'Implement a bounded cache class BoundedCache(max_size) with get(key) and set(key, val) that evicts the least-recently-used key when full (prevents unbounded RAM leaks in inference servers).',
+    starterCode: `class BoundedCache:
+    def __init__(self, max_size):
+        self.max_size = max_size
+        self.store = {}  # Bug: never evicts!
+
+    def get(self, key):
+        return self.store.get(key)
+
+    def set(self, key, val):
+        self.store[key] = val
+`,
+    solutionCode: `from collections import OrderedDict
+
+class BoundedCache:
+    def __init__(self, max_size):
+        self.max_size = max_size
+        self.store = OrderedDict()
+
+    def get(self, key):
+        if key not in self.store:
+            return None
+        self.store.move_to_end(key)
+        return self.store[key]
+
+    def set(self, key, val):
+        if key in self.store:
+            self.store.move_to_end(key)
+        self.store[key] = val
+        while len(self.store) > self.max_size:
+            self.store.popitem(last=False)
+`,
+    testCode: `
+c = BoundedCache(2)
+c.set("a", 1)
+c.set("b", 2)
+assert c.get("a") == 1  # refreshes "a"
+c.set("c", 3)           # must evict "b", NOT "a"
+assert c.get("b") is None, "LRU item 'b' should have been evicted"
+assert c.get("a") == 1 and c.get("c") == 3
+print("PASS: OrderedDict LRU cache enforces strict max_size and eviction order.")
+`,
+    hint: 'Use `collections.OrderedDict` with `move_to_end(key)` on access/update and `popitem(last=False)` to evict the oldest entry.',
+  },
+  {
+    id: 'deterministic-seed-split',
+    title: '8. Deterministic Hash-Based Train/Test Split',
+    difficulty: 'Easy',
+    concept: 'Reproducibility',
+    prompt: 'Implement assign_split(entity_id, test_frac=0.2) returning "test" or "train" deterministically across Python runs (do NOT use built-in hash(), which is randomized by PYTHONHASHSEED).',
+    starterCode: `def assign_split(entity_id, test_frac=0.2):
+    # Bug: Python built-in hash() changes across processes!
+    return "test" if (hash(entity_id) % 100) < int(test_frac * 100) else "train"
+`,
+    solutionCode: `import hashlib
+
+def assign_split(entity_id, test_frac=0.2):
+    digest = hashlib.sha256(str(entity_id).encode("utf-8")).digest()
+    bucket = int.from_bytes(digest[:4], "big") / float(2 ** 32)
+    return "test" if bucket < test_frac else "train"
+`,
+    testCode: `
+import hashlib
+s1 = assign_split("user_42", 0.2)
+s2 = assign_split("user_42", 0.2)
+assert s1 == s2 and s1 in ("train", "test")
+test_cnt = sum(1 for i in range(500) if assign_split(f"u_{i}", 0.2) == "test")
+assert 70 <= test_cnt <= 130, f"Expected ~100 test users out of 500, got {test_cnt}"
+print(f"PASS: Stable SHA-256 split assigns {test_cnt}/500 ({test_cnt/5:.1f}%) to test.")
+`,
+    hint: 'Hash UTF-8 bytes with `hashlib.sha256(...)`, read the first 4 bytes as an integer, and divide by `2**32`.',
+  },
 ];
 
 function loadSolved(): Record<string, boolean> {

@@ -67,7 +67,20 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   );
   const [diffMode, setDiffMode] = useState(false);
   const [leftTab, setLeftTab] = useState<'statement' | 'data' | 'hints' | 'editorial' | 'diagnosis' | 'pareto' | 'notes'>('statement');
-  const [outTab, setOutTab] = useState<'checks' | 'console'>('checks');
+  const [outTab, setOutTab] = useState<'checks' | 'console' | 'tests' | 'audit'>('checks');
+  const [customTestCode, setCustomTestCode] = useState<string>(
+    `# Write your own assertions against ${problem.entry_file.replace(/\.py$/, '')}\nprint("Custom test harness ready.")\n`
+  );
+  const [customTestOut, setCustomTestOut] = useState<{ ok: boolean; stdout: string; stderr: string } | null>(null);
+  const [telemetryPrompt, setTelemetryPrompt] = useState('');
+  const [telemetryLog, setTelemetryLog] = useState<{ ts: string; note: string }[]>(() => {
+    try {
+      const raw = localStorage.getItem(`bb-telemetry-${problem.slug}`);
+      return raw ? (JSON.parse(raw) as { ts: string; note: string }[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [hintsShown, setHintsShown] = useState(progress?.hintsRevealed || 0);
   const [editorialRevealed, setEditorialRevealed] = useState(progress?.status === 'solved');
   const [diagChecked, setDiagChecked] = useState<string[]>(progress?.diagnosisChecked || []);
@@ -113,6 +126,68 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     );
     setConsoleOut({ stdout: res.stdout, stderr: res.stderr, elapsedMs: res.elapsedMs, ok: res.ok });
     setBusy(false);
+  };
+
+  const handleRunCustomTests = async () => {
+    setBusy(true);
+    setOutTab('tests');
+    const res = await engine.runCode(
+      problem,
+      { ...files, '__custom_tests__.py': customTestCode },
+      '__custom_tests__.py',
+      settings.pyodideIndexUrl,
+      settings.timeoutMultiplier,
+      (p, d) => {
+        setPhase(p);
+        setPhaseText(d);
+      }
+    );
+    setCustomTestOut({ ok: res.ok, stdout: res.stdout, stderr: res.stderr });
+    setBusy(false);
+  };
+
+  const workspaceHash = useMemo(() => {
+    const joined = Object.entries(files).sort().map(([k, v]) => `${k}:${v}`).join('\n');
+    let h = 2166136261;
+    for (let i = 0; i < joined.length; i++) {
+      h ^= joined.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }, [files]);
+
+  const addTelemetryEntry = () => {
+    const note = telemetryPrompt.trim();
+    if (!note) return;
+    const next = [{ ts: new Date().toISOString(), note }, ...telemetryLog].slice(0, 50);
+    setTelemetryLog(next);
+    setTelemetryPrompt('');
+    try {
+      localStorage.setItem(`bb-telemetry-${problem.slug}`, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const exportAuditJson = () => {
+    const payload = {
+      problemSlug: problem.slug,
+      track: problem.track,
+      seed: problem.seed,
+      aiPolicy: problem.ai_policy,
+      packages: problem.packages,
+      workspaceHash,
+      lastResult: result ? { passed: result.passed, score: result.score, elapsedMs: result.elapsedMs, source: result.source } : null,
+      telemetryLog,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `audit-${problem.slug}-${workspaceHash}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleSubmit = async () => {
@@ -565,6 +640,24 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 >
                   <Terminal size={12} /> Console
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={outTab === 'tests'}
+                  onClick={() => setOutTab('tests')}
+                  className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer"
+                >
+                  Custom Tests
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={outTab === 'audit'}
+                  onClick={() => setOutTab('audit')}
+                  className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer"
+                >
+                  Audit &amp; Telemetry
+                </button>
               </div>
               <div className="flex items-center gap-2 text-[11px] font-mono truncate" style={{ color: 'var(--muted)' }}>
                 {result?.relativeSpeed !== undefined && (
@@ -692,6 +785,84 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     Click <strong>Submit &amp; Grade</strong> to run your code in <strong>Worker A</strong> and verify outputs inside isolated <strong>Worker B</strong> — or click <strong>Colab / Kaggle</strong> to run on your own free GPU/CPU and import the receipt back.
                   </p>
                 )
+              ) : outTab === 'tests' ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                      Run custom Python assertions against your workspace inside sandboxed Worker A.
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={handleRunCustomTests}
+                      className="text-[11px] font-semibold px-2.5 py-1 rounded border cursor-pointer disabled:opacity-50"
+                      style={{ background: 'var(--accent)', color: 'var(--accent-text)', borderColor: 'var(--accent)' }}
+                    >
+                      Run Custom Tests
+                    </button>
+                  </div>
+                  <textarea
+                    rows={4}
+                    spellCheck={false}
+                    aria-label="Custom user test code"
+                    value={customTestCode}
+                    onChange={(e) => setCustomTestCode(e.target.value)}
+                    className="w-full p-2 rounded border text-[11px] font-mono"
+                    style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
+                  />
+                  {customTestOut && (
+                    <div
+                      className="p-2 rounded border font-mono text-[11px] whitespace-pre-wrap"
+                      style={{
+                        background: customTestOut.ok ? 'var(--ok-bg)' : 'var(--danger-bg)',
+                        borderColor: customTestOut.ok ? 'var(--ok)' : 'var(--danger)',
+                        color: customTestOut.ok ? 'var(--ok)' : 'var(--danger)',
+                      }}
+                    >
+                      {customTestOut.stdout && <div style={{ color: 'var(--text)' }}>{customTestOut.stdout}</div>}
+                      {customTestOut.stderr && <div>{customTestOut.stderr}</div>}
+                    </div>
+                  )}
+                </div>
+              ) : outTab === 'audit' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+                  <div className="space-y-1.5 p-2.5 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold">Reproducibility Audit</span>
+                      <button type="button" onClick={exportAuditJson} className="text-[10.5px] font-semibold px-2 py-0.5 rounded border cursor-pointer" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        Export JSON
+                      </button>
+                    </div>
+                    <div className="font-mono space-y-0.5" style={{ color: 'var(--muted)' }}>
+                      <div>Slug: {problem.slug} · Seed: {problem.seed}</div>
+                      <div>Workspace Hash: <strong>{workspaceHash}</strong></div>
+                      <div>Packages: {problem.packages.join(', ') || 'stdlib'}</div>
+                      <div>Modified Files: {modifiedCount} · Policy: {policyLabel}</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 p-2.5 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                    <div className="font-bold">AI Session Telemetry Log ({telemetryLog.length})</div>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={telemetryPrompt}
+                        onChange={(e) => setTelemetryPrompt(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && addTelemetryEntry()}
+                        placeholder="Log prompt / edit hypothesis..."
+                        className="flex-1 px-2 py-1 rounded border text-[11px]"
+                        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                      />
+                      <button type="button" onClick={addTelemetryEntry} className="px-2.5 py-1 rounded border font-semibold cursor-pointer" style={{ background: 'var(--accent)', color: 'var(--accent-text)', borderColor: 'var(--accent)' }}>
+                        Log
+                      </button>
+                    </div>
+                    {telemetryLog.slice(0, 3).map((entry) => (
+                      <div key={entry.ts} className="font-mono text-[10.5px] truncate" style={{ color: 'var(--muted)' }}>
+                        {entry.note}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 <div className="font-mono text-[11.5px] space-y-2 whitespace-pre-wrap">
                   {consoleOut.elapsedMs !== undefined && (

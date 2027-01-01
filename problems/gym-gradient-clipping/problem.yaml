@@ -1,0 +1,19 @@
+slug: gym-gradient-clipping
+title: Global L2 Gradient Norm Clipping
+track: gym
+domain: Deep Learning
+difficulty: easy
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 604
+time_limit_ms: 8000
+estimated_minutes: 10
+tags:
+  - gradients
+  - optimization
+  - stability
+visualizer: gradient-flow
+entry_file: solution.py
+summary: Implement global L2 gradient norm clipping across a list of parameter gradient tensors.
