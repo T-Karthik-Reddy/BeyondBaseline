@@ -340,7 +340,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !draft.github.token.trim()}
               onClick={handleVerify}
               className="text-xs font-medium px-3 py-2 rounded-lg border cursor-pointer disabled:opacity-50"
               style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}

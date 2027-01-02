@@ -64,7 +64,16 @@ class DualWorkerEngine {
   private pendingB = new Map<string, PendingCall>();
   private refTimingCache = new Map<string, number>();
   private seq = 0;
+  private runGen = 0;
+  private queue: Promise<unknown> = Promise.resolve();
   private runtimeA = { indexUrl: '', packages: new Set<string>() };
+  private runtimeB = { indexUrl: '', packages: new Set<string>() };
+
+  private serialized<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(fn, fn);
+    this.queue = run.then(() => undefined, () => undefined);
+    return run;
+  }
 
   private getWorkerA(): Worker {
     if (!this.workerA) {
@@ -133,7 +142,22 @@ class DualWorkerEngine {
   }
 
   public cancelRun(): void {
+    this.runGen += 1;
     this.abortWorkerA('Execution stopped by user (Worker A terminated).');
+    this.abortWorkerB('Grading stopped by user (Worker B terminated).');
+  }
+
+  private abortWorkerB(reason: string): void {
+    this.runtimeB = { indexUrl: '', packages: new Set() };
+    if (this.workerB) {
+      this.workerB.terminate();
+      this.workerB = null;
+    }
+    for (const [, call] of this.pendingB) {
+      clearTimeout(call.timer);
+      call.reject(new Error(reason));
+    }
+    this.pendingB.clear();
   }
 
   private abortWorkerA(reason: string): void {
@@ -187,14 +211,22 @@ class DualWorkerEngine {
   }
 
   private callB(payload: Record<string, unknown>, timeoutMs = 45000): Promise<Record<string, unknown>> {
+    const indexUrl = String(payload.indexUrl || '');
+    const pkgs = Array.isArray(payload.packages) ? (payload.packages as string[]) : [];
+    const covered = this.runtimeB.indexUrl === indexUrl && pkgs.every((p) => this.runtimeB.packages.has(p));
+    if (this.workerB && !covered) {
+      this.abortWorkerB('Restarting grader with the packages this problem needs.');
+    }
     const id = `b_${++this.seq}`;
     const worker = this.getWorkerB();
+    this.runtimeB = { indexUrl, packages: new Set(pkgs) };
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         // Only terminate the worker instance that actually timed out, never a replacement.
         if (this.workerB === worker) {
           worker.terminate();
           this.workerB = null;
+          this.runtimeB = { indexUrl: '', packages: new Set() };
         }
         this.pendingB.delete(id);
         reject(new Error('Isolated grader (Worker B) timed out.'));
@@ -204,7 +236,7 @@ class DualWorkerEngine {
     });
   }
 
-  public async runCode(
+  public runCode(
     problem: Problem,
     files: Record<string, string>,
     entryFile: string,
@@ -212,6 +244,8 @@ class DualWorkerEngine {
     timeoutMultiplier: number,
     onStatus?: EngineStatusListener
   ): Promise<RunSnippetResult> {
+    const myGen = this.runGen;
+    return this.serialized(async () => {
     const execLimit = Math.max(2000, Math.round(problem.time_limit_ms * timeoutMultiplier));
     try {
       await this.prepareA(indexUrl, problem.packages, onStatus);
@@ -235,11 +269,15 @@ class DualWorkerEngine {
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
+      if (myGen !== this.runGen) {
+        return { ok: false, stdout: '', stderr: 'Stopped by user.', elapsedMs: 0, timedOut: false };
+      }
       const timedOut =
         message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
       onStatus?.('error', message);
       return { ok: false, stdout: '', stderr: message, elapsedMs: 0, timedOut };
     }
+    });
   }
 
   public async runSnippet(
@@ -539,7 +577,7 @@ class DualWorkerEngine {
     }
   }
 
-  public async submitAndGrade(
+  public submitAndGrade(
     problem: Problem,
     files: Record<string, string>,
     indexUrl: string,
@@ -547,6 +585,8 @@ class DualWorkerEngine {
     diagnosisChecked: string[],
     onStatus?: EngineStatusListener
   ): Promise<GradeResult> {
+    const myGen = this.runGen;
+    return this.serialized(async () => {
     if (!problem.extractCode || !problem.gradeCode) {
       throw new Error('This problem does not use the Python grading engine.');
     }
@@ -715,6 +755,18 @@ class DualWorkerEngine {
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
+      if (myGen !== this.runGen) {
+        onStatus?.('idle', 'Stopped by user.');
+        return {
+          passed: false,
+          score: 0,
+          summary: 'Stopped by user',
+          checks: [],
+          metrics: {},
+          cancelled: true,
+          source: 'pyodide',
+        };
+      }
       const timedOut = message.toLowerCase().includes('time limit') || message.toLowerCase().includes('terminated');
       onStatus?.('error', message);
       return {
@@ -735,6 +787,7 @@ class DualWorkerEngine {
         source: 'pyodide',
       };
     }
+    });
   }
 }
 

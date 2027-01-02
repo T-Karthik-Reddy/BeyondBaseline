@@ -290,7 +290,12 @@ export function App() {
     const nowIso = now.toISOString();
     const prev = progressMap[problem.slug];
     const alreadySolved = prev?.status === 'solved';
-    const isSolved = alreadySolved || res.passed;
+    // For Flight Simulator, Solved requires patch pass AND killing at least 2/3 of mutants.
+    const diagOk =
+      !res.diagnosis ||
+      res.diagnosis.totalMutants === 0 ||
+      res.diagnosis.killedCount >= Math.ceil((res.diagnosis.totalMutants * 2) / 3);
+    const isSolved = alreadySolved || (res.passed && diagOk);
     const bestScore = Math.max(prev?.bestScore || 0, res.score);
     const nextReview = new Date(now.getTime() + (res.passed ? 3 : 1) * 86400_000).toISOString();
 
@@ -855,6 +860,9 @@ export function App() {
             {boardEntries.length > 0 && (
               <div className="rounded-xl border p-4 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
                 <h2 className="text-sm font-bold">Local Static Leaderboard (Imported Peer Receipts)</h2>
+                <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                  Honour-system only — receipts are checksum-checked against copy/paste corruption, not server-verified.
+                </p>
                 <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }}>
                   <table className="bb-table text-xs font-mono">
                     <thead>

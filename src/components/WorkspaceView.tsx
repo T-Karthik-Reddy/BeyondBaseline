@@ -74,6 +74,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     fileList.includes(problem.entry_file) ? problem.entry_file : fileList[0]
   );
   const [diffMode, setDiffMode] = useState(false);
+  const [wordWrap, setWordWrap] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   const [outTab, setOutTab] = useState<'checks' | 'console' | 'tests' | 'audit'>('checks');
   const [customTestCode, setCustomTestCode] = useState<string>(
     `# Write your own assertions against ${problem.entry_file.replace(/\.py$/, '')}\nprint("Custom test harness ready.")\n`
@@ -215,7 +216,10 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     );
     setResult(res);
     setConsoleOut({ stdout: res.stdout || '', stderr: res.stderr || '', elapsedMs: res.elapsedMs, ok: res.passed });
-    onGraded(res, diagChecked);
+    // Cancelled runs (user pressed Stop) must NEVER record an attempt or failure.
+    if (!res.cancelled) {
+      onGraded(res, diagChecked);
+    }
     setBusy(false);
   };
 
@@ -271,7 +275,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       : 'AI-Allowed';
 
   return (
-    <div className="flex flex-col h-[calc(100vh-56px)] min-h-[620px]">
+    <div className="flex flex-col min-h-[calc(100dvh-56px)] lg:h-[calc(100dvh-56px)]">
       {/* Top Problem Toolbar */}
       <div
         className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b shrink-0"
@@ -506,6 +510,20 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <div className="flex items-center gap-1 shrink-0 pr-1">
               <button
                 type="button"
+                aria-pressed={wordWrap}
+                onClick={() => setWordWrap((w) => !w)}
+                className="text-[11px] font-medium px-2 py-1 rounded border cursor-pointer"
+                style={{
+                  background: wordWrap ? 'var(--accent-soft)' : 'transparent',
+                  borderColor: wordWrap ? 'var(--accent)' : 'transparent',
+                  color: wordWrap ? 'var(--accent)' : 'var(--muted)',
+                }}
+                title="Toggle line wrapping"
+              >
+                Wrap
+              </button>
+              <button
+                type="button"
                 aria-pressed={diffMode}
                 onClick={() => setDiffMode((d) => !d)}
                 className="text-[11px] font-medium px-2 py-1 rounded border flex items-center gap-1 cursor-pointer"
@@ -548,6 +566,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               value={files[activeFile] ?? ''}
               originalValue={problem.workspace[activeFile] ?? ''}
               diffMode={diffMode}
+              wordWrap={wordWrap}
               isDark={isDark}
               language={activeFile.endsWith('.json') ? 'json' : 'python'}
               onChange={(nextVal) => onFilesChange({ ...files, [activeFile]: nextVal })}
@@ -607,7 +626,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     {result.relativeSpeed}x ref ({result.elapsedMs} ms)
                   </span>
                 )}
-                <span className="truncate flex items-center gap-1.5">
+                <span className="truncate flex items-center gap-1.5" role="status" aria-live="polite">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{

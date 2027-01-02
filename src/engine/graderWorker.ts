@@ -1,5 +1,11 @@
 /* Worker B: Isolated Hidden Grader (NEVER executes user code!). */
 
+import { lockDownScope } from './sandbox.ts';
+
+// Kept privately because the sandbox removes the global one before grading runs.
+const send: (message: unknown) => void = self.postMessage.bind(self);
+let locked = false;
+
 interface PyodideInstance {
   loadPackage(packages: string | string[]): Promise<void>;
   runPythonAsync(code: string): Promise<unknown>;
@@ -35,6 +41,7 @@ async function ensurePyodide(indexUrl: string, packages: string[]): Promise<Pyod
   }
   const missing = packages.filter((p) => p && !loadedPackages.has(p));
   if (missing.length > 0) {
+    if (locked) throw new Error('The grader sandbox is locked and cannot load more packages.');
     await pyodide.loadPackage(missing);
     for (const m of missing) loadedPackages.add(m);
   }
@@ -45,6 +52,10 @@ self.onmessage = async (event: MessageEvent<GradeRequest>) => {
   const req = event.data;
   try {
     const py = await ensurePyodide(req.indexUrl, req.packages);
+    if (!locked) {
+      lockDownScope(self);
+      locked = true;
+    }
     py.globals.set('__bb_grade_code__', req.gradeCode);
     py.globals.set('__bb_payload_json__', req.payloadJson);
     py.globals.set('__bb_seed__', req.seed);
@@ -90,9 +101,9 @@ else:
     _res = _fn(_payload, seed=int(__bb_seed__))
 json.dumps(_bb_json_safe(_res), allow_nan=False)`
     )) as string;
-    self.postMessage({ id: req.id, kind: 'result', result: JSON.parse(raw) });
+    send({ id: req.id, kind: 'result', result: JSON.parse(raw) });
   } catch (err) {
-    self.postMessage({
+    send({
       id: req.id,
       kind: 'error',
       message: err instanceof Error ? err.message : String(err),
