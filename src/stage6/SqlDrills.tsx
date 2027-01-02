@@ -217,7 +217,7 @@ export const SqlDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
     Object.fromEntries(DRILLS.map((d) => [d.id, d.starterSql]))
   );
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState('Runs sqlite3 in sandboxed Worker A via Pyodide');
+  const [status, setStatus] = useState('Runs sqlite3 locally in your browser');
   const [result, setResult] = useState<QueryResult | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [solved, setSolved] = useState<Record<string, boolean>>(loadSolved);
@@ -294,7 +294,7 @@ except Exception as exc:
         columns: [],
         rows: [],
         expectedRows: [],
-        error: res.stderr || 'Failed to run SQL drill in Worker A.',
+        error: res.stderr || 'Failed to run SQL drill locally.',
       });
       setStatus('Runtime error');
     }

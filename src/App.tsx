@@ -928,19 +928,11 @@ export function App() {
               <span className="font-mono font-semibold tabular-nums">{revisionDueCount}</span>
             </button>
 
-            {/* Weak domains */}
-            <div className="space-y-1.5 px-1">
-              <div className="bb-micro">Weak domains</div>
-              {submissions.length === 0 && solvedCount === 0 ? (
-                <div className="text-xs leading-snug" style={{ color: 'var(--muted)' }}>
-                  Submit one problem to compute domain strengths.
-                </div>
-              ) : weakDomains.length === 0 ? (
-                <div className="text-xs" style={{ color: 'var(--muted)' }}>
-                  All domains solved.
-                </div>
-              ) : (
-                weakDomains.map((d) => (
+            {/* Weak domains — hidden until the learner has recorded activity */}
+            {(submissions.length > 0 || solvedCount > 0) && weakDomains.length > 0 && (
+              <div className="space-y-1.5 px-1">
+                <div className="bb-micro">Weak domains</div>
+                {weakDomains.map((d) => (
                   <button
                     key={d.domain}
                     type="button"
@@ -958,9 +950,9 @@ export function App() {
                       {d.solved}/{d.total}
                     </span>
                   </button>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
 
             {/* Sync + Runtime status */}
             <div className="pt-2 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>
@@ -1679,7 +1671,7 @@ export function App() {
                   </div>
                   {boardEntries.length === 0 ? (
                     <div className="px-4 py-6 text-xs" style={{ color: 'var(--muted)' }}>
-                      No peer receipts imported yet. Export your receipt JSON or import a peer manifest above.
+                      No peer receipts imported yet. Export your receipt JSON or import a saved receipt file above.
                     </div>
                   ) : (
                     <div className="bb-table-wrap">

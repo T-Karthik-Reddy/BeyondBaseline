@@ -316,7 +316,7 @@ export const PythonDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
     Object.fromEntries(DRILLS.map((d) => [d.id, d.starterCode]))
   );
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState('Runs in sandboxed Pyodide Worker A (pure Python stdlib)');
+  const [status, setStatus] = useState('Runs locally in your browser (pure Python stdlib)');
   const [output, setOutput] = useState<{ ok: boolean; stdout: string; stderr: string } | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [solved, setSolved] = useState<Record<string, boolean>>(loadSolved);

@@ -23,7 +23,7 @@ export const DataPreviewTab: React.FC<DataPreviewTabProps> = ({
 
   const loadPreview = async () => {
     setLoading(true);
-    setStatus('Sampling dataset inside Worker A...');
+    setStatus('Sampling dataset locally...');
     const res = await engine.previewData(problem, files, pyodideIndexUrl, (_p, d) => setStatus(d));
     setPreview(res);
     setLoading(false);
