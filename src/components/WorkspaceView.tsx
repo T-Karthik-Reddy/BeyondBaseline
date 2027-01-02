@@ -148,8 +148,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const [phase, setPhase] = useState<EnginePhase>(() => (engine.isWarm() ? 'ready' : 'idle'));
   const [phaseText, setPhaseText] = useState(() =>
     engine.isWarm()
-      ? 'Pyodide ready (cached in Worker A)'
-      : 'Ready (Pyodide loads lazily on first run)'
+      ? 'Python runtime ready'
+      : 'Python loads on first run'
   );
   const [result, setResult] = useState<GradeResult | null>(null);
   const [consoleOut, setConsoleOut] = useState<{ stdout: string; stderr: string; elapsedMs?: number; heapMb?: number; ok?: boolean }>({
@@ -338,7 +338,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     engine.cancelRun();
     setBusy(false);
     setPhase('error');
-    setPhaseText('Stopped — Worker A terminated cleanly.');
+    setPhaseText('Execution stopped.');
   };
 
   const handleReset = () => {
@@ -913,7 +913,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                         {result.summary}
                       </span>
                       <span className="font-mono font-semibold">
-                        Score: {result.score}/100 {result.source === 'colab-kaggle' ? '· Remote Receipt' : '· Worker B'}
+                        Score: {result.score}/100 {result.source === 'colab-kaggle' ? '· Remote Receipt' : '· Local check'}
                       </span>
                     </div>
 
@@ -995,14 +995,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 ) : (
                   <div className="space-y-1.5" style={{ color: 'var(--muted)' }}>
                     <p>
-                      Click <strong>Submit &amp; Grade</strong> to run your code in <strong>Worker A</strong> and verify outputs inside isolated <strong>Worker B</strong>
+                      Click <strong>Submit &amp; Grade</strong> to run and check your solution locally
                       {problem.ai_policy !== 'closed-book' && (
-                        <> — or click <strong>Colab / Kaggle</strong> to run on your own free GPU/CPU and import the receipt back.</>
+                        <> — or click <strong>Colab / Kaggle</strong> to run on your own GPU/CPU.</>
                       )}
                       {problem.ai_policy === 'closed-book' && '.'}
-                    </p>
-                    <p className="text-xs">
-                      Grades run locally in your browser (honour-system, no server-side hidden tests).
                     </p>
                   </div>
                 )
@@ -1010,7 +1007,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs" style={{ color: 'var(--muted)' }}>
-                      Run custom Python assertions against your workspace inside sandboxed Worker A.
+                      Run custom Python assertions against your workspace files.
                     </span>
                     <button
                       type="button"
@@ -1142,7 +1139,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             </>
           )}
         </div>
-        <div className="shrink-0 hidden sm:block">Client-side grading (honour-system)</div>
+        <div className="shrink-0 hidden sm:block">Local browser grading</div>
       </footer>
 
       <DocsDrawer open={docsOpen} onClose={() => setDocsOpen(false)} />

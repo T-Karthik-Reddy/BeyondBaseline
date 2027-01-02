@@ -20,12 +20,15 @@ const DRILLS: TriageDrill[] = [
     category: 'Optimization',
     prompt: 'Epoch 1 loss drops normally, then explodes to 14.8 and NaN on step 18. Most likely root cause?',
     artifact: (
-      <svg viewBox="0 0 300 120" className="w-full max-w-[360px]" role="img" aria-label="Loss curve dropping briefly then spiking sharply upward">
-        <line x1="28" y1="100" x2="286" y2="100" stroke="var(--border)" strokeWidth="1" />
-        <line x1="28" y1="12" x2="28" y2="100" stroke="var(--border)" strokeWidth="1" />
-        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.5" points="32,48 60,62 90,74 120,78 150,72 175,52 195,18 215,10" />
-        <text x="218" y="20" fontSize="12" fill="var(--danger)" fontWeight="700">NaN</text>
-        <text x="155" y="114" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 20)</text>
+      <svg viewBox="0 0 320 130" className="w-full max-w-[400px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then spiking sharply upward">
+        <line x1="42" y1="100" x2="300" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
+        <line x1="42" y1="12" x2="42" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
+        <text x="36" y="18" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">15</text>
+        <text x="36" y="58" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">7.5</text>
+        <text x="36" y="102" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">0</text>
+        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.5" points="46,48 74,62 104,74 134,78 164,72 189,52 209,18 229,10" />
+        <text x="234" y="20" fontSize="12" fill="var(--danger)" fontWeight="700">NaN</text>
+        <text x="171" y="120" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 20)</text>
       </svg>
     ),
     options: [
@@ -82,12 +85,15 @@ const DRILLS: TriageDrill[] = [
     category: 'RAG / Serving',
     prompt: 'After 10k unique queries, RSS memory triples with zero traffic growth. Which root cause fits this trace?',
     artifact: (
-      <svg viewBox="0 0 300 120" className="w-full max-w-[360px]" role="img" aria-label="Memory chart rising steadily over unique requests">
-        <line x1="28" y1="100" x2="286" y2="100" stroke="var(--border)" strokeWidth="1" />
-        <line x1="28" y1="12" x2="28" y2="100" stroke="var(--border)" strokeWidth="1" />
-        <polyline fill="none" stroke="var(--warn)" strokeWidth="2.5" points="32,88 80,74 130,58 180,44 230,30 280,16" />
-        <text x="235" y="24" fontSize="12" fill="var(--warn)" fontWeight="700">OOM risk</text>
-        <text x="155" y="114" fontSize="12" fill="var(--muted)" textAnchor="middle">Unique Queries Served (0 → 10k)</text>
+      <svg viewBox="0 0 320 130" className="w-full max-w-[400px] mx-auto block" role="img" aria-label="Memory chart rising steadily over unique requests">
+        <line x1="42" y1="100" x2="300" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
+        <line x1="42" y1="12" x2="42" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
+        <text x="36" y="18" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">3x</text>
+        <text x="36" y="58" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">2x</text>
+        <text x="36" y="102" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">1x</text>
+        <polyline fill="none" stroke="var(--warn)" strokeWidth="2.5" points="46,88 94,74 144,58 194,44 244,30 294,16" />
+        <text x="242" y="24" fontSize="12" fill="var(--warn)" fontWeight="700">OOM risk</text>
+        <text x="171" y="120" fontSize="12" fill="var(--muted)" textAnchor="middle">Unique Queries Served (0 → 10k)</text>
       </svg>
     ),
     options: [

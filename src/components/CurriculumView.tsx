@@ -5,22 +5,23 @@ import type { ProblemProgress, ProblemSummary } from '../types';
 interface CurriculumDomain {
   id: string;
   label: string;
+  shortLabel: string;
   blueprintTopics: number;
   prereqs: string[];
   recommendedOrder: number;
 }
 
 const BLUEPRINT_DOMAINS: CurriculumDomain[] = [
-  { id: 'Math & Statistics', label: 'Math & Statistics', blueprintTopics: 16, prereqs: [], recommendedOrder: 1 },
-  { id: 'ML Fundamentals', label: 'ML Fundamentals', blueprintTopics: 20, prereqs: ['Math & Statistics'], recommendedOrder: 2 },
-  { id: 'Data Science & Engineering', label: 'Data Science & Engineering', blueprintTopics: 16, prereqs: ['Math & Statistics'], recommendedOrder: 3 },
-  { id: 'Deep Learning', label: 'Deep Learning', blueprintTopics: 18, prereqs: ['ML Fundamentals'], recommendedOrder: 4 },
-  { id: 'Computer Vision', label: 'Computer Vision', blueprintTopics: 16, prereqs: ['Deep Learning'], recommendedOrder: 5 },
-  { id: 'Generative AI & LLMs', label: 'Generative AI & LLMs', blueprintTopics: 22, prereqs: ['Deep Learning'], recommendedOrder: 6 },
-  { id: 'RAG Engineering', label: 'RAG Engineering', blueprintTopics: 16, prereqs: ['Generative AI & LLMs'], recommendedOrder: 7 },
-  { id: 'AI Agents', label: 'AI Agents', blueprintTopics: 16, prereqs: ['Generative AI & LLMs'], recommendedOrder: 8 },
-  { id: 'MLOps & Deployment', label: 'MLOps & Deployment', blueprintTopics: 15, prereqs: ['Data Science & Engineering', 'Deep Learning'], recommendedOrder: 9 },
-  { id: 'ML System Design', label: 'ML System Design', blueprintTopics: 15, prereqs: ['MLOps & Deployment', 'RAG Engineering'], recommendedOrder: 10 },
+  { id: 'Math & Statistics', label: 'Math & Statistics', shortLabel: 'Math & Stats', blueprintTopics: 16, prereqs: [], recommendedOrder: 1 },
+  { id: 'ML Fundamentals', label: 'ML Fundamentals', shortLabel: 'ML Fund.', blueprintTopics: 20, prereqs: ['Math & Statistics'], recommendedOrder: 2 },
+  { id: 'Data Science & Engineering', label: 'Data Science & Engineering', shortLabel: 'Data Eng.', blueprintTopics: 16, prereqs: ['Math & Statistics'], recommendedOrder: 3 },
+  { id: 'Deep Learning', label: 'Deep Learning', shortLabel: 'Deep Learning', blueprintTopics: 18, prereqs: ['ML Fundamentals'], recommendedOrder: 4 },
+  { id: 'Computer Vision', label: 'Computer Vision', shortLabel: 'Vision', blueprintTopics: 16, prereqs: ['Deep Learning'], recommendedOrder: 5 },
+  { id: 'Generative AI & LLMs', label: 'Generative AI & LLMs', shortLabel: 'GenAI & LLMs', blueprintTopics: 22, prereqs: ['Deep Learning'], recommendedOrder: 6 },
+  { id: 'RAG Engineering', label: 'RAG Engineering', shortLabel: 'RAG', blueprintTopics: 16, prereqs: ['Generative AI & LLMs'], recommendedOrder: 7 },
+  { id: 'AI Agents', label: 'AI Agents', shortLabel: 'AI Agents', blueprintTopics: 16, prereqs: ['Generative AI & LLMs'], recommendedOrder: 8 },
+  { id: 'MLOps & Deployment', label: 'MLOps & Deployment', shortLabel: 'MLOps', blueprintTopics: 15, prereqs: ['Data Science & Engineering', 'Deep Learning'], recommendedOrder: 9 },
+  { id: 'ML System Design', label: 'ML System Design', shortLabel: 'System Design', blueprintTopics: 15, prereqs: ['MLOps & Deployment', 'RAG Engineering'], recommendedOrder: 10 },
 ];
 
 interface CurriculumViewProps {
@@ -43,7 +44,13 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
     const totalExperts = problems.filter((p) => p.difficulty === 'expert').length;
 
     const rows = BLUEPRINT_DOMAINS.map((d) => {
-      const matching = problems.filter((p) => p.domain.toLowerCase() === d.label.toLowerCase());
+      const matching = problems.filter((p) => {
+        const dom = p.domain.toLowerCase();
+        if (dom === d.label.toLowerCase()) return true;
+        // Map legacy "Classical ML" tag cleanly into ML Fundamentals so rail & syllabus match 10/10.
+        if (d.label === 'ML Fundamentals' && dom === 'classical ml') return true;
+        return false;
+      });
       const solved = matching.filter((p) => progressMap[p.slug]?.status === 'solved').length;
       const sims = matching.filter((p) => p.track === 'simulator').length;
       const experts = matching.filter((p) => p.difficulty === 'expert').length;
@@ -54,7 +61,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
     });
 
     const unmapped = problems.filter(
-      (p) => !BLUEPRINT_DOMAINS.some((d) => d.label.toLowerCase() === p.domain.toLowerCase())
+      (p) =>
+        p.domain.toLowerCase() !== 'classical ml' &&
+        !BLUEPRINT_DOMAINS.some((d) => d.label.toLowerCase() === p.domain.toLowerCase())
     );
     return { totalBlueprint, totalSolved, totalSims, totalExperts, rows, unmapped };
   }, [problems, progressMap]);
@@ -151,7 +160,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 <span className="font-mono font-semibold tabular-nums" style={{ color: 'var(--muted)' }}>
                   {String(row.recommendedOrder).padStart(2, '0')}
                 </span>
-                <span className="font-medium whitespace-nowrap">{row.label.split(' ')[0]}</span>
+                <span className="font-medium whitespace-nowrap">{row.shortLabel}</span>
               </button>
               {idx < stats.rows.length - 1 && (
                 <svg width="20" height="12" viewBox="0 0 20 12" className="shrink-0" aria-hidden="true">
@@ -285,7 +294,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenProblem(row.nextUnsolved!.slug)}
-                  className="text-xs font-medium px-2.5 py-1 border rounded-[4px] cursor-pointer truncate max-w-[240px] transition-colors"
+                  className="text-xs font-medium px-2.5 py-1 border rounded-[4px] cursor-pointer transition-colors"
                   style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }}
                 >
                   Next: {row.nextUnsolved.title}

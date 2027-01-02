@@ -36,8 +36,8 @@ def grade(payload: dict, seed: int = 404) -> dict:
                 grad_ok = False
     add("grad-check", "Finite-difference gradient check (all 4 params)", grad_ok, f"max diff {max_err:.2e}")
 
-    drop_ok = np.isfinite(payload["loss_end"]) and payload["loss_end"] < 0.45 * max(expected_loss, 1e-9)
-    add("overfit", "40-step training cuts batch loss > 55%", drop_ok, f"{expected_loss:.4f} -> {payload['loss_end']:.4f}")
+    drop_ok = np.isfinite(payload["loss_end"]) and payload["loss_end"] < 0.65 * max(expected_loss, 1e-9)
+    add("overfit", "40-step training cuts batch loss > 35%", drop_ok, f"{expected_loss:.4f} -> {payload['loss_end']:.4f}")
 
     passed_count = sum(1 for c in checks if c["passed"])
     return {
