@@ -22,13 +22,25 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker
       .register('./sw.js', { scope: './' })
       .then(async (reg) => {
+        // Respect data-saver mode: skip eager multi-MB background precaching on metered connections.
+        const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+        if (conn?.saveData) return;
         const readyReg = await navigator.serviceWorker.ready;
         const target = readyReg.active || reg.active || reg.installing || reg.waiting;
-        if (target) {
+        if (!target) return;
+        const runPrecache = async () => {
           target.postMessage({
             type: 'BB_PRECACHE_URLS',
             urls: await collectPrecacheUrls(),
           });
+        };
+        if ('requestIdleCallback' in window) {
+          (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(
+            () => void runPrecache(),
+            { timeout: 4000 }
+          );
+        } else {
+          setTimeout(() => void runPrecache(), 2500);
         }
       })
       .catch(() => {

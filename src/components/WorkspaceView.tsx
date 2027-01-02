@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -111,12 +111,13 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       : 'Ready (Pyodide loads lazily on first run)'
   );
   const [result, setResult] = useState<GradeResult | null>(null);
-  const [consoleOut, setConsoleOut] = useState<{ stdout: string; stderr: string; elapsedMs?: number; ok?: boolean }>({
+  const [consoleOut, setConsoleOut] = useState<{ stdout: string; stderr: string; elapsedMs?: number; heapMb?: number; ok?: boolean }>({
     stdout: '',
     stderr: '',
   });
   const [offloadOpen, setOffloadOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const modifiedCount = fileList.filter((f) => (files[f] ?? '') !== (problem.workspace[f] ?? '')).length;
 
@@ -134,7 +135,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         setPhaseText(d);
       }
     );
-    setConsoleOut({ stdout: res.stdout, stderr: res.stderr, elapsedMs: res.elapsedMs, ok: res.ok });
+    setConsoleOut({ stdout: res.stdout, stderr: res.stderr, elapsedMs: res.elapsedMs, heapMb: res.heapMb, ok: res.ok });
     setBusy(false);
   };
 
@@ -215,10 +216,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       }
     );
     setResult(res);
-    setConsoleOut({ stdout: res.stdout || '', stderr: res.stderr || '', elapsedMs: res.elapsedMs, ok: res.passed });
+    setConsoleOut({ stdout: res.stdout || '', stderr: res.stderr || '', elapsedMs: res.elapsedMs, heapMb: res.heapMb, ok: res.passed });
     // Cancelled runs (user pressed Stop) must NEVER record an attempt or failure.
     if (!res.cancelled) {
       onGraded(res, diagChecked);
+      window.setTimeout(() => resultsRef.current?.focus(), 20);
     }
     setBusy(false);
   };
@@ -628,6 +630,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     {result.relativeSpeed}x ref ({result.elapsedMs} ms)
                   </span>
                 )}
+                {(result?.heapMb ?? consoleOut.heapMb) !== undefined && (
+                  <span className="px-1.5 py-0.5 rounded hidden sm:inline" style={{ background: 'var(--surface)', color: 'var(--muted)' }} title="Pyodide WASM linear memory (proxy for RAM)">
+                    {result?.heapMb ?? consoleOut.heapMb} MB heap
+                  </span>
+                )}
                 <span className="truncate flex items-center gap-1.5" role="status" aria-live="polite">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
@@ -647,7 +654,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 text-xs space-y-2.5">
+            <div
+              ref={resultsRef}
+              tabIndex={-1}
+              className="flex-1 overflow-y-auto p-3 text-xs space-y-2.5 focus:outline-none focus-visible:ring-2"
+            >
               {outTab === 'checks' ? (
                 result ? (
                   <>
@@ -831,6 +842,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   {consoleOut.elapsedMs !== undefined && (
                     <div style={{ color: consoleOut.ok ? 'var(--ok)' : 'var(--danger)' }}>
                       Exit {consoleOut.ok ? 'OK' : 'ERR'} · {consoleOut.elapsedMs.toFixed(1)} ms
+                      {consoleOut.heapMb !== undefined ? ` · ${consoleOut.heapMb} MB WASM heap` : ''}
                     </div>
                   )}
                   {consoleOut.stdout && <div>{consoleOut.stdout}</div>}

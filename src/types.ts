@@ -196,6 +196,7 @@ export interface GradeResult {
   elapsedMs?: number;
   refElapsedMs?: number;
   relativeSpeed?: number;
+  heapMb?: number;
   timedOut?: boolean;
   cancelled?: boolean;
   base_passed?: boolean;

@@ -16,3 +16,5 @@ jobs:
           python-version: '3.12'
       - name: Check editorial word counts (>= 300 words on new deep content)
         run: python3 scripts/check_editorials.py
+      - name: Check Python drills (starter fails, solution passes)
+        run: python3 scripts/check_drills.py
