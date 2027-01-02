@@ -82,10 +82,31 @@ export const ComputeOffloadModal: React.FC<ComputeOffloadModalProps> = ({
   const handleImportReceipt = async (raw: string) => {
     try {
       const receipt = await parseAndVerifyReceipt(raw, problem.slug);
+      // Reject exact replay of a previously imported receipt
+      const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw.trim()));
+      const receiptHash = [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      let seen: string[] = [];
+      try {
+        const stored = localStorage.getItem('bb-imported-receipts-v1');
+        if (stored) {
+          const parsed: unknown = JSON.parse(stored);
+          if (Array.isArray(parsed)) seen = parsed.filter((x): x is string => typeof x === 'string');
+        }
+      } catch {
+        // ignore
+      }
+      if (seen.includes(receiptHash)) {
+        throw new Error('This receipt was already imported (replay rejected).');
+      }
+      try {
+        localStorage.setItem('bb-imported-receipts-v1', JSON.stringify([receiptHash, ...seen].slice(0, 200)));
+      } catch {
+        // ignore quota
+      }
       onReceiptImported(receipt.result, `${receipt.runtime.toUpperCase()} (${receipt.deviceInfo})`);
       setMsg({
         kind: 'ok',
-        text: `Verified & recorded receipt from ${receipt.runtime.toUpperCase()}! Score: ${receipt.result.score}/100.`,
+        text: `Recorded unverified self-reported receipt from ${receipt.runtime.toUpperCase()} (checksum OK, not cryptographically signed). Score: ${receipt.result.score}/100.`,
       });
       setReceiptText('');
     } catch (e) {
@@ -254,7 +275,7 @@ export const ComputeOffloadModal: React.FC<ComputeOffloadModalProps> = ({
             className="text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer disabled:opacity-40"
             style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
           >
-            Verify &amp; Log Remote Run
+            Log Unverified Remote Run
           </button>
         </section>
       </div>

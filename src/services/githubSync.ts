@@ -117,6 +117,50 @@ export async function verifyGitHubToken(token: string): Promise<{ login: string 
   return { login: user.login };
 }
 
+export interface SyncTargetInfo {
+  exists: boolean;
+  isPublic: boolean;
+  visibilityLabel: string;
+}
+
+/** Check repo/Gist visibility before pushing so learners never accidentally publish private code. */
+export async function inspectSyncTarget(cfg: GitHubSyncConfig): Promise<SyncTargetInfo> {
+  assertSyncTarget(cfg);
+  if (cfg.mode === 'gist') {
+    if (!cfg.gistId) {
+      return { exists: false, isPublic: false, visibilityLabel: 'New secret Gist (anyone with the link can view)' };
+    }
+    try {
+      const gist = await api(cfg.token, `/gists/${encodeURIComponent(cfg.gistId)}`);
+      const isPublic = isRecord(gist) && gist.public === true;
+      return {
+        exists: true,
+        isPublic,
+        visibilityLabel: isPublic ? 'Public Gist' : 'Secret Gist (anyone with the link can view)',
+      };
+    } catch (err) {
+      if (err instanceof GitHubError && err.status === 404) {
+        return { exists: false, isPublic: false, visibilityLabel: 'Gist not found' };
+      }
+      throw err;
+    }
+  }
+  try {
+    const repo = await api(cfg.token, `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`);
+    const isPrivate = isRecord(repo) && repo.private === true;
+    return {
+      exists: true,
+      isPublic: !isPrivate,
+      visibilityLabel: isPrivate ? 'Private repository' : 'PUBLIC repository (visible to everyone on the internet)',
+    };
+  } catch (err) {
+    if (err instanceof GitHubError && err.status === 404) {
+      return { exists: false, isPublic: false, visibilityLabel: 'Repository not found or inaccessible' };
+    }
+    throw err;
+  }
+}
+
 export async function pullProgressFromGitHub(cfg: GitHubSyncConfig): Promise<ExportBundle | null> {
   assertSyncTarget(cfg);
   if (cfg.mode === 'gist') return readGist(cfg);

@@ -268,6 +268,7 @@ export function App() {
   const handleFilesChange = (slug: string, nextFiles: Record<string, string>) => {
     setWorkspaces((prev) => ({ ...prev, [slug]: nextFiles }));
     void saveWorkspace(slug, nextFiles);
+    void upsertProgress(slug, { updatedAt: new Date().toISOString() });
   };
 
   const upsertProgress = async (slug: string, patch: Partial<ProblemProgress>) => {
@@ -279,7 +280,7 @@ export function App() {
       bookmarked: false,
       notes: '',
     };
-    const next: ProblemProgress = { ...prev, ...patch };
+    const next: ProblemProgress = { ...prev, ...patch, updatedAt: patch.updatedAt ?? new Date().toISOString() };
     setProgressMap((m) => ({ ...m, [slug]: next }));
     await saveProgress(next);
   };
@@ -355,6 +356,42 @@ export function App() {
     setSubmissions([]);
   };
 
+  // Hash routing: refresh keeps current view/problem and Back/Forward work naturally.
+  useEffect(() => {
+    const applyHash = () => {
+      const h = window.location.hash.replace(/^#\/?/, '');
+      if (h.startsWith('problems/')) {
+        const slug = h.slice('problems/'.length);
+        if (PROBLEMS.some((p) => p.slug === slug)) {
+          setActiveSlug(slug);
+          setView('workspace');
+          return;
+        }
+      }
+      if (h === 'problems' || h === 'arena' || h === 'competitions' || h === 'labs' || h === 'practice' || h === 'dashboard') {
+        setView(h);
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  useEffect(() => {
+    const nextHash =
+      view === 'workspace' && activeSlug
+        ? `#/problems/${activeSlug}`
+        : `#/${view}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+    const pageLabel =
+      view === 'workspace' && activeSummary
+        ? `${activeSummary.title} — BeyondBaseline`
+        : `${view.charAt(0).toUpperCase()}${view.slice(1)} — BeyondBaseline`;
+    document.title = pageLabel;
+  }, [view, activeSlug, activeSummary]);
+
   const cycleTheme = () => {
     const nextTheme = isDark ? 'light' : 'dark';
     void handleSaveSettings({ ...settings, theme: nextTheme });
@@ -416,14 +453,26 @@ export function App() {
             onClick={() => setSyncOpen(true)}
             className="text-xs font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 cursor-pointer"
             style={{
-              background: settings.github.token ? 'var(--ok-bg)' : 'var(--surface-2)',
-              borderColor: settings.github.token ? 'var(--ok)' : 'var(--border)',
-              color: settings.github.token ? 'var(--ok)' : 'var(--text)',
+              background: settings.github.token && settings.github.lastSyncedAt ? 'var(--ok-bg)' : settings.github.token ? 'var(--warn-bg)' : 'var(--surface-2)',
+              borderColor: settings.github.token && settings.github.lastSyncedAt ? 'var(--ok)' : settings.github.token ? 'var(--warn)' : 'var(--border)',
+              color: settings.github.token && settings.github.lastSyncedAt ? 'var(--ok)' : settings.github.token ? 'var(--warn)' : 'var(--text)',
             }}
-            title="Configure BYO-GitHub Progress Sync & local settings"
+            title={
+              settings.github.lastSyncedAt
+                ? `Last synced: ${new Date(settings.github.lastSyncedAt).toLocaleString()}`
+                : settings.github.token
+                ? 'Token saved — not synced yet'
+                : 'Configure BYO-GitHub Progress Sync & local settings'
+            }
           >
             {settings.github.token ? <GitBranch size={13} /> : <Cloud size={13} />}
-            <span className="hidden sm:inline">{settings.github.token ? 'GitHub Synced' : 'GitHub Sync'}</span>
+            <span className="hidden sm:inline">
+              {settings.github.token && settings.github.lastSyncedAt
+                ? 'Synced'
+                : settings.github.token
+                ? 'Not Synced Yet'
+                : 'GitHub Sync'}
+            </span>
           </button>
           <button
             type="button"

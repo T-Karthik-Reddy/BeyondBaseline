@@ -205,7 +205,18 @@ export const SqlDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
   const [status, setStatus] = useState('Runs sqlite3 in sandboxed Worker A via Pyodide');
   const [result, setResult] = useState<QueryResult | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const [solved, setSolved] = useState<Record<string, boolean>>({});
+  const [solved, setSolved] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('bb-sql-drills-v1');
+      if (!raw) return {};
+      const parsed: unknown = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, boolean>)
+        : {};
+    } catch {
+      return {};
+    }
+  });
 
   const drill = DRILLS[idx];
   const currentSql = sqls[drill.id] ?? drill.starterSql;
@@ -258,7 +269,15 @@ except Exception as exc:
       const parsed = JSON.parse(last) as QueryResult;
       setResult(parsed);
       if (parsed.passed) {
-        setSolved((prev) => ({ ...prev, [drill.id]: true }));
+        setSolved((prev) => {
+          const next = { ...prev, [drill.id]: true };
+          try {
+            localStorage.setItem('bb-sql-drills-v1', JSON.stringify(next));
+          } catch {
+            // ignore quota
+          }
+          return next;
+        });
         setStatus('Exact match!');
       } else if (parsed.error) {
         setStatus('SQL error');

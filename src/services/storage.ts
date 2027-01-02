@@ -164,6 +164,68 @@ export async function saveSubmission(sub: SubmissionRecord): Promise<void> {
   await done(tx);
 }
 
+const LOCAL_BACKUP_KEYS = [
+  'bb-flashcard-sm2-v1',
+  'bb-scratchpad-v1',
+  'bb-python-drills-v1',
+  'bb-sql-drills-v1',
+  'bb-triage-done-v1',
+  'bb-arena-board-v1',
+  'bb-imported-receipts-v1',
+] as const;
+
+function readLocalExtras(): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (typeof localStorage === 'undefined') return out;
+  for (const key of LOCAL_BACKUP_KEYS) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) out[key] = JSON.parse(raw);
+    } catch {
+      // skip corrupt local entry
+    }
+  }
+  const telemetry: Record<string, unknown> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('bb-telemetry-')) {
+        const raw = localStorage.getItem(k);
+        if (raw) telemetry[k] = JSON.parse(raw);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  if (Object.keys(telemetry).length > 0) out['bb-telemetry'] = telemetry;
+  return out;
+}
+
+function writeLocalExtras(extras?: Record<string, unknown>): void {
+  if (typeof localStorage === 'undefined' || !extras) return;
+  for (const key of LOCAL_BACKUP_KEYS) {
+    if (key in extras) {
+      try {
+        localStorage.setItem(key, JSON.stringify(extras[key]));
+      } catch {
+        // ignore quota
+      }
+    }
+  }
+  const tel = extras['bb-telemetry'];
+  if (tel && typeof tel === 'object' && !Array.isArray(tel)) {
+    for (const [k, v] of Object.entries(tel as Record<string, unknown>)) {
+      if (k.startsWith('bb-telemetry-')) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch {
+          // ignore quota
+        }
+      }
+    }
+  }
+}
+
 /** Settings are left out on purpose: the GitHub token must never end up in a backup or a repo. */
 export async function buildExportBundle(): Promise<ExportBundle> {
   const [progress, workspaces, submissions] = await Promise.all([
@@ -171,7 +233,15 @@ export async function buildExportBundle(): Promise<ExportBundle> {
     loadAllWorkspaces(),
     loadAllSubmissions(KEEP_SUBMISSIONS),
   ]);
-  return { schemaVersion: 1, exportedAt: new Date().toISOString(), progress, workspaces, submissions };
+  const extras = readLocalExtras();
+  return {
+    schemaVersion: 2,
+    exportedAt: new Date().toISOString(),
+    progress,
+    workspaces,
+    submissions,
+    ...(Object.keys(extras).length > 0 ? { drillProgress: extras as unknown as Record<string, ProblemProgress> } : {}),
+  };
 }
 
 export async function applyExportBundle(bundle: ExportBundle): Promise<void> {
@@ -183,15 +253,28 @@ export async function applyExportBundle(bundle: ExportBundle): Promise<void> {
   }
   for (const s of bundle.submissions) tx.objectStore('submissions').put(s);
   await done(tx);
+  if (bundle.drillProgress && isRecord(bundle.drillProgress)) {
+    writeLocalExtras(bundle.drillProgress as Record<string, unknown>);
+  }
 }
 
-/** Clears learning data only. Settings, including the sync connection, stay. */
-export async function clearAllLocalData(): Promise<void> {
+/** Clears IndexedDB learning data AND all bb-* localStorage keys. Optionally clears settings/token too. */
+export async function clearAllLocalData(options: { includeSettings?: boolean } = {}): Promise<void> {
   const db = await openDb();
-  const names: StoreName[] = ['progress', 'workspaces', 'submissions'];
+  const names: StoreName[] = options.includeSettings
+    ? ['progress', 'workspaces', 'submissions', 'kv']
+    : ['progress', 'workspaces', 'submissions'];
   const tx = db.transaction(names, 'readwrite');
   for (const name of names) tx.objectStore(name).clear();
   await done(tx);
+  if (typeof localStorage !== 'undefined') {
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('bb-') && k !== 'bb-theme') toRemove.push(k);
+    }
+    for (const k of toRemove) localStorage.removeItem(k);
+  }
 }
 
 const later = (a?: string, b?: string): string | undefined => (!a ? b : !b ? a : a > b ? a : b);
@@ -211,8 +294,12 @@ function mergeSolutions(a: ProblemProgress, b: ProblemProgress): Pick<ProblemPro
   };
 }
 
+function progressStamp(p?: ProblemProgress): string {
+  return later(p?.updatedAt, p?.lastAttemptAt) ?? '';
+}
+
 function mergeProgress(local: ProblemProgress, remote: ProblemProgress): ProblemProgress {
-  const remoteIsNewer = (remote.lastAttemptAt ?? '') > (local.lastAttemptAt ?? '');
+  const remoteIsNewer = progressStamp(remote) > progressStamp(local);
   const newer = remoteIsNewer ? remote : local;
   const older = remoteIsNewer ? local : remote;
   const rank = { unstarted: 0, attempted: 1, solved: 2 } as const;
@@ -223,8 +310,11 @@ function mergeProgress(local: ProblemProgress, remote: ProblemProgress): Problem
     bestScore: Math.max(local.bestScore, remote.bestScore),
     bestMetrics: local.bestScore >= remote.bestScore ? local.bestMetrics : remote.bestMetrics,
     attempts: Math.max(local.attempts, remote.attempts),
-    bookmarked: newer.bookmarked || older.bookmarked,
-    notes: newer.notes || older.notes,
+    // When edit timestamps exist (v2), respect unbookmarks and cleared notes from the newer record.
+    // For legacy v1 records without updatedAt, keep non-empty values for backwards compatibility.
+    bookmarked: newer.updatedAt ? newer.bookmarked : (newer.bookmarked || older.bookmarked),
+    notes: newer.updatedAt ? newer.notes : (newer.notes || older.notes),
+    updatedAt: later(local.updatedAt, remote.updatedAt),
     ...mergeSolutions(local, remote),
     lastAttemptAt: later(local.lastAttemptAt, remote.lastAttemptAt),
     solvedAt: earlier(local.solvedAt, remote.solvedAt),
@@ -239,9 +329,9 @@ export function mergeExportBundles(local: ExportBundle, remote: ExportBundle): E
     progress[slug] = theirs ? mergeProgress(mine, theirs) : mine;
   }
   for (const [slug, files] of Object.entries(local.workspaces)) {
-    const mineAt = local.progress[slug]?.lastAttemptAt ?? '';
-    const theirsAt = remote.progress[slug]?.lastAttemptAt ?? '';
-    // Keep this device's code unless the other copy was submitted more recently.
+    const mineAt = progressStamp(local.progress[slug]);
+    const theirsAt = progressStamp(remote.progress[slug]);
+    // Keep whichever copy was edited or submitted more recently.
     if (!remote.workspaces[slug] || mineAt >= theirsAt) workspaces[slug] = files;
   }
   const byId = new Map<string, SubmissionRecord>();
@@ -249,14 +339,19 @@ export function mergeExportBundles(local: ExportBundle, remote: ExportBundle): E
   const submissions = [...byId.values()]
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
     .slice(0, KEEP_SUBMISSIONS);
+  const mergedExtras = {
+    ...(isRecord(remote.drillProgress) ? (remote.drillProgress as Record<string, unknown>) : {}),
+    ...(isRecord(local.drillProgress) ? (local.drillProgress as Record<string, unknown>) : {}),
+  };
   return {
     ...remote,
     ...local,
-    schemaVersion: Math.max(local.schemaVersion, remote.schemaVersion) as 1 | 2,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     progress,
     workspaces,
     submissions,
+    ...(Object.keys(mergedExtras).length > 0 ? { drillProgress: mergedExtras as unknown as Record<string, ProblemProgress> } : {}),
   };
 }
 

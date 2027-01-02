@@ -191,8 +191,9 @@ class DualWorkerEngine {
     const worker = this.getWorkerB();
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        if (this.workerB) {
-          this.workerB.terminate();
+        // Only terminate the worker instance that actually timed out, never a replacement.
+        if (this.workerB === worker) {
+          worker.terminate();
           this.workerB = null;
         }
         this.pendingB.delete(id);

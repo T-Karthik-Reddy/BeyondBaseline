@@ -13,7 +13,7 @@ import {
 import type { AppSettings, ExportBundle, ThemePref } from '../types';
 import { MAX_IMPORT_BYTES, cleanRuntimeUrl, parseBundleJson } from '../services/validate';
 import { DEFAULT_PYODIDE_CDN, buildExportBundle, clearAllLocalData, mergeExportBundles } from '../services/storage';
-import { pullProgressFromGitHub, pushProgressToGitHub, verifyGitHubToken } from '../services/githubSync';
+import { inspectSyncTarget, pullProgressFromGitHub, pushProgressToGitHub, verifyGitHubToken } from '../services/githubSync';
 import { downloadTextFile } from '../services/computeExport';
 
 interface SyncModalProps {
@@ -98,6 +98,17 @@ export const SyncModal: React.FC<SyncModalProps> = ({
 
       let updatedCfg = draft.github;
       if (direction === 'push' || direction === 'both') {
+        const target = await inspectSyncTarget(draft.github);
+        if (target.isPublic) {
+          const ok = confirm(
+            `WARNING: ${target.visibilityLabel}.\n\nPushing will publish your workspace code, notes, and progress publicly. Continue anyway?`
+          );
+          if (!ok) {
+            setStatus({ kind: 'err', text: 'Push cancelled — switch to a private repository first.' });
+            setBusy(false);
+            return;
+          }
+        }
         const res = await pushProgressToGitHub(draft.github, merged);
         updatedCfg = {
           ...draft.github,
@@ -415,11 +426,21 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             <button
               type="button"
               onClick={async () => {
-                if (confirm('Clear all local progress, notes, workspaces, and submissions? Export a backup first!')) {
-                  await clearAllLocalData();
-                  await onResetAll();
-                  setStatus({ kind: 'ok', text: 'Cleared local database.' });
+                if (!confirm('Clear ALL local progress, notes, workspaces, drills, scratchpad, flashcards, and telemetry? Export a backup first!')) return;
+                const alsoDisconnect = draft.github.token
+                  ? confirm('Also disconnect GitHub and delete your saved token from this browser?')
+                  : false;
+                await clearAllLocalData({ includeSettings: alsoDisconnect });
+                await onResetAll();
+                if (alsoDisconnect) {
+                  setDraft({ ...draft, github: { ...draft.github, token: '', lastSyncedAt: undefined, lastStatus: 'Disconnected' } });
                 }
+                setStatus({
+                  kind: 'ok',
+                  text: alsoDisconnect
+                    ? 'Cleared all local data and deleted saved GitHub token.'
+                    : 'Cleared all local learning data (remember: remote sync will restore old data unless deleted there too).',
+                });
               }}
               className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer ml-auto"
               style={{ color: 'var(--danger)', borderColor: 'var(--danger)', background: 'var(--surface)' }}
