@@ -13,7 +13,7 @@ def compute_aux_loss(router_probs: np.ndarray, selected_indices: np.ndarray, n_e
     router_probs = np.asarray(router_probs, dtype=np.float64)
     n_tokens = router_probs.shape[0]
     p_mean = router_probs.mean(axis=0)
-    flat_idx = np.asarray(selected_indices, dtype=np.int64).reshape(-1)
+    flat_idx = np.asarray(selected_indices, dtype=np.intp).reshape(-1)
     counts = np.bincount(flat_idx, minlength=n_experts).astype(np.float64)
     f_frac = counts / max(float(flat_idx.size), 1.0)
     return float(n_experts * np.sum(f_frac * p_mean))

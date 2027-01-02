@@ -32,6 +32,20 @@ STRICT_PREFIXES = (
     "gym-expert-moe-routing",
     "gym-expert-ivf-pq",
     "gym-expert-qr-svd",
+    "gym-iou-matrix",
+    "gym-tf-idf",
+    "gym-gradient-clipping",
+    "gym-ndcg-ranking",
+    "gym-rrf-fusion",
+    "gym-gaussian-nb",
+    "gym-agent-retry-backoff",
+    "gym-expected-calibration-error",
+    "gym-tool-schema-validator",
+    "gym-kl-divergence",
+    "gym-psi-drift",
+    "gym-cosine-retrieval",
+    "gym-knn-classifier",
+    "gym-ridge-regression",
 )
 
 def main() -> int:
