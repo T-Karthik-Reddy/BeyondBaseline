@@ -1,11 +1,24 @@
-import json, solution
+import json
+import numpy as np
+import solution
+
+
+def _lists(seed):
+    rng = np.random.default_rng(seed)
+    return [[int(v) for v in rng.integers(0, 5, size=n)] for n in (6, 9, 12, 20)]
 
 
 def run_extract(seed: int = 602):
+    def score(rels, *k):
+        return float(solution.ndcg_at_k(rels, *k))
+
     return {
-        "perfect": float(solution.ndcg_at_k([3, 2, 1, 0], 4)),
-        "partial": float(solution.ndcg_at_k([0, 3, 1, 2], 3)),
-        "zero": float(solution.ndcg_at_k([0, 0, 0], 3)),
+        "at3": [score(r, 3) for r in _lists(seed)],
+        "full": [score(r, len(r)) for r in _lists(seed)],
+        "beyond": [score(r, 50) for r in _lists(seed)],
+        "perfect": score([4, 3, 2, 2, 0], 4),
+        "missed": score([0, 0, 0, 3], 2),
+        "zero": [score([0, 0, 0], 3), score([], 3)],
     }
 
 
