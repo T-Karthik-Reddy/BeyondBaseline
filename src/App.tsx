@@ -45,7 +45,7 @@ import {
 } from './services/storage';
 import { pushProgressToGitHub } from './services/githubSync';
 import { isSlug } from './services/validate';
-import { PROBLEMS, loadProblem, weeklyArena, weeklyRotation } from './services/problems';
+import { PROBLEMS, formatContestDeadline, loadProblem, weeklyArena, weeklyRotation } from './services/problems';
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
 import { SystemDesignView } from './components/SystemDesignView';
@@ -771,7 +771,7 @@ export function App() {
                   <div className="min-w-0 text-xs">
                     <div className="font-semibold truncate">{rotating.modeLabel}: {rotating.problem.title}</div>
                     <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                      Ends {rotating.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+                      Ends {formatContestDeadline(rotating.endsAt)}
                     </div>
                   </div>
                 </div>
@@ -853,7 +853,7 @@ export function App() {
                     </span>
                     <h2 className="text-lg font-bold mt-2">{rotating.problem.title}</h2>
                     <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
-                      {rotating.problem.summary} Ends {rotating.endsAt.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ({rotating.endsAt.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })} UTC).
+                      {rotating.problem.summary} Ends {formatContestDeadline(rotating.endsAt)}.
                     </p>
                   </div>
                   <button
@@ -1007,7 +1007,7 @@ export function App() {
                       <div>
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded" style={{ background: 'var(--gold-bg)', color: 'var(--gold)' }}>
                           {isWeekly
-                            ? `This week · ends ${weekly.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`
+                            ? `This week · ends ${formatContestDeadline(weekly.endsAt)}`
                             : 'Practice'}
                         </span>
                         <h2 className="text-lg font-bold mt-2">{p.title}</h2>

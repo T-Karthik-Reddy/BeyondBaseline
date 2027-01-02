@@ -16,9 +16,11 @@ Implement `train_and_predict(X_train, y_train, X_test)` in `model.py`, returning
 
 ## Multi-Objective Targets
 
-| Metric | Starter Baseline | Pass Threshold | Gold Tier |
+| Metric | Starter reference* | Pass Threshold | Gold Tier |
 |---|---:|---:|---:|
 | **F1 Score** | ~0.255 | `>= 0.81` | `>= 0.86` |
 | **Recall** | ~0.157 | `>= 0.78` | `>= 0.84` |
-| **Model Size** | ~0.75 KB | `<= 250 KB` | `<= 25 KB` |
+| **Model Size** | ~0.08 KB | `<= 250 KB` | `<= 25 KB` |
 | **Latency Ratio** (vs ref) | measured | `<= 4.0x` | `<= 1.5x` |
+
+\* Starter metrics are illustrative, not guarantees: benchmark data is regenerated from a fresh seed on each attempt, so F1 and recall vary. In three review runs on the previous revision, starter F1 ranged from 0.192 to 0.277 (median 0.267) and recall from 0.110 to 0.171 (median 0.158). The starter returns a compact numeric artifact so the size check measures a real output; the Pareto chart uses the observed F1 median and an estimated artifact size, not a promise about a particular run.

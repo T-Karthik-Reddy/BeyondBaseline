@@ -32,5 +32,5 @@ pareto_config:
   goldXMax: 25
   goldYMin: 0.86
   references:
-    - { id: starter, label: Starter, x: 0.75, y: 0.255, latencyRatio: 0.16, tier: baseline }
+    - { id: starter, label: Starter (illustrative), x: 0.08, y: 0.267, latencyRatio: 0.16, tier: baseline }
     - { id: reference, label: Reference, x: 0.33, y: 0.865, latencyRatio: 1.0, tier: reference }
