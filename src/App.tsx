@@ -63,9 +63,22 @@ const CurriculumView = lazy(() =>
 
 type ViewMode = 'dashboard' | 'problems' | 'curriculum' | 'arena' | 'competitions' | 'labs' | 'practice' | 'workspace';
 
+function readInitialRoute(): { view: ViewMode; slug: string | null } {
+  if (typeof window === 'undefined') return { view: 'dashboard', slug: null };
+  const h = window.location.hash.replace(/^#\/?/, '');
+  if (h.startsWith('problems/')) {
+    const slug = h.slice('problems/'.length);
+    if (PROBLEMS.some((p) => p.slug === slug)) return { view: 'workspace', slug };
+  }
+  if (h === 'problems' || h === 'curriculum' || h === 'arena' || h === 'competitions' || h === 'labs' || h === 'practice' || h === 'dashboard') {
+    return { view: h, slug: null };
+  }
+  return { view: 'dashboard', slug: null };
+}
+
 export function App() {
-  const [view, setView] = useState<ViewMode>('dashboard');
-  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [view, setView] = useState<ViewMode>(() => readInitialRoute().view);
+  const [activeSlug, setActiveSlug] = useState<string | null>(() => readInitialRoute().slug);
   const [progressMap, setProgressMap] = useState<Record<string, ProblemProgress>>({});
   const [workspaces, setWorkspaces] = useState<Record<string, Record<string, string>>>({});
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
