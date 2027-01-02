@@ -1213,9 +1213,12 @@ export function App() {
                       <button
                         type="button"
                         onClick={() => openProblem(nextProblem.slug)}
-                        className="bb-btn bb-btn-primary max-w-[320px]"
+                        className="bb-btn bb-btn-primary shrink-0"
+                        title={nextProblem.title}
                       >
-                        <span className="truncate">Open {nextProblem.title}</span>
+                        <span>
+                          {submissions.length > 0 || solvedCount > 0 ? 'Continue' : 'Start first problem'}
+                        </span>
                         <ArrowRight size={14} className="shrink-0" />
                       </button>
                     )}
@@ -1380,20 +1383,10 @@ export function App() {
 
                     {submissions.length === 0 ? (
                       <div
-                        className="border rounded-[4px] p-5 text-xs space-y-2"
+                        className="border rounded-[4px] p-5 text-xs"
                         style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
                       >
-                        <p>No local submissions yet.</p>
-                        {nextProblem && (
-                          <button
-                            type="button"
-                            onClick={() => openProblem(nextProblem.slug)}
-                            className="underline cursor-pointer"
-                            style={{ color: 'var(--text)' }}
-                          >
-                            Open {nextProblem.title} →
-                          </button>
-                        )}
+                        No local submissions yet. Run your first check to see attempt history here.
                       </div>
                     ) : (
                       <ul className="divide-y border-t border-b" style={{ borderColor: 'var(--border)' }}>
@@ -1445,35 +1438,75 @@ export function App() {
                       <Medal size={22} style={{ color: 'var(--accent)' }} /> Competitions
                     </h1>
                     <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                      Weekly local rotation. Honour-system scoring with no central server.
+                      Weekly local challenge rotation — runs entirely in your browser.
                     </p>
                   </div>
                 </header>
 
                 {rotating.problem ? (
-                  <div className="bb-card p-6 space-y-4">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="bb-micro" style={{ color: 'var(--accent)' }}>
-                          This week · {rotating.modeLabel}
+                  <div className="space-y-4">
+                    <div className="bb-card p-6 space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="bb-micro" style={{ color: 'var(--accent)' }}>
+                            This week · {rotating.modeLabel}
+                          </div>
+                          <h2 className="text-[20px] font-semibold tracking-[-0.3px]">
+                            {rotating.problem.title}
+                          </h2>
+                          <p className="text-[13px] max-w-2xl" style={{ color: 'var(--text-2)' }}>
+                            {rotating.problem.summary}
+                          </p>
+                          <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
+                            Ends {formatContestDeadline(rotating.endsAt)}
+                          </p>
                         </div>
-                        <h2 className="text-[20px] font-semibold tracking-[-0.3px]">
-                          {rotating.problem.title}
-                        </h2>
-                        <p className="text-[13px] max-w-2xl" style={{ color: 'var(--text-2)' }}>
-                          {rotating.problem.summary}
-                        </p>
-                        <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
-                          Ends {formatContestDeadline(rotating.endsAt)}
-                        </p>
+                        <button
+                          type="button"
+                          onClick={() => openProblem(rotating.problem!.slug)}
+                          className="bb-btn bb-btn-primary shrink-0"
+                        >
+                          Open Weekly Challenge <ArrowRight size={14} />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => openProblem(rotating.problem!.slug)}
-                        className="bb-btn bb-btn-primary shrink-0"
-                      >
-                        Open Weekly Challenge <ArrowRight size={14} />
-                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="bb-card p-4 space-y-2 text-xs">
+                        <div className="bb-micro">Format &amp; rules</div>
+                        <ul className="space-y-1.5 list-disc pl-4" style={{ color: 'var(--text-2)' }}>
+                          <li>Rotates automatically every week (same schedule worldwide).</li>
+                          <li>Runs locally in your browser with deterministic grading checks.</li>
+                          <li>No server ranking — compare against your own best runs or export JSON in Arena.</li>
+                        </ul>
+                      </div>
+                      <div className="bb-card p-4 space-y-2 text-xs">
+                        <div className="bb-micro">Your attempts on this challenge</div>
+                        {(() => {
+                          const mine = submissions.filter((s) => s.problemSlug === rotating.problem!.slug);
+                          if (mine.length === 0) {
+                            return (
+                              <p style={{ color: 'var(--muted)' }}>
+                                No attempts recorded for {rotating.problem.title} yet.
+                              </p>
+                            );
+                          }
+                          return (
+                            <ul className="space-y-1 font-mono tabular-nums">
+                              {mine.slice(0, 5).map((s) => (
+                                <li key={s.id} className="flex items-center justify-between">
+                                  <span style={{ color: s.status === 'passed' ? 'var(--ok)' : 'var(--danger)' }}>
+                                    {s.status.toUpperCase()} · {s.score}/100
+                                  </span>
+                                  <span style={{ color: 'var(--muted)' }}>
+                                    {new Date(s.timestamp).toLocaleDateString()}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          );
+                        })()}
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -1558,12 +1591,14 @@ export function App() {
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
+                      disabled={!arenaProblems.some((p) => (progressMap[p.slug]?.bestScore || 0) > 0)}
+                      title={!arenaProblems.some((p) => (progressMap[p.slug]?.bestScore || 0) > 0) ? 'Complete an Arena run first to export' : 'Export your local Arena run JSON'}
                       className="bb-btn text-xs"
                     >
                       Export Arena Receipt JSON
                     </button>
                     <label className="bb-btn text-xs cursor-pointer">
-                      Import Peer Manifest
+                      Import Saved Runs
                       <input
                         type="file"
                         accept=".json,application/json"
