@@ -58,6 +58,20 @@ function formatTableStdout(columns: string[], rows: Record<string, unknown>[]): 
   return `${header}\n${sep}\n${body.join('\n')}${suffix}`;
 }
 
+function inferGraderPackages(gradeCode: string, problemPackages: string[]): string[] {
+  const detectors: Record<string, RegExp> = {
+    numpy: /\b(?:import|from)\s+numpy\b/,
+    pandas: /\b(?:import|from)\s+pandas\b/,
+    'scikit-learn': /\b(?:import|from)\s+sklearn\b/,
+    scipy: /\b(?:import|from)\s+scipy\b/,
+    duckdb: /\b(?:import|from)\s+duckdb\b/,
+  };
+  return problemPackages.filter((pkg) => {
+    const re = detectors[pkg];
+    return re ? re.test(gradeCode) : true;
+  });
+}
+
 function pickAttemptSeed(baseSeed: number): number {
   const normalizedBase = Number.isFinite(baseSeed) ? Math.abs(Math.floor(baseSeed)) & 0x7fffffff : 42;
   let candidate: number;
@@ -685,9 +699,10 @@ class DualWorkerEngine {
 
       // 3. Send ONLY serialized outputs to Worker B (isolated grader!)
       onStatus?.('grading', 'Checking outputs in isolated Worker B grader...');
+      const graderPackages = inferGraderPackages(problem.gradeCode, problem.packages);
       const gradeWrap = await this.callB({
         indexUrl,
-        packages: problem.packages,
+        packages: graderPackages,
         gradeCode: problem.gradeCode,
         payloadJson: JSON.stringify(userPayload),
         seed: attemptSeed,

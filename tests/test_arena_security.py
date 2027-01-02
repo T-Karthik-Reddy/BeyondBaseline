@@ -165,6 +165,39 @@ class ArenaSecurityTests(unittest.TestCase):
         self.assertAlmostEqual(starter_ref["y"], starter_res["metrics"]["f1"], delta=0.02)
         self.assertAlmostEqual(reference_ref["y"], ref_res["metrics"]["f1"], delta=0.02)
 
+    def test_fr_and_si_pareto_yaml_match_measured_metrics(self) -> None:
+        cases = [
+            ("arena-fast-retrieval", "retrieval", 77, "recall_at_10", self.fr_grade),
+            ("arena-small-image-classifier", "classifier", 91, "accuracy", self.si_grade),
+        ]
+        for slug, alias, seed, metric_key, grade_mod in cases:
+            pdir = PROBLEMS / slug
+            yaml_text = (pdir / "problem.yaml").read_text(encoding="utf-8")
+            starter_ref = _parse_pareto_ref(yaml_text, "starter")
+            reference_ref = _parse_pareto_ref(yaml_text, "reference")
+            prev = sys.modules.get(alias)
+            try:
+                starter_mod = _load_module(f"{slug}_starter", pdir / "workspace" / f"{alias}.py")
+                sys.modules[alias] = starter_mod
+                st_ext = _load_module(f"{slug}_ext_s", pdir / "grader" / "extract.py")
+                st_payload = st_ext.run_extract(seed=seed)
+
+                ref_mod = _load_module(f"{slug}_ref", pdir / "solutions" / "reference.py")
+                sys.modules[alias] = ref_mod
+                rf_ext = _load_module(f"{slug}_ext_r", pdir / "grader" / "extract.py")
+                rf_payload = rf_ext.run_extract(seed=seed)
+            finally:
+                if prev is None:
+                    sys.modules.pop(alias, None)
+                else:
+                    sys.modules[alias] = prev
+
+            ref_ms = max(1.0, float(rf_payload["elapsed_ms"]))
+            st_res = grade_mod.grade(st_payload, seed=seed, ref_elapsed_ms=ref_ms)
+            rf_res = grade_mod.grade(rf_payload, seed=seed, ref_elapsed_ms=ref_ms)
+            self.assertAlmostEqual(starter_ref["y"], st_res["metrics"][metric_key], delta=0.03, msg=f"{slug} starter")
+            self.assertAlmostEqual(reference_ref["y"], rf_res["metrics"][metric_key], delta=0.03, msg=f"{slug} reference")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

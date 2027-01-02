@@ -1,6 +1,28 @@
 import numpy as np
-import pandas as pd
-from sklearn.metrics import roc_auc_score
+
+
+def _roc_auc_binary(y_true: np.ndarray, y_score: np.ndarray) -> float:
+    """Exact ROC-AUC via Mann-Whitney U with average ranks for ties (pure NumPy)."""
+    y = np.asarray(y_true, dtype=np.int64)
+    s = np.asarray(y_score, dtype=np.float64)
+    n_pos = int(np.sum(y == 1))
+    n_neg = int(np.sum(y == 0))
+    if n_pos == 0 or n_neg == 0:
+        return 0.0
+    order = np.argsort(s, kind="mergesort")
+    s_sorted = s[order]
+    ranks = np.empty_like(s_sorted, dtype=np.float64)
+    i = 0
+    n = len(s_sorted)
+    while i < n:
+        j = i
+        while j + 1 < n and s_sorted[j + 1] == s_sorted[i]:
+            j += 1
+        avg_rank = 0.5 * (i + j) + 1.0
+        ranks[i : j + 1] = avg_rank
+        i = j + 1
+    pos_rank_sum = float(np.sum(ranks[y[order] == 1]))
+    return (pos_rank_sum - n_pos * (n_pos + 1) / 2.0) / float(n_pos * n_neg)
 
 
 def _build_holdout_labels(seed: int = 707, n_users: int = 160) -> np.ndarray:
@@ -50,7 +72,7 @@ def grade(payload: dict, seed: int = 707) -> dict:
     y_adv = _build_holdout_labels(seed=seed, n_users=160)
     probs = np.asarray(payload["adv_probs"], dtype=np.float64)
     if probs.shape == y_adv.shape and np.all(np.isfinite(probs)):
-        adv_auc = float(roc_auc_score(y_adv, probs))
+        adv_auc = float(_roc_auc_binary(y_adv, probs))
     else:
         adv_auc = 0.0
     add("adv-auc", "Adversarial holdout ROC-AUC >= 0.78", adv_auc >= 0.78, f"holdout ROC-AUC={adv_auc:.3f}")

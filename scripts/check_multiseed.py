@@ -16,7 +16,10 @@ TARGETS = [
     ("gym-logistic-regression", "solution", False),
     ("gym-kmeans", "solution", False),
     ("gym-stable-softmax", "solution", False),
+    ("gym-linear-regression", "solution", False),
     ("arena-compact-classifier", "model", True),
+    ("arena-fast-retrieval", "retrieval", True),
+    ("arena-small-image-classifier", "classifier", True),
 ]
 
 
