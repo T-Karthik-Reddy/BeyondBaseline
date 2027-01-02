@@ -221,7 +221,7 @@ export function App() {
   const [onlyRevision, setOnlyRevision] = useState(initialRoute.revision ?? false);
   const [sortKey, setSortKey] = useState<SortKey>(initialRoute.sort ?? 'difficulty');
   const [page, setPage] = useState(1);
-  const [activeRowIdx, setActiveRowIdx] = useState(0);
+  const [activeRowIdx, setActiveRowIdx] = useState(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Persist rail collapsed state
@@ -474,7 +474,7 @@ export function App() {
   // Reset pagination & row focus when filters change
   useEffect(() => {
     setPage(1);
-    setActiveRowIdx(0);
+    setActiveRowIdx(-1);
   }, [searchQuery, trackFilter, diffFilter, statusFilter, onlyBookmarked, onlyRevision, sortKey]);
 
   useEffect(() => {
@@ -705,7 +705,7 @@ export function App() {
         if (e.key === 'j') {
           e.preventDefault();
           setActiveRowIdx((prev) =>
-            pagedProblems.length === 0 ? 0 : Math.min(pagedProblems.length - 1, prev + 1)
+            pagedProblems.length === 0 ? -1 : prev < 0 ? 0 : Math.min(pagedProblems.length - 1, prev + 1)
           );
           return;
         }

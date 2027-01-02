@@ -20,17 +20,17 @@ const DRILLS: TriageDrill[] = [
     category: 'Optimization',
     prompt: 'Epoch 1 loss drops normally, then explodes to 14.8 and NaN on step 18. Most likely root cause?',
     artifact: (
-      <svg viewBox="0 0 320 130" className="w-full max-w-[400px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then diverging to NaN">
-        <line x1="42" y1="100" x2="300" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
-        <line x1="42" y1="12" x2="42" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
-        <text x="36" y="18" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">15</text>
-        <text x="36" y="58" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">7.5</text>
-        <text x="36" y="102" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">0</text>
-        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.5" points="46,48 74,62 104,74 134,78 164,72 189,52" />
-        <line x1="189" y1="52" x2="218" y2="20" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 4" />
-        <circle cx="218" cy="20" r="4" fill="var(--surface)" stroke="var(--danger)" strokeWidth="2" />
-        <text x="228" y="24" fontSize="12" fill="var(--danger)" fontWeight="700">Diverged → NaN</text>
-        <text x="171" y="120" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 18)</text>
+      <svg viewBox="0 0 340 132" className="w-full max-w-[420px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then diverging past chart range to NaN">
+        <line x1="44" y1="100" x2="318" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
+        <line x1="44" y1="16" x2="44" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
+        <text x="38" y="21" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">15</text>
+        <text x="38" y="61" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">7.5</text>
+        <text x="38" y="102" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">0</text>
+        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.2" points="48,50 76,64 104,76 132,80 160,74 182,58" />
+        <line x1="186" y1="16" x2="186" y2="100" stroke="var(--danger)" strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x="196" y="42" fontSize="12" fill="var(--danger)" fontWeight="700">Step 18: NaN</text>
+        <text x="196" y="58" fontSize="12" fill="var(--muted)">(overflow — not plotted)</text>
+        <text x="181" y="122" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 18)</text>
       </svg>
     ),
     options: [

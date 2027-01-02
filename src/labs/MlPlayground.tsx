@@ -126,7 +126,7 @@ export const MlPlayground: React.FC = () => {
   }, [running, epoch, lr, l2, points]);
 
   const latest = history[history.length - 1];
-  const maxLoss = Math.max(0.8, ...history.map((h) => h.loss));
+  const maxLoss = Math.max(0.8, ...history.map((h) => h.loss)) * 1.1;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -215,6 +215,9 @@ export const MlPlayground: React.FC = () => {
             <div className="font-mono font-bold text-sm">{latest ? `${(latest.acc * 100).toFixed(1)}%` : '—'}</div>
           </div>
         </div>
+        <p className="text-xs" style={{ color: 'var(--muted)' }}>
+          Epoch 0 starts with random weights before any gradient step.
+        </p>
       </div>
 
       <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -225,7 +228,7 @@ export const MlPlayground: React.FC = () => {
               <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>x₂</span>
               <canvas ref={canvasRef} width={300} height={300} className="w-full max-w-[280px] aspect-square rounded-[4px] border" style={{ borderColor: 'var(--border)' }} />
             </div>
-            <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>x₁ (feature 1, −1.5 to +1.5)</span>
+            <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>x₁ (feature 1, −2.05 to +2.05)</span>
           </div>
           <p className="text-xs text-center" style={{ color: 'var(--muted)' }}>
             Real batch gradient descent on 160 points running locally in TypeScript.
@@ -265,7 +268,7 @@ export const MlPlayground: React.FC = () => {
             </text>
             {history.length <= 1 ? (
               <text x={180} y={100} fontSize="12" fill="var(--muted)" textAnchor="middle">
-                Click Step or Train to plot live curves
+                Click +10 Epochs or Train to plot live curves
               </text>
             ) : (
               <>
