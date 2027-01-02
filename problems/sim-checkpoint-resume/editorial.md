@@ -1,17 +1,27 @@
-# Editorial: The Training Run That Changed After a Restart
+# Editorial: Exact Checkpointing and Deterministic Resume
 
-A checkpoint must hold everything that changes during training. The weights are only one part of it.
+## Why Restored Runs Silently Diverge
 
-**Momentum was lost (`optimizer.py`).** The velocity started again at zero, so the first steps after each resume were too small. With Adam the effect is worse, because its step counter and running averages restart too.
+Preemptible training jobs fail silently when a checkpoint saves only model weights. Right after loading, the weights match the interrupted run bit-for-bit, so naive checks pass—yet the final model diverges and cannot be reproduced. Each of the four mutants omits a distinct piece of mutable training state:
 
-**The epoch restarted (`loader.py`).** Only the epoch number was saved. After a resume in the middle of an epoch, the first rows were used twice in the same epoch. On machines that stop often, the last rows of the data may never be used at all.
+1. **Lost momentum (`lost-momentum`, `optimizer.py`):** Dropping the velocity buffer resets `self.velocity` to zeros on restore. Early post-resume steps take smaller updates in the wrong direction. In adaptive optimizers like Adam, losing first/second moments and step counters causes even larger gradient spikes.
+2. **Lost cursor (`lost-cursor`, `loader.py`):** Saving only `epoch` forces every resume to restart at index `0` of that epoch's permutation. Rows near the beginning are trained twice while tail rows under frequent preemption may never be seen.
+3. **Schedule restart (`schedule-restart`, `trainer.py`):** Passing the local loop index to `learning_rate(...)` restarts the warmup curve on every call to `train(n_steps)` and on every resume.
+4. **Live reference (`live-reference`, `checkpoint.py`):** Storing direct references to NumPy arrays that `optimizer.update` modifies in place means training forward silently overwrites the "saved" snapshot.
 
-**The schedule restarted (`trainer.py`).** The learning rate came from the loop variable, which starts at 0 on each call. Every resume went through warmup again.
+## Exact Solution Walkthrough
 
-**The checkpoint was not a snapshot (`checkpoint.py`).** It held references to arrays that training updates in place, so the "saved" weights kept changing. This one is easy to miss, because a job that is really stopped writes the file to disk and hides it. It shows up when you keep the best checkpoint in memory and restore it at the end.
+The rule is simple: a checkpoint must hold an isolated snapshot of *every* state variable that changes during training.
 
-## Why the test matters
-Checking the weights right after loading passes with every one of these bugs. The useful test compares the **end** of an interrupted run with the end of an uninterrupted one, stops in the middle of an epoch, and lets the first trainer continue before restoring. One such test catches all four.
+- **`optimizer.py`:** Expose `beta` and `velocity` in `state_dict()` and restore both in `load_state_dict()`.
+- **`loader.py`:** Save both `epoch` and `cursor`. Because `self.order` is deterministically generated from `np.random.default_rng([self.seed, epoch]).permutation(self.n_rows)`, `load_state_dict()` rebuilds the exact epoch permutation and jumps directly to `cursor`.
+- **`trainer.py`:** Drive `learning_rate(self.step)` from persistent `self.step` rather than the loop variable, incrementing `self.step` after each update so `train(10)` followed by `train(20)` matches `train(30)`.
+- **`checkpoint.py`:** Wrap both `save_checkpoint` and `restore_checkpoint` in `copy.deepcopy(...)`. Deep-copying on save guarantees subsequent training never mutates the snapshot; deep-copying on restore guarantees a single checkpoint can be restored multiple times independently.
 
-## In practice
-Real training has more state to save: random number generators for dropout and augmentation, the loss scaler for mixed precision, and any moving average of the weights.
+## Complexity and Tradeoffs
+
+Storing `(epoch, cursor)` instead of the full shuffled index array reduces loader checkpoint size from `O(N)` to `O(1)`, trading one permutation rebuild (`O(N)`) on resume. Deep-copying the checkpoint adds `O(P)` memory (for `P` parameters and optimizer states), which is acceptable in memory and matches the isolation that disk serialization provides automatically.
+
+## Testing and Production Lessons
+
+Checking weights immediately after restore catches none of these four bugs. A single end-to-end test that trains uninterrupted, saves mid-epoch, **continues training the original trainer**, restores into a fresh `Trainer`, finishes the remaining steps, and asserts exact weight equality catches all four mutants simultaneously. In production pipelines, also serialize RNG states (for dropout and data augmentation), mixed-precision `GradScaler` state, and any EMA weight buffers.
