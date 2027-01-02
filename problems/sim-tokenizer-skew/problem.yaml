@@ -1,0 +1,42 @@
+slug: sim-tokenizer-skew
+title: The Lost Prompt Header
+track: simulator
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 908
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- llm
+- tokenization
+- train-serve-skew
+- truncation
+- audit-the-ai
+entry_file: pipeline.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: case-skew
+  label: Training lowercases input text while serving preserves case, creating vocab mismatches
+  file: normalizer.py
+- id: drop-unk
+  label: Out-of-vocabulary tokens are silently dropped instead of mapped to <UNK>
+  file: vocab.py
+- id: left-truncation
+  label: Sequence truncation keeps the tail instead of the head, losing the prompt header
+  file: truncator.py
+- id: dist-unicode-nfc
+  label: Missing NFC normalization splits ASCII letters across combining marks
+  file: normalizer.py
+  distractor: true
+- id: dist-eos-padding
+  label: Right-padding uses negative IDs instead of zero-filled attention masks
+  file: pipeline.py
+  distractor: true
+summary: An LLM prompt preprocessor matches its unit tests on short lowercase inputs,
+  then silently drops capitalized entities, shrinks out-of-vocabulary queries, and
+  chops off the system prompt on long requests. Find the three bugs, prove each one
+  with a test, and fix them.

@@ -1,0 +1,20 @@
+slug: gym-expert-ivf-pq
+title: Product Quantization (PQ) & Asymmetric Distance Lookup
+track: gym
+domain: RAG Engineering
+difficulty: expert
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 924
+time_limit_ms: 8000
+estimated_minutes: 30
+tags:
+  - rag
+  - vector-search
+  - product-quantization
+  - ann
+  - retrieval
+entry_file: solution.py
+summary: Implement subspace k-means Product Quantization codebooks, compact encoding, asymmetric distance computation (ADC) lookup tables, and Recall@K evaluation.

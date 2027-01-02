@@ -1,0 +1,41 @@
+slug: sim-int8-quantization
+title: The Quantized Model That Wrapped Around
+track: simulator
+domain: MLOps & Deployment
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 904
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- quantization
+- int8
+- deployment
+- mlops
+- audit-the-ai
+entry_file: quantize.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: wrong-uint8-scale
+  label: Unsigned uint8 calibration divides the value range by 127 instead of 255
+  file: calibration.py
+- id: missing-clip-overflow
+  label: Quantization casts to int8/uint8 without clipping, causing wrap-around overflow
+  file: quantize.py
+- id: omitted-zero-point
+  label: Dequantization omits the asymmetric zero_point subtraction
+  file: dequantize.py
+- id: dist-round-ties
+  label: Rounding uses banker's rounding (half-to-even) instead of half-up rounding
+  file: quantize.py
+  distractor: true
+- id: dist-eps-floor
+  label: Scale epsilon floor uses 1e-8 instead of 1e-6 for constant tensors
+  file: calibration.py
+  distractor: true
+summary: A quantized model matches FP32 on a centered symmetric tensor, then produces
+  massive bias, halved precision, and sign-flipped outlier spikes in serving. Find
+  the three bugs, prove each one with a test, and fix them.

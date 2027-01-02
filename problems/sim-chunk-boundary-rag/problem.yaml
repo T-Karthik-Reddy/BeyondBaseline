@@ -1,0 +1,41 @@
+slug: sim-chunk-boundary-rag
+title: "The Disappearing Tail: RAG Chunking & Citation Drift"
+track: simulator
+domain: RAG Engineering
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 911
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- rag
+- chunking
+- citations
+- offsets
+- audit-the-ai
+entry_file: chunker.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: stride-bug
+  label: Chunk stride becomes zero or negative when overlap >= chunk_size, losing forward progress
+  file: chunker.py
+- id: drop-tail
+  label: Trailing partial chunk at the end of a document is silently dropped
+  file: chunker.py
+- id: offset-drift
+  label: Citation span offsets shift away from the original document after stripping whitespace
+  file: citations.py
+- id: dist-utf8-bytes
+  label: Multi-byte punctuation confuses numpy array indexing inside the scorer
+  file: pipeline.py
+  distractor: true
+- id: dist-lowercase-hash
+  label: Lowercasing query terms changes Python dict iteration order during lookup
+  file: pipeline.py
+  distractor: true
+summary: A RAG ingestion pipeline looks fine on neat sample paragraphs, then hangs on
+  large overlap configs, drops final clauses of contracts, and highlights the wrong
+  sentences in citations. Find the three bugs, prove each one with a test, and fix them.

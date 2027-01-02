@@ -1,0 +1,20 @@
+slug: gym-expert-moe-routing
+title: Sparse MoE Top-K Routing & Load Balancing
+track: gym
+domain: Generative AI & LLMs
+difficulty: expert
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 923
+time_limit_ms: 8000
+estimated_minutes: 30
+tags:
+  - mixture-of-experts
+  - routing
+  - transformers
+  - load-balancing
+  - switch-transformer
+entry_file: solution.py
+summary: Implement Top-K sparse Mixture-of-Experts gating with capacity-factor token dropping, dispatch/combine, and Switch-Transformer load-balancing loss.

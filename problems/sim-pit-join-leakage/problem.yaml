@@ -1,0 +1,41 @@
+slug: sim-pit-join-leakage
+title: The Feature Join From Tomorrow
+track: simulator
+domain: Data Science & Engineering
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 906
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- data-engineering
+- point-in-time-join
+- leakage
+- feature-store
+- audit-the-ai
+entry_file: joiner.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: future-timestamp
+  label: Point-in-time lookup selects a future feature timestamp instead of the latest row at or before event_ts
+  file: asof.py
+- id: inclusive-global-agg
+  label: Feature aggregate computes a global mean across all records instead of strictly before the cutoff timestamp
+  file: aggregate.py
+- id: drop-unmatched
+  label: Unmatched entities are dropped instead of left-joining with the default feature value
+  file: joiner.py
+- id: dist-utc-offset
+  label: Timestamp integers overflow 32-bit epoch storage for post-2038 events
+  file: asof.py
+  distractor: true
+- id: dist-tie-hash
+  label: Entity ID string hashing causes collisions across different shards
+  file: joiner.py
+  distractor: true
+summary: A feature store join passes offline validation with stellar AUC, then collapses
+  in production and drops cold-start users. Find the three leakage and join bugs, prove
+  each one with a test, and fix them.

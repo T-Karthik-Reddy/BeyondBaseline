@@ -1,0 +1,20 @@
+slug: gym-expert-qr-svd
+title: Modified Gram-Schmidt QR & Least Squares
+track: gym
+domain: Math & Statistics
+difficulty: expert
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 925
+time_limit_ms: 8000
+estimated_minutes: 30
+tags:
+  - linear-algebra
+  - qr-decomposition
+  - gram-schmidt
+  - least-squares
+  - numerical-stability
+entry_file: solution.py
+summary: Implement modified Gram-Schmidt QR decomposition from scratch with orthonormal Q and upper-triangular R, plus least-squares regression via back-substitution.

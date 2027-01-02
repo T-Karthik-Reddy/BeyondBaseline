@@ -1,0 +1,42 @@
+slug: sim-calibration-drift
+title: The Overconfident Thermometer
+track: simulator
+domain: MLOps & Deployment
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 909
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- calibration
+- temperature-scaling
+- ece
+- mlops
+- audit-the-ai
+entry_file: calibrator.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: multiply-by-t
+  label: Temperature scaling multiplies logits by T instead of dividing by T
+  file: scaling.py
+- id: allow-bad-temp
+  label: Zero or negative temperature values are accepted instead of rejected with ValueError
+  file: validator.py
+- id: skip-top-bin
+  label: ECE bin loop uses a half-open upper bound on the last bin, skipping predictions with p == 1.0
+  file: ece.py
+- id: dist-softmax-base
+  label: Softmax uses natural base e instead of base 2, skewing calibration curves
+  file: calibrator.py
+  distractor: true
+- id: dist-bin-weight
+  label: ECE weights bins equally instead of by fraction of samples in each bin
+  file: ece.py
+  distractor: true
+summary: A post-hoc calibration job passes smoke tests at T=1.0, yet raising temperature
+  sharpens probabilities instead of softening them, invalid temperatures flip class
+  rankings, and ECE ignores 100%-confident wrong predictions. Find the three bugs,
+  prove each one with a test, and fix them.

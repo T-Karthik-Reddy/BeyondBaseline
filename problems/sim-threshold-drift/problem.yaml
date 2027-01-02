@@ -1,0 +1,42 @@
+slug: sim-threshold-drift
+title: The Base-Rate Mirage
+track: simulator
+domain: ML Fundamentals
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 910
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- classification
+- threshold-tuning
+- bayes-prior
+- precision-recall
+- audit-the-ai
+entry_file: threshold.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: ignore-prior-shift
+  label: Static threshold ignores base-rate shift instead of applying Bayes log-odds prior adjustment
+  file: prior.py
+- id: zero-div-metrics
+  label: Precision and recall computation divides by zero when no positives are predicted
+  file: metrics.py
+- id: tune-on-train
+  label: Threshold selection optimizes F1 on the training set instead of the holdout validation slice
+  file: selector.py
+- id: dist-roc-area
+  label: F1 harmonic mean uses arithmetic averaging when recall exceeds precision
+  file: metrics.py
+  distractor: true
+- id: dist-log-clip
+  label: Linear probability scaling drifts on float32 hardware when base_threshold equals 0.5
+  file: prior.py
+  distractor: true
+summary: A binary decisioning service picks its cutoff threshold on training data,
+  crashes when a conservative threshold predicts zero positives, and keeps using the
+  training-prior cutoff after deployment base rates shift. Find the three bugs, prove
+  each one with a test, and fix them.

@@ -57,8 +57,11 @@ const LabsView = lazy(() =>
 const PracticeView = lazy(() =>
   import('./components/PracticeView').then((m) => ({ default: m.PracticeView }))
 );
+const CurriculumView = lazy(() =>
+  import('./components/CurriculumView').then((m) => ({ default: m.CurriculumView }))
+);
 
-type ViewMode = 'dashboard' | 'problems' | 'arena' | 'competitions' | 'labs' | 'practice' | 'workspace';
+type ViewMode = 'dashboard' | 'problems' | 'curriculum' | 'arena' | 'competitions' | 'labs' | 'practice' | 'workspace';
 
 export function App() {
   const [view, setView] = useState<ViewMode>('dashboard');
@@ -373,7 +376,7 @@ export function App() {
           return;
         }
       }
-      if (h === 'problems' || h === 'arena' || h === 'competitions' || h === 'labs' || h === 'practice' || h === 'dashboard') {
+      if (h === 'problems' || h === 'curriculum' || h === 'arena' || h === 'competitions' || h === 'labs' || h === 'practice' || h === 'dashboard') {
         setView(h);
       }
     };
@@ -423,6 +426,7 @@ export function App() {
             {([
               ['dashboard', 'Dashboard'],
               ['problems', 'Problems'],
+              ['curriculum', 'Curriculum'],
               ['arena', 'Arena'],
               ['competitions', 'Competitions'],
               ['labs', 'Labs'],
@@ -717,6 +721,25 @@ export function App() {
               No competitions yet.
             </div>
           </div>
+        ) : view === 'curriculum' ? (
+          <Suspense
+            fallback={
+              <p className="p-6 text-sm" role="status" style={{ color: 'var(--muted)' }}>
+                Loading curriculum map...
+              </p>
+            }
+          >
+            <CurriculumView
+              problems={PROBLEMS}
+              progressMap={progressMap}
+              onSelectDomain={(domain) => {
+                setSearchQuery(domain);
+                setTrackFilter('all');
+                setView('problems');
+              }}
+              onOpenProblem={openProblem}
+            />
+          </Suspense>
         ) : view === 'practice' ? (
           <Suspense
             fallback={

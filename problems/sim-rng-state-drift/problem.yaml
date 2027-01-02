@@ -1,0 +1,42 @@
+slug: sim-rng-state-drift
+title: Groundhog Day Training Loop
+track: simulator
+domain: MLOps & Deployment
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 907
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- mlops
+- reproducibility
+- rng-state
+- checkpointing
+- audit-the-ai
+entry_file: trainer.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: reseed-inner-loop
+  label: Global RNG is re-seeded inside the inner batch loop, repeating identical batches
+  file: sampler.py
+- id: drop-rng-state
+  label: Checkpoint save and restore omit the RNG state, breaking deterministic resume
+  file: checkpoint.py
+- id: shared-permutation
+  label: Train and validation splits reuse the same prefix of the shuffled permutation and overlap
+  file: splitter.py
+- id: dist-float64-bias
+  label: Float64 weight updates introduce non-associative reduction drift on CPU
+  file: trainer.py
+  distractor: true
+- id: dist-dict-order
+  label: Checkpoint dictionary key ordering corrupts restored parameter arrays
+  file: checkpoint.py
+  distractor: true
+summary: A distributed training job seems fast and deterministic, yet loss plateaus
+  after batch one, validation accuracy hits 100%, and resumed checkpoints diverge
+  from uninterrupted runs. Find the three RNG and splitting bugs, prove each one
+  with a test, and fix them.

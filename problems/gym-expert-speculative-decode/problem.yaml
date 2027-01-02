@@ -1,0 +1,20 @@
+slug: gym-expert-speculative-decode
+title: Speculative Decoding Rejection Sampling
+track: gym
+domain: Generative AI & LLMs
+difficulty: expert
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 922
+time_limit_ms: 8000
+estimated_minutes: 30
+tags:
+  - speculative-decoding
+  - sampling
+  - llm-inference
+  - probability
+  - rejection-sampling
+entry_file: solution.py
+summary: Implement exact speculative decoding rejection sampling with accept probabilities, residual correction, and multi-token verification preserving the target distribution.

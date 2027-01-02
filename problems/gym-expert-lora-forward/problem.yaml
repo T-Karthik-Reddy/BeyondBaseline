@@ -1,0 +1,20 @@
+slug: gym-expert-lora-forward
+title: LoRA Forward, Backward & Weight Merge
+track: gym
+domain: Generative AI & LLMs
+difficulty: expert
+ai_policy: closed-book
+hardware: cpu
+packages:
+  - numpy
+seed: 921
+time_limit_ms: 8000
+estimated_minutes: 30
+tags:
+  - lora
+  - peft
+  - fine-tuning
+  - gradients
+  - linear-algebra
+entry_file: solution.py
+summary: Implement LoRA forward pass, exact analytical gradients for the low-rank adapters A and B, and lossless inference weight merging.
