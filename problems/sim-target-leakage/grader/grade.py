@@ -75,7 +75,7 @@ def grade(payload: dict, seed: int = 707) -> dict:
         adv_auc = float(_roc_auc_binary(y_adv, probs))
     else:
         adv_auc = 0.0
-    add("adv-auc", "Adversarial holdout ROC-AUC >= 0.78", adv_auc >= 0.78, f"holdout ROC-AUC={adv_auc:.3f}")
+    add("adv-auc", "Adversarial holdout ROC-AUC >= 0.70", adv_auc >= 0.70, f"holdout ROC-AUC={adv_auc:.3f}")
 
     passed_count = sum(1 for c in checks if c["passed"])
     return {

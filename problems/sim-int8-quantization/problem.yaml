@@ -16,6 +16,7 @@ tags:
 - deployment
 - mlops
 - audit-the-ai
+- constraint-shift
 entry_file: quantize.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
@@ -36,6 +37,15 @@ diagnosis_items:
   label: Scale epsilon floor uses 1e-8 instead of 1e-6 for constant tensors
   file: calibration.py
   distractor: true
+constraint_shift:
+  trigger: after_base_pass
+  title: 'Mid-Session Incident: Heavy-Tailed Outlier Activation Spike'
+  description: Production activations hit a 100x outlier spike (-500 to +500 on top
+    of normal [-4, 4] values)! Quantization must saturate without int8/uint8 wrap-around,
+    preserve outlier signs, keep asymmetric uint8 calibration exact (/ 255), and keep
+    roundtrip reconstruction finite with bounded error.
+  outlier_magnitude: 500.0
+  max_roundtrip_error: 0.35
 summary: A quantized model matches FP32 on a centered symmetric tensor, then produces
   massive bias, halved precision, and sign-flipped outlier spikes in serving. Find
   the three bugs, prove each one with a test, and fix them.

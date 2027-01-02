@@ -32,11 +32,33 @@ def grade(payload: dict, seed: int = 915) -> dict:
         f"flat_emitted={payload.get('flat_emitted')}",
     )
 
+    waste_ratio = float(payload.get("burst_waste_ratio", 1.0))
+    shift_ok = (
+        bool(payload.get("burst_order_ok"))
+        and bool(payload.get("burst_budget_ok"))
+        and bool(payload.get("burst_flush_ok"))
+        and waste_ratio <= 0.35
+    )
+    add(
+        "constraint-shift-mixed-burst",
+        "[Constraint Shift] 24-request mixed burst keeps order, budget, flush & <= 35% padding waste",
+        shift_ok,
+        f"order={payload.get('burst_order_ok')}, budget={payload.get('burst_budget_ok')}, flush={payload.get('burst_flush_ok')}, waste={waste_ratio:.3f}",
+    )
+
+    base_passed = all(c["passed"] for c in checks[:3])
+    all_passed = all(c["passed"] for c in checks)
     passed = sum(c["passed"] for c in checks)
     return {
-        "passed": passed == len(checks),
+        "passed": all_passed,
+        "base_passed": base_passed,
+        "constraint_shift_triggered": base_passed,
         "score": round(100 * passed / len(checks)),
         "summary": f"{passed}/{len(checks)} checks passed",
         "checks": checks,
-        "metrics": {"num_model_batches": len(seen)},
+        "metrics": {
+            "num_model_batches": len(seen),
+            "burst_num_batches": int(payload.get("burst_num_batches", 0)),
+            "burst_waste_ratio": round(waste_ratio, 4),
+        },
     }

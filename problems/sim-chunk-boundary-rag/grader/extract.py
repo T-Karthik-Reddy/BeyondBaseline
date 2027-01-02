@@ -32,6 +32,28 @@ def run_extract(seed: int = 911):
     ws_doc = ("A" * 10) + ws_chunk["text"] + "ZZZ"
     ws_cit = build_citation(ws_doc, ws_chunk, "TARGET_SPAN")
 
+    # Phase-2 Constraint Shift: long multi-section contract with extreme overlap.
+    anchors = [f"SEC_{i}_ANCHOR" for i in range(1, 7)]
+    sections = [
+        f"Section {i}:\n   \tIndented obligation clause referencing {anchors[i - 1]} with terms. "
+        + ("clause detail text " * 7)
+        + "\n"
+        for i in range(1, 7)
+    ]
+    long_doc = "".join(sections) + "   FINAL_CLAUSE_END"
+    long_normal = _safe_chunks(long_doc, chunk_size=120, overlap=30)
+    long_high_ov = _safe_chunks(long_doc, chunk_size=120, overlap=110)
+
+    anchors_ok = 0
+    for anchor in anchors:
+        r_a = index_and_cite(long_doc, anchor, chunk_size=120, overlap=30)
+        cits_a = r_a.get("citations") or []
+        if cits_a and all(
+            c["quote"] == anchor and long_doc[c["start"]:c["end"]] == anchor
+            for c in cits_a
+        ):
+            anchors_ok += 1
+
     return {
         "doc_len": len(doc),
         "happy": _safe_chunks(doc, chunk_size=cs, overlap=4),
@@ -47,6 +69,11 @@ def run_extract(seed: int = 911):
         "ws_cit_quote": ws_cit["quote"] if ws_cit else None,
         "ws_cit_slice": ws_doc[ws_cit["start"]:ws_cit["end"]] if ws_cit else None,
         "empty": _safe_chunks("", chunk_size=10, overlap=2),
+        "long_doc_len": len(long_doc),
+        "long_normal": long_normal,
+        "long_high_ov": long_high_ov,
+        "anchors_ok": anchors_ok,
+        "anchors_total": len(anchors),
     }
 
 

@@ -122,6 +122,20 @@ test('streaks survive a day that is not over yet and stop at a gap', () => {
   assert.equal(computeStreak([at(18)], now), 0);
 });
 
+test('combining submissions and drill passedDates extends streaks and stops at a gap', () => {
+  const at = (day) => ({ timestamp: new Date(2026, 11, day, 14).toISOString() });
+  const now = new Date(2026, 11, 20, 22);
+  const submissions = [at(20), at(18), at(16)];
+  assert.equal(computeStreak(submissions, now), 1);
+
+  const drillPassedDates = [at(19), at(17)];
+  assert.equal(computeStreak([...submissions, ...drillPassedDates], now), 5);
+
+  // A missing day (15) still stops the combined streak.
+  const withOlderEntry = [...submissions, ...drillPassedDates, at(14)];
+  assert.equal(computeStreak(withOlderEntry, now), 5);
+});
+
 test('pushing merges with GitHub first, retries a conflict, and never uploads the token', async () => {
   const cfg = { ...DEFAULT_SETTINGS.github, token: 'SECRET', owner: 'someone' };
   const remote = bundle({ other: progress('other', { status: 'solved' }) });

@@ -626,7 +626,12 @@ class DualWorkerEngine {
       throw new Error('This problem does not use the Python grading engine.');
     }
     const execLimit = Math.max(2000, Math.round(problem.time_limit_ms * timeoutMultiplier));
-    const attemptSeed = pickAttemptSeed(problem.seed);
+    // Replication tracks (paper/compare) assert exact published statistical verdicts on a fixed experiment.
+    // Algorithm/benchmark/incident tracks (gym/arena/simulator) use a fresh random seed per attempt.
+    const attemptSeed =
+      problem.track === 'paper' || problem.track === 'compare'
+        ? problem.seed
+        : pickAttemptSeed(problem.seed);
 
     try {
       // Warm up Worker A runtime first so Pyodide download time doesn't trigger the user-code timeout!

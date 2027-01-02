@@ -42,6 +42,28 @@ def run_extract(seed: int = 903):
     residual_preserved = bool(np.allclose(res["output"][2:], x[2:], atol=1e-10))
     active_changed = bool(not np.allclose(res["output"][:2], x[:2], atol=1e-6))
 
+    # 4. Phase-2 Constraint Shift: 64-token skewed traffic spike under tight capacity.
+    x_burst = np.abs(rng.normal(size=(64, 8))) + 0.5
+    burst_layer = MoELayer(dim=8, hidden_dim=16, n_experts=4, top_k=2, seed=seed + 7)
+    burst_layer.gate = np.zeros((8, 4), dtype=np.float64)
+    burst_layer.gate[:, 0] = 8.0
+    burst_layer.gate[:, 1] = 7.0
+    res_burst = burst_layer.forward(x_burst, capacity_factor=0.5)
+    # capacity = ceil(0.5 * 64 * 2 / 4) = 16 -> tokens 0..15 fill experts 0 & 1, 16..63 drop.
+    burst_dropped = int(res_burst["dropped_count"])
+    burst_residual_ok = bool(np.allclose(res_burst["output"][16:], x_burst[16:], atol=1e-10))
+    burst_active_changed = bool(not np.allclose(res_burst["output"][:16], x_burst[:16], atol=1e-6))
+    burst_finite = bool(np.all(np.isfinite(res_burst["output"])))
+    burst_weights_ok = bool(np.allclose(res_burst["weights"].sum(axis=-1), 1.0, atol=1e-10))
+
+    p_skew = np.tile(np.array([[0.91, 0.03, 0.03, 0.03]]), (64, 1))
+    idx_skew = np.zeros((64, 1), dtype=np.int64)
+    p_bal = np.full((64, 4), 0.25)
+    idx_bal = np.tile(np.arange(4, dtype=np.int64), 16).reshape(64, 1)
+    burst_loss_skew = total_loss(1.5, p_skew, idx_skew, 4, aux_weight=0.1)
+    burst_loss_bal = total_loss(1.5, p_bal, idx_bal, 4, aux_weight=0.1)
+    burst_aux_gap = float(burst_loss_skew - burst_loss_bal)
+
     return {
         "aux_matches": aux_matches,
         "aux_penalizes_collapse": aux_penalizes_collapse,
@@ -54,6 +76,12 @@ def run_extract(seed: int = 903):
         "dropped_count": dropped,
         "residual_preserved": residual_preserved,
         "active_changed": active_changed,
+        "burst_dropped": burst_dropped,
+        "burst_residual_ok": burst_residual_ok,
+        "burst_active_changed": burst_active_changed,
+        "burst_finite": burst_finite,
+        "burst_weights_ok": burst_weights_ok,
+        "burst_aux_gap": burst_aux_gap,
     }
 
 

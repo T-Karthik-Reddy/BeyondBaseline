@@ -29,12 +29,14 @@ import type {
 } from './types';
 import {
   DEFAULT_SETTINGS,
+  DRILLS_UPDATED_EVENT,
   applyExportBundle,
   buildExportBundle,
   computeStreak,
   loadAllProgress,
   loadAllSubmissions,
   loadAllWorkspaces,
+  loadDrillActivity,
   loadSettings,
   saveProgress,
   saveSettings,
@@ -64,6 +66,8 @@ const CurriculumView = lazy(() =>
   import('./components/CurriculumView').then((m) => ({ default: m.CurriculumView }))
 );
 
+const TOTAL_PRACTICE_DRILLS = 16; // 8 PythonDrills + 8 SqlDrills
+
 type ViewMode = 'dashboard' | 'problems' | 'curriculum' | 'arena' | 'competitions' | 'labs' | 'practice' | 'workspace';
 
 function readInitialRoute(): { view: ViewMode; slug: string | null } {
@@ -85,6 +89,7 @@ export function App() {
   const [progressMap, setProgressMap] = useState<Record<string, ProblemProgress>>({});
   const [workspaces, setWorkspaces] = useState<Record<string, Record<string, string>>>({});
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
+  const [drillActivity, setDrillActivity] = useState(() => loadDrillActivity());
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [syncOpen, setSyncOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -140,6 +145,14 @@ export function App() {
       setSubmissions(s);
       setSettings(cfg);
     });
+  }, []);
+
+  // Keep streak and Practice Drills radar spoke in sync when drills pass
+  useEffect(() => {
+    const refresh = () => setDrillActivity(loadDrillActivity());
+    refresh();
+    window.addEventListener(DRILLS_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(DRILLS_UPDATED_EVENT, refresh);
   }, []);
 
   // Track OS color scheme changes cleanly
@@ -200,7 +213,10 @@ export function App() {
     }).length;
   }, [progressMap]);
 
-  const streak = useMemo(() => computeStreak(submissions), [submissions]);
+  const streak = useMemo(
+    () => computeStreak([...submissions, ...drillActivity.passedDates]),
+    [submissions, drillActivity.passedDates]
+  );
 
   const trackStats = useMemo(() => {
     return TRACK_ORDER.map((t) => {
@@ -216,14 +232,22 @@ export function App() {
 
   const radarData = useMemo(() => {
     const domains = Array.from(new Set(PROBLEMS.map((p) => p.domain)));
-    return domains.map((domain) => {
+    const items = domains.map((domain) => {
       const list = PROBLEMS.filter((p) => p.domain === domain);
       const solved = list.filter((p) => progressMap[p.slug]?.status === 'solved').length;
       const bestAvg =
         list.reduce((acc, p) => acc + (progressMap[p.slug]?.bestScore || 0), 0) / Math.max(1, list.length);
       return { label: domain, value: Math.max(10, bestAvg), solved, total: list.length };
     });
-  }, [progressMap]);
+    const drillsSolved = Math.min(TOTAL_PRACTICE_DRILLS, drillActivity.pythonPassed + drillActivity.sqlPassed);
+    items.push({
+      label: 'Practice Drills',
+      value: Math.max(10, Math.round((drillsSolved / TOTAL_PRACTICE_DRILLS) * 100)),
+      solved: drillsSolved,
+      total: TOTAL_PRACTICE_DRILLS,
+    });
+    return items;
+  }, [progressMap, drillActivity.pythonPassed, drillActivity.sqlPassed]);
 
   const weakestDomain = useMemo(() => {
     const domains = Array.from(new Set(PROBLEMS.map((p) => p.domain)));
@@ -392,12 +416,14 @@ export function App() {
     setProgressMap(bundle.progress);
     setWorkspaces(bundle.workspaces);
     setSubmissions(bundle.submissions);
+    setDrillActivity(loadDrillActivity());
   };
 
   const handleResetAll = async () => {
     setProgressMap({});
     setWorkspaces({});
     setSubmissions([]);
+    setDrillActivity({ passedDates: [], pythonPassed: 0, sqlPassed: 0 });
   };
 
   // Hash routing: refresh keeps current view/problem and Back/Forward work naturally.

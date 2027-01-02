@@ -1,5 +1,12 @@
 import numpy as np
-from sklearn.metrics import f1_score
+
+
+def _f1_score(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    tp = int(np.sum((y_true == 1) & (y_pred == 1)))
+    fp = int(np.sum((y_true == 0) & (y_pred == 1)))
+    fn = int(np.sum((y_true == 1) & (y_pred == 0)))
+    denom = 2 * tp + fp + fn
+    return (2.0 * tp / float(denom)) if denom > 0 else 0.0
 
 
 def select_threshold(y_true: np.ndarray, probs: np.ndarray, max_alert_rate: float = 0.08) -> float:
@@ -22,7 +29,7 @@ def select_threshold(y_true: np.ndarray, probs: np.ndarray, max_alert_rate: floa
         alert_rate = float(np.mean(preds))
         if alert_rate > max_alert_rate or alert_rate == 0.0:
             continue
-        f1 = float(f1_score(y_arr, preds, zero_division=0))
+        f1 = _f1_score(y_arr, preds)
         if f1 > best_f1:
             best_f1 = f1
             best_t = float(t)

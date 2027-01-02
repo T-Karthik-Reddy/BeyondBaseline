@@ -1,5 +1,4 @@
 import numpy as np
-from sklearn.metrics import accuracy_score
 
 
 def select_threshold(y_true: np.ndarray, probs: np.ndarray, max_alert_rate: float = 0.08) -> float:
@@ -12,7 +11,7 @@ def select_threshold(y_true: np.ndarray, probs: np.ndarray, max_alert_rate: floa
     best_acc = -1.0
     for t in np.linspace(0.1, 0.999, 90):
         preds = (p_arr >= t).astype(np.int64)
-        acc = float(accuracy_score(y_arr, preds))
+        acc = float(np.mean(preds == y_arr))
         if acc >= best_acc:
             best_acc = acc
             best_t = float(t)

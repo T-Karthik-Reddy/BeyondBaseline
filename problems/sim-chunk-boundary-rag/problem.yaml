@@ -16,6 +16,7 @@ tags:
 - citations
 - offsets
 - audit-the-ai
+- constraint-shift
 entry_file: chunker.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
@@ -36,6 +37,15 @@ diagnosis_items:
   label: Lowercasing query terms changes Python dict iteration order during lookup
   file: pipeline.py
   distractor: true
+constraint_shift:
+  trigger: after_base_pass
+  title: 'Mid-Session Incident: Long Multi-Section Contract Stress Test'
+  description: A 6-section legal document (~1200+ chars with indented clauses and high
+    overlap config) hit ingestion! Chunker must produce bounded chunk counts with strictly
+    increasing offsets, 100% slice integrity, full tail coverage, and exact zero-drift
+    citations for all 6 section anchors.
+  max_normal_chunks: 20
+  num_anchors: 6
 summary: A RAG ingestion pipeline looks fine on neat sample paragraphs, then hangs on
   large overlap configs, drops final clauses of contracts, and highlights the wrong
   sentences in citations. Find the three bugs, prove each one with a test, and fix them.

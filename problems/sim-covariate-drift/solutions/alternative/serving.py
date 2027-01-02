@@ -1,13 +1,72 @@
 from collections import deque
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import RobustScaler
 
 from encoder import OnlineCategoryEncoder
 from monitor import DriftMonitor
 
 NUMERIC_COLS = ["amount", "account_age_days", "velocity_1h"]
+
+
+class _RobustScaler:
+    def fit(self, X: np.ndarray) -> "_RobustScaler":
+        X = np.asarray(X, dtype=np.float64)
+        self.center_ = np.median(X, axis=0)
+        q75 = np.quantile(X, 0.75, axis=0)
+        q25 = np.quantile(X, 0.25, axis=0)
+        iqr = q75 - q25
+        self.scale_ = np.where(iqr > 1e-12, iqr, 1.0)
+        return self
+
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        return (np.asarray(X, dtype=np.float64) - self.center_) / self.scale_
+
+    def fit_transform(self, X: np.ndarray) -> np.ndarray:
+        return self.fit(X).transform(X)
+
+
+def _sigmoid(z: np.ndarray) -> np.ndarray:
+    z = np.clip(z, -35.0, 35.0)
+    return np.where(z >= 0.0, 1.0 / (1.0 + np.exp(-z)), np.exp(z) / (1.0 + np.exp(z)))
+
+
+class _LogisticRegression:
+    def __init__(self, C: float = 1.0, max_iter: int = 50):
+        self.C = float(C)
+        self.max_iter = int(max_iter)
+        self.theta_ = None
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "_LogisticRegression":
+        X = np.asarray(X, dtype=np.float64)
+        y = np.asarray(y, dtype=np.float64)
+        n, d = X.shape
+        Xa = np.column_stack([np.ones(n, dtype=np.float64), X])
+        theta = np.zeros(d + 1, dtype=np.float64)
+        lam = 1.0 / max(self.C, 1e-12)
+        reg = np.full(d + 1, lam, dtype=np.float64)
+        reg[0] = 1e-8
+        reg_mat = np.diag(reg)
+
+        for _ in range(self.max_iter):
+            p = _sigmoid(Xa @ theta)
+            grad = Xa.T @ (p - y) + reg * theta
+            w = np.maximum(p * (1.0 - p), 1e-8)
+            H = (Xa * w[:, None]).T @ Xa + reg_mat
+            try:
+                step = np.linalg.solve(H, grad)
+            except np.linalg.LinAlgError:
+                step = np.linalg.lstsq(H, grad, rcond=None)[0]
+            theta -= step
+            if float(np.max(np.abs(step))) < 1e-8:
+                break
+        self.theta_ = theta
+        return self
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        X = np.asarray(X, dtype=np.float64)
+        Xa = np.column_stack([np.ones(len(X), dtype=np.float64), X])
+        p1 = _sigmoid(Xa @ self.theta_)
+        return np.column_stack([1.0 - p1, p1])
 
 
 class RiskServingPipeline:
@@ -20,8 +79,8 @@ class RiskServingPipeline:
         self.monitors: dict[str, DriftMonitor] = {}
         self.medians: dict[str, float] = {}
         self.bounds: dict[str, tuple[float, float]] = {}
-        self.scaler = RobustScaler()
-        self.model = LogisticRegression(max_iter=500, random_state=1111)
+        self.scaler = _RobustScaler()
+        self.model = _LogisticRegression(C=1.0, max_iter=50)
         self.state: deque = deque(maxlen=self.max_state_size)
 
     def _featurize(self, df: pd.DataFrame, clamp: bool) -> np.ndarray:

@@ -169,10 +169,97 @@ const LOCAL_BACKUP_KEYS = [
   'bb-scratchpad-v1',
   'bb-python-drills-v1',
   'bb-sql-drills-v1',
+  'bb-drill-dates-v1',
   'bb-triage-done-v1',
   'bb-arena-board-v1',
   'bb-imported-receipts-v1',
 ] as const;
+
+export const DRILL_DATES_KEY = 'bb-drill-dates-v1';
+export const DRILLS_UPDATED_EVENT = 'bb-drills-updated';
+const MAX_DRILL_DATES = 500;
+
+export interface DrillDateEntry {
+  id: string;
+  kind: 'python' | 'sql';
+  passedAt: string;
+}
+
+export function recordDrillPass(id: string, kind: 'python' | 'sql'): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(DRILL_DATES_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const existing = Array.isArray(parsed) ? parsed : [];
+    const next: DrillDateEntry[] = [
+      ...existing.filter(
+        (x): x is DrillDateEntry =>
+          Boolean(
+            x &&
+              typeof x === 'object' &&
+              typeof (x as Record<string, unknown>).id === 'string' &&
+              ((x as Record<string, unknown>).kind === 'python' || (x as Record<string, unknown>).kind === 'sql') &&
+              typeof (x as Record<string, unknown>).passedAt === 'string'
+          )
+      ),
+      { id, kind, passedAt: new Date().toISOString() },
+    ].slice(-MAX_DRILL_DATES);
+    localStorage.setItem(DRILL_DATES_KEY, JSON.stringify(next));
+  } catch {
+    // ignore quota / storage errors
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(DRILLS_UPDATED_EVENT));
+  }
+}
+
+function countPassedDrills(key: string): number {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return 0;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return 0;
+    return Object.values(parsed as Record<string, unknown>).filter((v) => v === true).length;
+  } catch {
+    return 0;
+  }
+}
+
+export function loadDrillActivity(): {
+  passedDates: { timestamp: string }[];
+  pythonPassed: number;
+  sqlPassed: number;
+} {
+  if (typeof localStorage === 'undefined') {
+    return { passedDates: [], pythonPassed: 0, sqlPassed: 0 };
+  }
+  let passedDates: { timestamp: string }[] = [];
+  try {
+    const raw = localStorage.getItem(DRILL_DATES_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) {
+      passedDates = parsed
+        .filter(
+          (x): x is { passedAt: string } =>
+            Boolean(
+              x &&
+                typeof x === 'object' &&
+                typeof (x as Record<string, unknown>).passedAt === 'string' &&
+                !Number.isNaN(Date.parse((x as Record<string, unknown>).passedAt as string))
+            )
+        )
+        .slice(-MAX_DRILL_DATES)
+        .map((x) => ({ timestamp: x.passedAt }));
+    }
+  } catch {
+    passedDates = [];
+  }
+  return {
+    passedDates,
+    pythonPassed: countPassedDrills('bb-python-drills-v1'),
+    sqlPassed: countPassedDrills('bb-sql-drills-v1'),
+  };
+}
 
 function readLocalExtras(): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -357,9 +444,9 @@ export function mergeExportBundles(local: ExportBundle, remote: ExportBundle): E
 
 const dayKey = (d: Date): string => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
-/** Days in a row with a submission, in local time. Today only counts once something is submitted. */
-export function computeStreak(submissions: SubmissionRecord[], now = new Date()): number {
-  const days = new Set(submissions.map((s) => dayKey(new Date(s.timestamp))));
+/** Days in a row with a submission or passed drill, in local time. Today only counts once something is completed. */
+export function computeStreak(entries: { timestamp: string }[], now = new Date()): number {
+  const days = new Set(entries.map((s) => dayKey(new Date(s.timestamp))));
   const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
   let streak = 0;
