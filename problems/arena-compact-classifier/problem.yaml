@@ -27,10 +27,10 @@ pareto_config:
   xMin: 0.3
   xMax: 300
   xLog: true
-  yMin: 0.55
+  yMin: 0.2
   yMax: 0.95
   goldXMax: 25
   goldYMin: 0.86
   references:
-    - { id: starter, label: Starter, x: 0.8, y: 0.72, latencyRatio: 0.4, tier: baseline }
-    - { id: reference, label: Reference, x: 0.5, y: 0.865, latencyRatio: 1.0, tier: reference }
+    - { id: starter, label: Starter, x: 0.75, y: 0.255, latencyRatio: 0.16, tier: baseline }
+    - { id: reference, label: Reference, x: 0.33, y: 0.865, latencyRatio: 1.0, tier: reference }

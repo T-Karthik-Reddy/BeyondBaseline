@@ -13,6 +13,12 @@ Create a folder under `problems/<slug>/` matching `^[a-z0-9][a-z0-9-]*$` contain
 - `grader/extract.py` and `grader/grade.py`
 - For `simulator` problems: `mutants/` with single-bug overrides and `distractor: true` checklist items in `problem.yaml`
 
+## Local Python Prerequisites
+To run `scripts/check_problems.py` locally, install Python 3 with the core ML stack used by the problem graders:
+```bash
+pip install numpy pandas scikit-learn
+```
+
 ## Required Checks Before Opening a PR
 ```bash
 npm run test:services

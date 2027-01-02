@@ -4,6 +4,7 @@ import type {
   GradeResult,
   PostedSolution,
   ProblemProgress,
+  ReproducibilityMetadata,
   SubmissionRecord,
 } from '../types';
 
@@ -105,6 +106,7 @@ export function cleanProgress(slug: string, value: unknown): ProblemProgress | n
       ? value.diagnosisChecked.filter(isSlug).slice(0, 40)
       : undefined,
     hintsRevealed: num(value.hintsRevealed, 0, 50),
+    assisted: value.assisted === true ? true : undefined,
     solutions: Array.isArray(value.solutions)
       ? value.solutions
           .slice(0, MAX_SOLUTIONS)
@@ -128,6 +130,26 @@ export function cleanFiles(value: unknown): Record<string, string> | null {
   return Object.keys(out).length > 0 ? out : null;
 }
 
+function cleanReproducibility(value: unknown): ReproducibilityMetadata | undefined {
+  if (!isRecord(value)) return undefined;
+  const seed = num(value.seed, -2_147_483_648, 2_147_483_647);
+  if (seed === undefined) return undefined;
+  const packages = Array.isArray(value.packages)
+    ? value.packages
+        .filter((p): p is string => typeof p === 'string')
+        .map((p) => p.slice(0, 80))
+        .slice(0, 30)
+    : [];
+  const pythonVersion = typeof value.pythonVersion === 'string' ? value.pythonVersion.slice(0, 40) : undefined;
+  return {
+    seed,
+    artifactHash: text(value.artifactHash, 128),
+    runtimeLabel: text(value.runtimeLabel, 120),
+    packages,
+    ...(pythonVersion ? { pythonVersion } : {}),
+  };
+}
+
 export function cleanSubmission(value: unknown): SubmissionRecord | null {
   if (!isRecord(value) || !isSlug(value.problemSlug)) return null;
   const timestamp = isoDate(value.timestamp);
@@ -145,6 +167,8 @@ export function cleanSubmission(value: unknown): SubmissionRecord | null {
     diagnosisKillRate: num(value.diagnosisKillRate, 0, 100),
     metrics: metrics(value.metrics),
     source: source(value.source),
+    assisted: value.assisted === true ? true : undefined,
+    reproducibility: cleanReproducibility(value.reproducibility),
   };
 }
 
@@ -252,14 +276,24 @@ export function cleanGradeResult(value: unknown): GradeResult {
   };
 }
 
-/** The runtime URL decides which code runs, so only HTTPS or this same site is accepted. */
+export const PINNED_PYODIDE_ORIGIN = 'https://cdn.jsdelivr.net';
+export const PINNED_PYODIDE_PATH = '/pyodide/v0.27.5/full/';
+
+/**
+ * The runtime URL decides which code runs, so only same-origin paths or the
+ * exact pinned jsDelivr Pyodide v0.27.5 release are accepted.
+ */
 export function cleanRuntimeUrl(value: unknown, fallback: string, pageUrl: string): string {
   if (typeof value !== 'string' || !value.trim()) return fallback;
   try {
     const page = new URL(pageUrl);
     const url = new URL(value.trim(), page);
     if (url.username || url.password || url.search || url.hash) return fallback;
-    if (url.origin !== page.origin && url.protocol !== 'https:') return fallback;
+    const normalizedPath = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+    const isSameOrigin = url.origin === page.origin;
+    const isPinnedCdn =
+      url.origin === PINNED_PYODIDE_ORIGIN && normalizedPath === PINNED_PYODIDE_PATH;
+    if (!isSameOrigin && !isPinnedCdn) return fallback;
     return url.href.endsWith('/') ? url.href : `${url.href}/`;
   } catch {
     return fallback;

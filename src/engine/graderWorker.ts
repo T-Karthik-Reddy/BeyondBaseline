@@ -28,10 +28,38 @@ interface GradeRequest {
   refElapsedMs: number | null;
 }
 
+const PINNED_PYODIDE_ORIGIN = 'https://cdn.jsdelivr.net';
+const PINNED_PYODIDE_PATH = '/pyodide/v0.27.5/full/';
+
+function assertPinnedRuntimeBase(rawBase: string): string {
+  const baseHref = typeof self !== 'undefined' && self.location?.href ? self.location.href : undefined;
+  const selfOrigin = typeof self !== 'undefined' && self.location?.origin ? self.location.origin : undefined;
+  let url: URL;
+  try {
+    url = baseHref ? new URL(rawBase, baseHref) : new URL(rawBase);
+  } catch {
+    throw new Error(`Invalid Pyodide runtime URL: ${rawBase}`);
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new Error(`Refusing unpinned Pyodide runtime URL: ${rawBase}`);
+  }
+  const normalizedPath = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+  const isSameOrigin = Boolean(selfOrigin && url.origin === selfOrigin);
+  const isPinnedCdn =
+    url.origin === PINNED_PYODIDE_ORIGIN && normalizedPath === PINNED_PYODIDE_PATH;
+  if (!isSameOrigin && !isPinnedCdn) {
+    throw new Error(
+      `Refusing unpinned Pyodide runtime URL "${rawBase}". Only same-origin paths or ${PINNED_PYODIDE_ORIGIN}${PINNED_PYODIDE_PATH} are allowed.`
+    );
+  }
+  return url.href.endsWith('/') ? url.href : `${url.href}/`;
+}
+
 async function ensurePyodide(indexUrl: string, packages: string[]): Promise<PyodideInstance> {
   if (!pyodide || loadedIndexUrl !== indexUrl) {
-    const cleanBase = indexUrl.endsWith('/') ? indexUrl : `${indexUrl}/`;
+    const cleanBase = assertPinnedRuntimeBase(indexUrl);
     const loaderUrl = `${cleanBase}pyodide.mjs`;
+    console.info('[BeyondBaseline] Loading Pyodide runtime from:', loaderUrl);
     const mod = (await import(/* @vite-ignore */ loaderUrl)) as {
       loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance>;
     };

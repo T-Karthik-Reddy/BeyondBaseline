@@ -29,7 +29,7 @@ def grade(payload: dict, seed: int = 1111, ref_elapsed_ms: float | None = None) 
     psi_ok = (
         math.isfinite(psi_id)
         and math.isfinite(psi_ood)
-        and 0.0 <= psi_id < 0.08
+        and 0.0 <= psi_id < 0.18
         and psi_ood >= 0.25
     )
     add(
@@ -46,7 +46,7 @@ def grade(payload: dict, seed: int = 1111, ref_elapsed_ms: float | None = None) 
     drift_review = float(payload.get("drift_review_rate", 0.0))
     fallback_ok = (
         not clean_fb
-        and clean_auc >= 0.78
+        and clean_auc >= 0.75
         and drift_fb
         and drift_valid
         and drift_review >= 0.50

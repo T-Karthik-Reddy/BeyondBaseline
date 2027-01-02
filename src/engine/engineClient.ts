@@ -58,6 +58,36 @@ function formatTableStdout(columns: string[], rows: Record<string, unknown>[]): 
   return `${header}\n${sep}\n${body.join('\n')}${suffix}`;
 }
 
+function inferGraderPackages(gradeCode: string, problemPackages: string[]): string[] {
+  const detectors: Record<string, RegExp> = {
+    numpy: /\b(?:import|from)\s+numpy\b/,
+    pandas: /\b(?:import|from)\s+pandas\b/,
+    'scikit-learn': /\b(?:import|from)\s+sklearn\b/,
+    scipy: /\b(?:import|from)\s+scipy\b/,
+    duckdb: /\b(?:import|from)\s+duckdb\b/,
+  };
+  return problemPackages.filter((pkg) => {
+    const re = detectors[pkg];
+    return re ? re.test(gradeCode) : true;
+  });
+}
+
+function pickAttemptSeed(baseSeed: number): number {
+  const normalizedBase = Number.isFinite(baseSeed) ? Math.abs(Math.floor(baseSeed)) & 0x7fffffff : 42;
+  let candidate: number;
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    candidate = (buf[0] & 0x7fffffff) || 1;
+  } else {
+    candidate = Math.floor(Math.random() * 0x7fffffff) || 1;
+  }
+  if (candidate === normalizedBase) {
+    candidate = ((candidate + 1) & 0x7fffffff) || 1;
+  }
+  return candidate;
+}
+
 class DualWorkerEngine {
   private workerA: Worker | null = null;
   private workerB: Worker | null = null;
@@ -596,12 +626,14 @@ class DualWorkerEngine {
       throw new Error('This problem does not use the Python grading engine.');
     }
     const execLimit = Math.max(2000, Math.round(problem.time_limit_ms * timeoutMultiplier));
+    const attemptSeed = pickAttemptSeed(problem.seed);
 
     try {
       // Warm up Worker A runtime first so Pyodide download time doesn't trigger the user-code timeout!
       await this.prepareA(indexUrl, problem.packages, onStatus);
 
-      // 1. Run reference timing once per session for relative speed benchmarking
+      // 1. Run reference timing once per session for relative speed benchmarking.
+      // Cached by problem.slug to keep repeat submits fast; first run uses attemptSeed for consistency.
       let refElapsedMs = this.refTimingCache.get(problem.slug) ?? null;
       if (refElapsedMs === null && Object.keys(problem.referenceFiles || {}).length > 0) {
         onStatus?.('running', 'Benchmarking reference solution for relative speed...');
@@ -612,7 +644,7 @@ class DualWorkerEngine {
             packages: problem.packages,
             files: problem.referenceFiles,
             extractCode: problem.extractCode,
-            seed: problem.seed,
+            seed: attemptSeed,
           },
           Math.max(execLimit, 15000),
           onStatus
@@ -631,7 +663,7 @@ class DualWorkerEngine {
           packages: problem.packages,
           files,
           extractCode: problem.extractCode,
-          seed: problem.seed,
+          seed: attemptSeed,
         },
         execLimit,
         onStatus
@@ -656,6 +688,7 @@ class DualWorkerEngine {
           stderr: String(userRes.stderr || ''),
           elapsedMs: Number(userRes.elapsedMs || 0),
           source: 'pyodide',
+          attemptSeed,
         };
       }
 
@@ -666,12 +699,13 @@ class DualWorkerEngine {
 
       // 3. Send ONLY serialized outputs to Worker B (isolated grader!)
       onStatus?.('grading', 'Checking outputs in isolated Worker B grader...');
+      const graderPackages = inferGraderPackages(problem.gradeCode, problem.packages);
       const gradeWrap = await this.callB({
         indexUrl,
-        packages: problem.packages,
+        packages: graderPackages,
         gradeCode: problem.gradeCode,
         payloadJson: JSON.stringify(userPayload),
-        seed: problem.seed,
+        seed: attemptSeed,
         refElapsedMs,
       });
       const gradeRes = gradeWrap.result as {
@@ -764,6 +798,7 @@ class DualWorkerEngine {
         heapMb: typeof userRes.heapMb === 'number' ? userRes.heapMb : undefined,
         diagnosis,
         source: 'pyodide',
+        attemptSeed,
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -797,6 +832,7 @@ class DualWorkerEngine {
         stderr: message,
         timedOut,
         source: 'pyodide',
+        attemptSeed,
       };
     }
     });
