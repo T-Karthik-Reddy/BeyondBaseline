@@ -57,7 +57,7 @@ Current total: **54 validated problems** (Blueprint MVP targets **45–55** acro
 | **Track 3: Pareto Arena** (AI-allowed multi-objective) | ✅ 3 / 3 | *Compact High-F1 Classifier*, *Fast Retrieval*, *Small Image Classifier* (Pareto chart, Gold/Pass tiers), weekly featured contest, leaderboard import/export | Local Elo/tier history |
 | **Constrained ML System Design** | ✅ 5 / 5 | *RAG Service*, *Recommendations*, *Fraud Detection*, *LLM Serving*, *Visual Search* (capacity math + trade-off rubrics) | — |
 | **Format #2: Dataset & Feature Engineering** | 🟡 Partial | 15 bundled CSV datasets with a preview | Prediction submission flow |
-| **Format #8: Model Comparison Benchmarks** | ✅ 2 | *Which Fraud Model Would You Ship?* and *Is It Really Better?*, with a side-by-side results table after each submission | More comparisons, such as retrievers or embeddings |
+| **Format #8: Model Comparison Benchmarks** | ✅ 2 | *Which Fraud Model Should Ship?* and *Is It Really Better, or Just Lucky?*, with a side-by-side results table after each submission | More comparisons, such as retrievers or embeddings |
 | **Format #9: Research Paper Reproduction & Ablations** | ⬜ Remaining | Not built | Paper reproduction tasks + structured ablation tables |
 
 ### 3. Interactive Playgrounds & Labs (Blueprint §§6, 11)
