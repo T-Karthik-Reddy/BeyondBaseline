@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import type { GradeResult, Problem, ProblemProgress } from '../types';
 import { gradeSystemDesign } from '../engine/designGrader';
-import { renderSafeMarkdown } from '../services/markdown';
+import { ProblemPanel } from './ProblemPanel';
+import type { SolutionPatch } from './Solutions';
 
 interface SystemDesignViewProps {
   problem: Problem;
@@ -18,6 +19,7 @@ interface SystemDesignViewProps {
   onGraded: (result: GradeResult) => void;
   onToggleBookmark: () => void;
   onSaveNotes: (notes: string) => void;
+  onSaveSolutions: (patch: SolutionPatch) => void;
 }
 
 export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
@@ -27,16 +29,12 @@ export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
   onGraded,
   onToggleBookmark,
   onSaveNotes,
+  onSaveSolutions,
 }) => {
   const spec = problem.designSpec!;
   const [values, setValues] = useState<Record<string, string>>({});
   const [selectedOption, setSelectedOption] = useState('');
   const [result, setResult] = useState<GradeResult | null>(null);
-  const [tab, setTab] = useState<'statement' | 'hints' | 'editorial' | 'notes'>('statement');
-
-  const statementHtml = useMemo(() => renderSafeMarkdown(problem.statement), [problem.statement]);
-  const hintsHtml = useMemo(() => renderSafeMarkdown(problem.hints), [problem.hints]);
-  const editorialHtml = useMemo(() => renderSafeMarkdown(problem.editorial), [problem.editorial]);
 
   const handleGrade = () => {
     const res = gradeSystemDesign(spec, values, selectedOption);
@@ -89,27 +87,17 @@ export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Spec / Hints / Editorial / Notes */}
+        {/* Left: the problem, with hints, editorial and the rest as headings */}
         <div className="lg:col-span-5 rounded-xl border overflow-hidden flex flex-col" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <div className="flex border-b px-2 overflow-x-auto" style={{ borderColor: 'var(--border)' }} role="tablist" aria-label="System design info tabs">
-            {(['statement', 'hints', 'editorial', 'notes'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className="bb-tab text-xs font-medium px-3 py-2.5 capitalize cursor-pointer"
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <div className="p-4 flex-1 overflow-y-auto max-h-[70vh]">
-            {tab === 'statement' && (
-              <>
-                <div className="bb-prose" dangerouslySetInnerHTML={{ __html: statementHtml }} />
-                <div className="mt-4 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
+          <div className="p-4 flex-1 overflow-y-auto lg:max-h-[calc(100vh-150px)] space-y-3">
+            <ProblemPanel
+              problem={problem}
+              files={{}}
+              progress={progress}
+              onSaveNotes={onSaveNotes}
+              onSaveSolutions={onSaveSolutions}
+              afterStatement={
+                <div className="pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
                   <h3 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--muted)' }}>
                     Given Workload Assumptions
                   </h3>
@@ -122,20 +110,8 @@ export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
                     ))}
                   </dl>
                 </div>
-              </>
-            )}
-            {tab === 'hints' && <div className="bb-prose" dangerouslySetInnerHTML={{ __html: hintsHtml }} />}
-            {tab === 'editorial' && <div className="bb-prose" dangerouslySetInnerHTML={{ __html: editorialHtml }} />}
-            {tab === 'notes' && (
-              <textarea
-                rows={12}
-                value={progress?.notes || ''}
-                onChange={(e) => onSaveNotes(e.target.value)}
-                placeholder="Write back-of-the-envelope calculations or trade-off notes (auto-saved locally)..."
-                className="w-full p-3 rounded-lg border text-xs font-mono"
-                style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-              />
-            )}
+              }
+            />
           </div>
         </div>
 

@@ -9,6 +9,9 @@ interface DataPreviewTabProps {
   pyodideIndexUrl: string;
 }
 
+export const hasDataset = (problem: Problem): boolean =>
+  Boolean(problem.dataset_preview?.sample_code || 'data_gen.py' in problem.workspace);
+
 export const DataPreviewTab: React.FC<DataPreviewTabProps> = ({
   problem,
   files,
@@ -26,9 +29,7 @@ export const DataPreviewTab: React.FC<DataPreviewTabProps> = ({
     setLoading(false);
   };
 
-  const hasDataset = Boolean(problem.dataset_preview?.sample_code || 'data_gen.py' in problem.workspace);
-
-  if (!hasDataset) {
+  if (!hasDataset(problem)) {
     return (
       <div className="p-4 rounded-xl border text-xs space-y-1.5" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)', color: 'var(--muted)' }}>
         <div className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text)' }}>

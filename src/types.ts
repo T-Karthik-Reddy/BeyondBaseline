@@ -1,4 +1,4 @@
-export type Track = 'gym' | 'simulator' | 'design' | 'arena';
+export type Track = 'gym' | 'simulator' | 'design' | 'arena' | 'compare';
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 export type AiPolicy = 'closed-book' | 'hybrid' | 'ai-allowed';
 export type ThemePref = 'system' | 'light' | 'dark';

@@ -1,16 +1,16 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
   Bookmark,
   CheckCircle2,
+  Circle,
+  CircleDot,
   Cloud,
-  Cpu,
   Flame,
   GitBranch,
+  Medal,
   Moon,
   Search,
   Shuffle,
-  Sparkles,
   Sun,
   Trophy,
   Zap,
@@ -45,6 +45,7 @@ import { PROBLEMS, loadProblem, weeklyArena, weeklyRotation } from './services/p
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
 import { SystemDesignView } from './components/SystemDesignView';
+import { DifficultyChip, TRACKS, TRACK_ORDER, TrackChip, trackColor } from './components/Ui';
 
 // The editor is by far the largest part of the app, so it loads when a problem is opened.
 const WorkspaceView = lazy(() =>
@@ -57,14 +58,7 @@ const PracticeView = lazy(() =>
   import('./components/PracticeView').then((m) => ({ default: m.PracticeView }))
 );
 
-type ViewMode = 'dashboard' | 'problems' | 'arena' | 'labs' | 'practice' | 'workspace';
-
-const TRACK_LABELS: Record<Track, string> = {
-  gym: 'Gym',
-  simulator: 'Flight Simulator',
-  design: 'System Design',
-  arena: 'Arena',
-};
+type ViewMode = 'dashboard' | 'problems' | 'arena' | 'competitions' | 'labs' | 'practice' | 'workspace';
 
 export function App() {
   const [view, setView] = useState<ViewMode>('dashboard');
@@ -189,16 +183,13 @@ export function App() {
   const streak = useMemo(() => computeStreak(submissions), [submissions]);
 
   const trackStats = useMemo(() => {
-    const tracks: Track[] = ['gym', 'simulator', 'design', 'arena'];
-    return tracks.map((t) => {
+    return TRACK_ORDER.map((t) => {
       const list = PROBLEMS.filter((p) => p.track === t);
       const solved = list.filter((p) => progressMap[p.slug]?.status === 'solved').length;
       return {
         track: t,
-        label: TRACK_LABELS[t],
         solved,
         total: list.length,
-        pct: list.length ? Math.round((100 * solved) / list.length) : 0,
       };
     });
   }, [progressMap]);
@@ -391,6 +382,7 @@ export function App() {
               ['dashboard', 'Dashboard'],
               ['problems', 'Problems'],
               ['arena', 'Arena'],
+              ['competitions', 'Competitions'],
               ['labs', 'Labs'],
               ['practice', 'Practice'],
             ] as const).map(([key, label]) => {
@@ -464,6 +456,7 @@ export function App() {
                 })
               }
               onSaveNotes={(notes) => void upsertProgress(activeProblem.slug, { notes })}
+              onSaveSolutions={(patch) => void upsertProgress(activeProblem.slug, patch)}
             />
           ) : (
             <Suspense
@@ -489,6 +482,7 @@ export function App() {
                 })
               }
               onSaveNotes={(notes) => void upsertProgress(activeProblem.slug, { notes })}
+              onSaveSolutions={(patch) => void upsertProgress(activeProblem.slug, patch)}
               onSaveDiagnosisChecklist={(checked) =>
                 void upsertProgress(activeProblem.slug, { diagnosisChecked: checked })
               }
@@ -503,157 +497,120 @@ export function App() {
           )
         ) : view === 'dashboard' ? (
           <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-            {/* Zero-Cost Hero Banner */}
-            <section
-              className="rounded-2xl border p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
-              style={{
-                background: 'var(--surface)',
-                borderColor: 'var(--border)',
-              }}
-            >
-              <div className="space-y-2 max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                  <Sparkles size={12} /> $0 Infrastructure · Runs on Your Device, GitHub &amp; Colab/Kaggle
-                </div>
-                <h1 className="text-2xl font-bold tracking-tight">
-                  Master ML engineering beyond AI baselines.
-                </h1>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  Build core math from scratch, diagnose silent bugs in multi-file repos with mutant-killing tests, size real systems, and compete along multi-objective Pareto frontiers — with zero mandatory accounts, servers, or GPU bills.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => openProblem(nextProblem.slug)}
-                    className="text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer max-w-[380px]"
-                    style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
-                  >
-                    <Zap size={14} className="shrink-0" />
-                    <span className="truncate">Continue: {nextProblem.title}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={openRandom}
-                    className="text-xs font-medium px-3.5 py-2.5 rounded-lg border flex items-center gap-1.5 cursor-pointer"
-                    style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-                  >
-                    <Shuffle size={14} /> Random Problem
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSyncOpen(true)}
-                    className="text-xs font-medium px-3.5 py-2.5 rounded-lg border flex items-center gap-1.5 cursor-pointer"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-                  >
-                    <GitBranch size={14} /> {settings.github.token ? 'Manage GitHub Sync' : 'Connect Your GitHub'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 shrink-0">
-                <div className="rounded-xl border p-3.5 text-center min-w-[96px]" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
-                  <div className="text-2xl font-bold tabular-nums">{solvedCount}/{PROBLEMS.length}</div>
-                  <div className="text-[11px] font-medium" style={{ color: 'var(--muted)' }}>Solved</div>
-                </div>
-                <div className="rounded-xl border p-3.5 text-center min-w-[96px]" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
-                  <div className="text-2xl font-bold tabular-nums flex items-center justify-center gap-1">
-                    <Flame size={18} style={{ color: streak > 0 ? 'var(--warn)' : 'var(--muted)' }} />
-                    {streak}
-                  </div>
-                  <div className="text-[11px] font-medium" style={{ color: 'var(--muted)' }}>Day Streak</div>
-                </div>
-                <div className="rounded-xl border p-3.5 text-center min-w-[96px]" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
-                  <div className="text-2xl font-bold tabular-nums">{submissions.length}</div>
-                  <div className="text-[11px] font-medium" style={{ color: 'var(--muted)' }}>
-                    {submissions.length === 1 ? 'Run' : 'Runs'}
+            <section className="bb-hero">
+              {/* A learning curve rising past the dashed baseline, like the logo. */}
+              <svg className="bb-hero-art" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 205H1200" stroke="#99f6e4" strokeWidth="1.5" strokeDasharray="6 8" vectorEffect="non-scaling-stroke" opacity="0.7" />
+                <path
+                  d="M0 290C170 285 250 262 360 250S520 262 610 205 790 128 880 118 1080 62 1200 28V300H0Z"
+                  fill="#2dd4bf"
+                  opacity="0.13"
+                />
+                <path
+                  d="M0 290C170 285 250 262 360 250S520 262 610 205 790 128 880 118 1080 62 1200 28"
+                  fill="none"
+                  stroke="#5eead4"
+                  strokeWidth="2.5"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+              <div className="relative p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div className="space-y-3 max-w-xl">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance">
+                    Master ML engineering beyond AI baselines.
+                  </h1>
+                  <p className="text-sm leading-relaxed" style={{ color: '#ccfbf1' }}>
+                    Write the algorithms, find the silent bugs, size the systems and pick the right model. Everything runs in your browser.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onClick={() => openProblem(nextProblem.slug)} className="bb-hero-button bb-hero-button-main max-w-full">
+                      <Zap size={15} className="shrink-0" />
+                      <span className="truncate">{solvedCount > 0 ? 'Continue' : 'Start'}: {nextProblem.title}</span>
+                    </button>
+                    <button type="button" onClick={openRandom} className="bb-hero-button">
+                      <Shuffle size={15} /> Random problem
+                    </button>
                   </div>
                 </div>
+                <dl className="flex gap-2.5 shrink-0">
+                  {[
+                    ['Solved', `${solvedCount}/${PROBLEMS.length}`],
+                    ['Day streak', streak],
+                    [submissions.length === 1 ? 'Run' : 'Runs', submissions.length],
+                  ].map(([label, value]) => (
+                    <div key={label} className="bb-hero-stat flex flex-col-reverse">
+                      <dt className="text-[11px]" style={{ color: '#ccfbf1' }}>{label}</dt>
+                      <dd className="text-2xl font-bold tabular-nums flex items-center justify-center gap-1">
+                        {label === 'Day streak' && streak > 0 && <Flame size={18} style={{ color: '#fbbf24' }} />}
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </section>
 
-            {/* Zero-Cost Architecture Strip */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                {
-                  icon: <Cpu size={16} style={{ color: 'var(--accent)' }} />,
-                  title: 'Dual-Worker Browser Python',
-                  desc: 'Worker A executes your code with hard timeout termination; isolated Worker B grades hidden tests in Pyodide WASM.',
-                },
-                {
-                  icon: <GitBranch size={16} style={{ color: 'var(--accent)' }} />,
-                  title: 'Your Own GitHub Storage',
-                  desc: 'Progress lives in IndexedDB offline and syncs directly to your private GitHub repo or Gist with zero backend database.',
-                },
-                {
-                  icon: <Activity size={16} style={{ color: 'var(--accent)' }} />,
-                  title: 'Colab & Kaggle GPU Offload',
-                  desc: 'One-click .ipynb export + Kaggle metadata bundle to train heavy models on free T4/P100 GPUs and import receipts back.',
-                },
-              ].map((card) => (
-                <div
-                  key={card.title}
-                  className="rounded-xl border p-4 space-y-1.5"
-                  style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Tracks">
+              {trackStats.map((t) => (
+                <button
+                  key={t.track}
+                  type="button"
+                  onClick={() => {
+                    setTrackFilter(t.track);
+                    setView('problems');
+                  }}
+                  className="bb-card bb-track-card"
+                  style={trackColor(t.track)}
                 >
-                  <div className="text-xs font-semibold flex items-center gap-2">
-                    {card.icon} {card.title}
-                  </div>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                    {card.desc}
-                  </p>
-                </div>
+                  <span className="bb-track-icon">{TRACKS[t.track].icon}</span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-semibold">{TRACKS[t.track].label}</span>
+                    <span className="block text-xs mt-0.5" style={{ color: 'var(--muted)' }}>{TRACKS[t.track].blurb}</span>
+                  </span>
+                  <span className="block w-full">
+                    <ProgressBar label="Solved" value={t.solved} max={t.total} color="var(--tc)" />
+                  </span>
+                </button>
               ))}
             </section>
 
             {/* Rotating Weekly Local Challenge Banner */}
             {rotating.problem && (
               <section
-                className="rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="bb-card px-4 py-3 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-[10px] font-bold uppercase px-2 py-1 rounded shrink-0" style={{ background: 'var(--gold-bg)', color: 'var(--gold)' }}>
-                    Weekly Rotation
+                    This week
                   </span>
                   <div className="min-w-0 text-xs">
                     <div className="font-semibold truncate">{rotating.modeLabel}: {rotating.problem.title}</div>
                     <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
-                      Ends {rotating.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · 100% deterministic local schedule
+                      Ends {rotating.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => openProblem(rotating.problem!.slug)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer shrink-0"
-                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+                  className="bb-btn shrink-0"
                 >
-                  Open Weekly Challenge
+                  Open challenge
                 </button>
               </section>
             )}
 
-            {/* Progress + Skill Radar + Recent Runs */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-4 rounded-xl border p-5 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                <h2 className="text-sm font-semibold">Track Progress</h2>
-                <div className="space-y-3">
-                  {trackStats.map((t) => (
-                    <ProgressBar key={t.track} label={t.label} value={t.solved} max={t.total} />
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-4 rounded-xl border p-5 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                <h2 className="text-sm font-semibold">Skill Radar</h2>
+              <div className="bb-card lg:col-span-5 p-5 space-y-2">
+                <h2 className="text-sm font-semibold">Skills</h2>
                 <SkillRadarChart data={radarData} />
               </div>
 
-              <div className="lg:col-span-4 rounded-xl border p-5 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                <h2 className="text-sm font-semibold">Recent Submissions</h2>
+              <div className="bb-card lg:col-span-7 p-5 space-y-3">
+                <h2 className="text-sm font-semibold">Recent submissions</h2>
                 {submissions.length === 0 ? (
                   <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                    No submissions yet. Solve a Gym primitive or audit a Flight Simulator repo to log your first local run.
+                    Nothing here yet. Submit a solution and it will show up here.
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -689,6 +646,21 @@ export function App() {
                   </ul>
                 )}
               </div>
+            </div>
+
+            <p className="text-xs text-center" style={{ color: 'var(--muted)' }}>
+              Free, with no account. Progress stays on this device or in{' '}
+              <button type="button" onClick={() => setSyncOpen(true)} className="underline cursor-pointer">your own GitHub</button>
+              , and heavy jobs can run on Colab or Kaggle.
+            </p>
+          </div>
+        ) : view === 'competitions' ? (
+          <div className="max-w-7xl mx-auto px-4 py-6 space-y-5">
+            <h1 className="text-xl font-bold flex items-center gap-2">
+              <Medal size={20} style={{ color: 'var(--gold)' }} /> Competitions
+            </h1>
+            <div className="bb-card px-6 py-20 text-center text-sm" style={{ color: 'var(--muted)' }}>
+              No competitions yet.
             </div>
           </div>
         ) : view === 'practice' ? (
@@ -798,8 +770,7 @@ export function App() {
                 return (
                   <div
                     key={p.slug}
-                    className="rounded-2xl border p-5 space-y-4"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                    className="bb-card p-5 space-y-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -863,23 +834,40 @@ export function App() {
           <div className="max-w-7xl mx-auto px-4 py-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="text-xl font-bold">Problem Library</h1>
+                <h1 className="text-xl font-bold">Problems</h1>
                 <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                  {PROBLEMS.length} launch challenges validated by automated checks (starter fails, mutants fail, reference + alternative pass, deterministic).
+                  {solvedCount} of {PROBLEMS.length} solved
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openRandom}
-                className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="bb-btn"
               >
-                <Shuffle size={13} /> Random Challenge
+                <Shuffle size={13} /> Random problem
               </button>
             </div>
 
+            <div className="flex gap-2 overflow-x-auto py-1" role="group" aria-label="Filter by track">
+              <button type="button" aria-pressed={trackFilter === 'all'} onClick={() => setTrackFilter('all')} className="bb-pill">
+                All <span style={{ color: 'var(--muted)' }}>{PROBLEMS.length}</span>
+              </button>
+              {trackStats.map((t) => (
+                <button
+                  key={t.track}
+                  type="button"
+                  aria-pressed={trackFilter === t.track}
+                  onClick={() => setTrackFilter(t.track)}
+                  className="bb-pill"
+                  style={trackColor(t.track)}
+                >
+                  <span className="bb-dot" /> {TRACKS[t.track].label} <span style={{ color: 'var(--muted)' }}>{t.total}</span>
+                </button>
+              ))}
+            </div>
+
             {/* Filter Bar */}
-            <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+            <div className="bb-card flex flex-wrap items-center gap-2 p-3">
               <label className="relative flex-1 min-w-[200px]">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted)' }} />
                 <input
@@ -893,21 +881,6 @@ export function App() {
                   style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
                 />
               </label>
-              <select
-                id="filter-track"
-                name="filter-track"
-                aria-label="Filter by track"
-                value={trackFilter}
-                onChange={(e) => setTrackFilter(e.target.value as 'all' | Track)}
-                className="px-2.5 py-1.5 rounded-lg border text-xs"
-                style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-              >
-                <option value="all">All Tracks</option>
-                <option value="gym">Gym</option>
-                <option value="simulator">Flight Simulator</option>
-                <option value="design">System Design</option>
-                <option value="arena">Arena</option>
-              </select>
               <select
                 id="filter-difficulty"
                 name="filter-difficulty"
@@ -954,17 +927,16 @@ export function App() {
               tabIndex={0}
               role="region"
               aria-label="Problems list"
-              className="bb-table-wrap rounded-xl border"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              className="bb-card bb-table-wrap"
             >
               <table className="bb-table text-xs">
                 <thead>
                   <tr className="text-left" style={{ color: 'var(--muted)' }}>
-                    <th className="px-4 py-3 font-semibold">Problem</th>
+                    <th className="pl-4 py-3 w-8"><span className="sr-only">Status</span></th>
+                    <th className="px-3 py-3 font-semibold">Problem</th>
                     <th className="px-3 py-3 font-semibold">Track</th>
                     <th className="px-3 py-3 font-semibold">Domain</th>
                     <th className="px-3 py-3 font-semibold">Difficulty</th>
-                    <th className="px-3 py-3 font-semibold">Status</th>
                     <th className="px-3 py-3 font-semibold text-right">Best</th>
                   </tr>
                 </thead>
@@ -974,10 +946,17 @@ export function App() {
                     return (
                       <tr
                         key={p.slug}
-                        className="border-t hover:opacity-95"
-                        style={{ borderColor: 'var(--border)' }}
                       >
-                        <th className="px-4 py-3 text-left font-normal">
+                        <td className="pl-4 py-3">
+                          {prog?.status === 'solved' ? (
+                            <CheckCircle2 size={16} role="img" aria-label="Solved" style={{ color: 'var(--ok)' }} />
+                          ) : prog?.status === 'attempted' ? (
+                            <CircleDot size={16} role="img" aria-label="Attempted" style={{ color: 'var(--warn)' }} />
+                          ) : (
+                            <Circle size={16} role="img" aria-label="Not started" style={{ color: 'var(--border)' }} />
+                          )}
+                        </td>
+                        <th className="px-3 py-3 text-left font-normal">
                           <button
                             type="button"
                             onClick={() => openProblem(p.slug)}
@@ -992,23 +971,10 @@ export function App() {
                           </button>
                         </th>
                         <td className="px-3 py-3 whitespace-nowrap">
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                            {TRACK_LABELS[p.track]}
-                          </span>
+                          <TrackChip track={p.track} />
                         </td>
                         <td className="px-3 py-3 whitespace-nowrap" style={{ color: 'var(--muted)' }}>{p.domain}</td>
-                        <td className="px-3 py-3 whitespace-nowrap capitalize font-medium">{p.difficulty}</td>
-                        <td className="px-3 py-3 whitespace-nowrap">
-                          {prog?.status === 'solved' ? (
-                            <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ok)' }}>
-                              <CheckCircle2 size={13} /> Solved
-                            </span>
-                          ) : prog?.status === 'attempted' ? (
-                            <span style={{ color: 'var(--warn)' }}>Attempted</span>
-                          ) : (
-                            <span style={{ color: 'var(--muted)' }}>Unstarted</span>
-                          )}
-                        </td>
+                        <td className="px-3 py-3 whitespace-nowrap"><DifficultyChip difficulty={p.difficulty} /></td>
                         <td className="px-3 py-3 whitespace-nowrap text-right font-mono font-semibold">
                           {prog?.bestScore ? `${prog.bestScore}/100` : '—'}
                         </td>

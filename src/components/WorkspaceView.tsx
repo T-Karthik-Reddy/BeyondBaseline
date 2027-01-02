@@ -5,10 +5,14 @@ import {
   Bookmark,
   BookOpen,
   CheckCircle2,
+  ChartScatter,
+  ClipboardList,
   Cpu,
+  Database,
   GitCompareArrows,
   Play,
   RotateCcw,
+  Scale,
   ShieldAlert,
   Square,
   Terminal,
@@ -22,12 +26,14 @@ import type {
   ProblemProgress,
 } from '../types';
 import { engine, type EnginePhase } from '../engine/engineClient';
-import { renderSafeMarkdown } from '../services/markdown';
 import { CodeEditor } from './CodeEditor';
 import { ParetoScatterChart, type ParetoPoint } from './Charts';
 import { ComputeOffloadModal } from './ComputeOffloadModal';
-import { DataPreviewTab } from './DataPreviewTab';
-import { ConceptVisualizer } from './ConceptVisualizer';
+import { ComparisonView } from './ComparisonView';
+import { DataPreviewTab, hasDataset } from './DataPreviewTab';
+import { ProblemPanel } from './ProblemPanel';
+import type { SolutionPatch } from './Solutions';
+import { Section, TrackChip } from './Ui';
 import { DocsDrawer } from './DocsDrawer';
 
 interface WorkspaceViewProps {
@@ -41,6 +47,7 @@ interface WorkspaceViewProps {
   onGraded: (result: GradeResult, diagnosisChecked: string[]) => void;
   onToggleBookmark: () => void;
   onSaveNotes: (notes: string) => void;
+  onSaveSolutions: (patch: SolutionPatch) => void;
   onSaveDiagnosisChecklist: (checked: string[]) => void;
   onRateReview?: (days: number) => void;
   onOpenSyncSettings: () => void;
@@ -57,6 +64,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   onGraded,
   onToggleBookmark,
   onSaveNotes,
+  onSaveSolutions,
   onSaveDiagnosisChecklist,
   onRateReview,
   onOpenSyncSettings,
@@ -66,7 +74,6 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     fileList.includes(problem.entry_file) ? problem.entry_file : fileList[0]
   );
   const [diffMode, setDiffMode] = useState(false);
-  const [leftTab, setLeftTab] = useState<'statement' | 'data' | 'hints' | 'editorial' | 'diagnosis' | 'pareto' | 'notes'>('statement');
   const [outTab, setOutTab] = useState<'checks' | 'console' | 'tests' | 'audit'>('checks');
   const [customTestCode, setCustomTestCode] = useState<string>(
     `# Write your own assertions against ${problem.entry_file.replace(/\.py$/, '')}\nprint("Custom test harness ready.")\n`
@@ -94,8 +101,6 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       return [];
     }
   });
-  const [hintsShown, setHintsShown] = useState(progress?.hintsRevealed || 0);
-  const [editorialRevealed, setEditorialRevealed] = useState(progress?.status === 'solved');
   const [diagChecked, setDiagChecked] = useState<string[]>(progress?.diagnosisChecked || []);
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<EnginePhase>(() => (engine.isWarm() ? 'ready' : 'idle'));
@@ -111,15 +116,6 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   });
   const [offloadOpen, setOffloadOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
-
-  const statementHtml = useMemo(() => renderSafeMarkdown(problem.statement), [problem.statement]);
-  const editorialHtml = useMemo(() => renderSafeMarkdown(problem.editorial), [problem.editorial]);
-  const hintSections = useMemo(() => {
-    return problem.hints
-      .split(/(?=^##\s+)/m)
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [problem.hints]);
 
   const modifiedCount = fileList.filter((f) => (files[f] ?? '') !== (problem.workspace[f] ?? '')).length;
 
@@ -220,7 +216,6 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     setResult(res);
     setConsoleOut({ stdout: res.stdout || '', stderr: res.stderr || '', elapsedMs: res.elapsedMs, ok: res.passed });
     onGraded(res, diagChecked);
-    if (res.passed) setEditorialRevealed(true);
     setBusy(false);
   };
 
@@ -294,12 +289,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-sm font-bold truncate">{problem.title}</h1>
-              <span
-                className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded"
-                style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-              >
-                {problem.track}
-              </span>
+              <TrackChip track={problem.track} />
               <span className="text-[10px] px-1.5 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
                 {policyLabel}
               </span>
@@ -380,37 +370,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden">
         {/* Left Info Pane */}
         <aside
-          className="lg:col-span-4 border-b lg:border-b-0 lg:border-r flex flex-col min-h-[260px] lg:min-h-0"
+          className="lg:col-span-5 border-b lg:border-b-0 lg:border-r flex flex-col min-h-[260px] lg:min-h-0"
           style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
         >
-          <div className="flex border-b px-2 overflow-x-auto shrink-0" style={{ borderColor: 'var(--border)' }} role="tablist" aria-label="Problem details">
-            <button type="button" role="tab" aria-selected={leftTab === 'statement'} onClick={() => setLeftTab('statement')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-              Problem
-            </button>
-            <button type="button" role="tab" aria-selected={leftTab === 'data'} onClick={() => setLeftTab('data')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-              Data
-            </button>
-            {problem.track === 'simulator' && (
-              <button type="button" role="tab" aria-selected={leftTab === 'diagnosis'} onClick={() => setLeftTab('diagnosis')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-                Diagnosis ({diagChecked.length}/{problem.diagnosis_items?.length || 0})
-              </button>
-            )}
-            {problem.track === 'arena' && (
-              <button type="button" role="tab" aria-selected={leftTab === 'pareto'} onClick={() => setLeftTab('pareto')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-                Pareto
-              </button>
-            )}
-            <button type="button" role="tab" aria-selected={leftTab === 'hints'} onClick={() => setLeftTab('hints')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-              Hints
-            </button>
-            <button type="button" role="tab" aria-selected={leftTab === 'editorial'} onClick={() => setLeftTab('editorial')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-              Editorial
-            </button>
-            <button type="button" role="tab" aria-selected={leftTab === 'notes'} onClick={() => setLeftTab('notes')} className="bb-tab text-xs font-medium px-2.5 py-2 cursor-pointer">
-              Notes
-            </button>
-          </div>
-
           <div className="p-4 flex-1 overflow-y-auto space-y-3">
             {/* Constraint Shift Alert */}
             {problem.constraint_shift && (result?.constraint_shift_triggered || progress?.status === 'solved') && (
@@ -425,127 +387,92 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               </div>
             )}
 
-            {leftTab === 'statement' && (
-              <div className="bb-prose" dangerouslySetInnerHTML={{ __html: statementHtml }} />
-            )}
-
-            {leftTab === 'data' && (
-              <DataPreviewTab problem={problem} files={files} pyodideIndexUrl={settings.pyodideIndexUrl} />
-            )}
-
-            {leftTab === 'diagnosis' && problem.diagnosis_items && (
-              <div className="space-y-3">
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  Check every root cause you found before submitting. Your primary Diagnosis Score is measured automatically by how many single-bug mutants your <code>{problem.diagnosis_file}</code> kills!
-                </p>
-                {problem.diagnosis_items.map((item) => {
-                  const checked = diagChecked.includes(item.id);
-                  return (
-                    <label
-                      key={item.id}
-                      className="flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer"
-                      style={{
-                        background: checked ? 'var(--accent-soft)' : 'var(--surface-2)',
-                        borderColor: checked ? 'var(--accent)' : 'var(--border)',
-                      }}
+            <ProblemPanel
+              problem={problem}
+              files={files}
+              progress={progress}
+              onSaveNotes={onSaveNotes}
+              onSaveSolutions={onSaveSolutions}
+              sections={
+                <>
+                  {problem.track === 'compare' && (
+                    <Section title="Your comparison" icon={<Scale size={15} />} openWhen={Boolean(result?.comparison)}>
+                      {result?.comparison ? (
+                        <ComparisonView table={result.comparison} />
+                      ) : (
+                        <p className="text-xs" style={{ color: 'var(--muted)' }}>Submit your code to see the models side by side.</p>
+                      )}
+                    </Section>
+                  )}
+                  {problem.diagnosis_items && (
+                    <Section
+                      title="Diagnosis checklist"
+                      icon={<ClipboardList size={15} />}
+                      badge={`${diagChecked.length}/${problem.diagnosis_items.length}`}
                     >
-                      <input type="checkbox" checked={checked} onChange={() => toggleDiag(item.id)} className="mt-0.5" />
-                      <div>
-                        <div className="font-medium">{item.label}</div>
-                        <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
-                          Suspect file: {item.file}
+                      <div className="space-y-3">
+                        <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+                          Check every root cause you found before submitting. Your primary Diagnosis Score is measured automatically by how many single-bug mutants your <code>{problem.diagnosis_file}</code> kills!
+                        </p>
+                        {problem.diagnosis_items.map((item) => {
+                          const checked = diagChecked.includes(item.id);
+                          return (
+                            <label
+                              key={item.id}
+                              className="flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer"
+                              style={{
+                                background: checked ? 'var(--accent-soft)' : 'var(--surface-2)',
+                                borderColor: checked ? 'var(--accent)' : 'var(--border)',
+                              }}
+                            >
+                              <input type="checkbox" checked={checked} onChange={() => toggleDiag(item.id)} className="mt-0.5" />
+                              <div>
+                                <div className="font-medium">{item.label}</div>
+                                <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
+                                  Suspect file: {item.file}
+                                </div>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </Section>
+                  )}
+                  {pareto && (
+                    <Section title="Pareto chart" icon={<ChartScatter size={15} />}>
+                      <div className="space-y-3">
+                        <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                          Trade off {pareto?.yLabel} against {pareto?.xLabel}. Aim for the dashed <strong>Gold Zone</strong> (top-left).
+                        </p>
+                        <div className="p-2 rounded-xl border" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
+                          {pareto && <ParetoScatterChart points={paretoPoints} config={pareto} />}
                         </div>
+                        {progress?.bestMetrics && (
+                          <div className="grid grid-cols-2 gap-2 text-xs">
+                            {paretoMetrics.map((k) => (
+                              <div key={k} className="p-2.5 rounded-lg border" style={{ borderColor: 'var(--border)' }}>
+                                <div className="text-[10px] uppercase" style={{ color: 'var(--muted)' }}>{k.replace(/_/g, ' ')}</div>
+                                <div className="font-mono font-bold text-sm">{String(progress.bestMetrics?.[k] ?? '—')}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-
-            {leftTab === 'pareto' && (
-              <div className="space-y-3">
-                <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                  Trade off {pareto?.yLabel} against {pareto?.xLabel}. Aim for the dashed <strong>Gold Zone</strong> (top-left).
-                </p>
-                <div className="p-2 rounded-xl border" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
-                  {pareto && <ParetoScatterChart points={paretoPoints} config={pareto} />}
-                </div>
-                {progress?.bestMetrics && (
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    {paretoMetrics.map((k) => (
-                      <div key={k} className="p-2.5 rounded-lg border" style={{ borderColor: 'var(--border)' }}>
-                        <div className="text-[10px] uppercase" style={{ color: 'var(--muted)' }}>{k.replace(/_/g, ' ')}</div>
-                        <div className="font-mono font-bold text-sm">{String(progress.bestMetrics?.[k] ?? '—')}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {leftTab === 'hints' && (
-              <div className="space-y-3">
-                {hintSections.slice(0, hintsShown).map((sec, idx) => (
-                  <div
-                    key={idx}
-                    className="bb-prose p-3 rounded-xl border"
-                    style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-                    dangerouslySetInnerHTML={{ __html: renderSafeMarkdown(sec) }}
-                  />
-                ))}
-                {hintsShown < hintSections.length ? (
-                  <button
-                    type="button"
-                    onClick={() => setHintsShown((h) => h + 1)}
-                    className="text-xs font-medium px-3 py-2 rounded-lg border cursor-pointer"
-                    style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-                  >
-                    Reveal Hint {hintsShown + 1} of {hintSections.length}
-                  </button>
-                ) : (
-                  <p className="text-xs" style={{ color: 'var(--muted)' }}>All hints revealed.</p>
-                )}
-              </div>
-            )}
-
-            {leftTab === 'editorial' && (
-              editorialRevealed ? (
-                <div className="space-y-4">
-                  <div className="bb-prose" dangerouslySetInnerHTML={{ __html: editorialHtml }} />
-                  {problem.visualizer && <ConceptVisualizer kind={problem.visualizer} compact />}
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl border text-center space-y-2.5" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
-                  <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                    The editorial unlocks automatically after solving, or reveal it anytime for learning.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setEditorialRevealed(true)}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-                  >
-                    Reveal Editorial
-                  </button>
-                </div>
-              )
-            )}
-
-            {leftTab === 'notes' && (
-              <textarea
-                rows={14}
-                value={progress?.notes || ''}
-                onChange={(e) => onSaveNotes(e.target.value)}
-                placeholder="Personal notes, edge cases, and lessons learned (auto-saved to IndexedDB & synced via GitHub)..."
-                className="w-full p-3 rounded-lg border text-xs font-mono"
-                style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-              />
-            )}
+                    </Section>
+                  )}
+                  {hasDataset(problem) && (
+                    <Section title="Data preview" icon={<Database size={15} />}>
+                      <DataPreviewTab problem={problem} files={files} pyodideIndexUrl={settings.pyodideIndexUrl} />
+                    </Section>
+                  )}
+                </>
+              }
+            />
           </div>
         </aside>
 
         {/* Right: Multi-File Editor + Output Drawer */}
-        <section className="lg:col-span-8 flex flex-col min-h-0 overflow-hidden">
+        <section className="lg:col-span-7 flex flex-col min-h-0 overflow-hidden">
           {/* File Tabs */}
           <div
             className="flex items-center justify-between gap-2 px-2 border-b shrink-0 overflow-x-auto"
