@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Play, RotateCcw, XCircle } from 'lucide-react';
 import { engine } from '../engine/engineClient';
-import { DEFAULT_PYODIDE_CDN } from '../services/storage';
+import { DEFAULT_PYODIDE_CDN, recordDrillPass } from '../services/storage';
 
 interface SqlDrill {
   id: string;
@@ -194,6 +194,21 @@ interface QueryResult {
   error?: string;
 }
 
+const STORAGE_KEY = 'bb-sql-drills-v1';
+
+function loadSolved(): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, boolean>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 export const SqlDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
   pyodideIndexUrl = DEFAULT_PYODIDE_CDN,
 }) => {
@@ -205,18 +220,7 @@ export const SqlDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
   const [status, setStatus] = useState('Runs sqlite3 in sandboxed Worker A via Pyodide');
   const [result, setResult] = useState<QueryResult | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const [solved, setSolved] = useState<Record<string, boolean>>(() => {
-    try {
-      const raw = localStorage.getItem('bb-sql-drills-v1');
-      if (!raw) return {};
-      const parsed: unknown = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? (parsed as Record<string, boolean>)
-        : {};
-    } catch {
-      return {};
-    }
-  });
+  const [solved, setSolved] = useState<Record<string, boolean>>(loadSolved);
 
   const drill = DRILLS[idx];
   const currentSql = sqls[drill.id] ?? drill.starterSql;
@@ -269,15 +273,14 @@ except Exception as exc:
       const parsed = JSON.parse(last) as QueryResult;
       setResult(parsed);
       if (parsed.passed) {
-        setSolved((prev) => {
-          const next = { ...prev, [drill.id]: true };
-          try {
-            localStorage.setItem('bb-sql-drills-v1', JSON.stringify(next));
-          } catch {
-            // ignore quota
-          }
-          return next;
-        });
+        const next = { ...loadSolved(), ...solved, [drill.id]: true };
+        setSolved(next);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore quota
+        }
+        recordDrillPass(drill.id, 'sql');
         setStatus('Exact match!');
       } else if (parsed.error) {
         setStatus('SQL error');

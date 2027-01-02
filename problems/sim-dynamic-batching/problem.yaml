@@ -16,6 +16,7 @@ tags:
 - dynamic-batching
 - scheduling
 - audit-the-ai
+- constraint-shift
 entry_file: batcher.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
@@ -36,6 +37,16 @@ diagnosis_items:
   label: Floating-point timestamp rounding drops requests older than 100 ms
   file: queue_mgr.py
   distractor: true
+constraint_shift:
+  trigger: after_base_pass
+  title: 'Mid-Session Incident: Mixed Short+Long Prompt Burst'
+  description: A burst of 24 mixed short (8-20 tok) and long (80-175 tok) prompts
+    arrived! The batcher must preserve exact request ordering, enforce max_tokens=160
+    and max_batch_size=4 on every non-singleton batch, drop zero requests on queue flush,
+    and keep padding waste <= 35% by batching similar-length prompts together.
+  burst_requests: 24
+  max_tokens: 160
+  max_padding_waste: 0.35
 summary: An inference server's dynamic batcher passes fixed-size uniform tests, then
   sends answers to the wrong callers, drops the last partial batch on flush, and OOMs
   on long prompts. Find the three bugs, prove each one with a test, and fix them.

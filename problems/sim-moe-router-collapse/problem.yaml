@@ -16,6 +16,7 @@ tags:
 - load-balancing
 - transformers
 - audit-the-ai
+- constraint-shift
 entry_file: moe_layer.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
@@ -36,6 +37,15 @@ diagnosis_items:
   label: Expert output projection bias is initialized to ones instead of zeros
   file: experts.py
   distractor: true
+constraint_shift:
+  trigger: after_base_pass
+  title: 'Mid-Session Incident: Skewed Traffic Spike & Capacity Stress'
+  description: A 64-token burst hit the router with extreme skew (overloading experts
+    0 and 1 at capacity_factor=0.5)! Dropped tokens must preserve exact residual identity,
+    top-k weights must stay renormalized to 1.0, outputs must remain finite, and aux
+    loss must penalize monopoly routing over balanced traffic.
+  burst_tokens: 64
+  capacity_factor: 0.5
 summary: A Mixture-of-Experts layer runs cleanly when every expert has unlimited capacity,
   then collapses onto one expert, shrinks activations, and zeros out overflowed tokens.
   Find the three bugs, prove each one with a test, and fix them.

@@ -1,161 +1,1201 @@
 id,text,label
-1,Verify account password immediately ref74,spam
-2,WIN free cash prize now ref46,spam
-3,Limited offer double bonus ref83,spam
-4,Limited offer double bonus ref82,spam
-5,Verify account password immediately ref47,spam
-6,Verify account password immediately ref41,spam
-7,Claim urgent reward link ref44,spam
-8,Claim urgent reward link ref57,spam
-9,Claim urgent reward link ref36,spam
-10,Claim urgent reward link ref18,spam
-11,Claim urgent reward link ref19,spam
-12,WIN free cash prize now ref67,spam
-13,WIN free cash prize now ref67,spam
-14,WIN free cash prize now ref24,spam
-15,Claim urgent reward link ref32,spam
-16,WIN free cash prize now ref45,spam
-17,WIN free cash prize now ref66,spam
-18,Claim urgent reward link ref28,spam
-19,Limited offer double bonus ref17,spam
-20,Limited offer double bonus ref13,spam
-21,Verify account password immediately ref41,spam
-22,Claim urgent reward link ref66,spam
-23,WIN free cash prize now ref72,spam
-24,Verify account password immediately ref69,spam
-25,Verify account password immediately ref44,spam
-26,Verify account password immediately ref98,spam
-27,WIN free cash prize now ref67,spam
-28,Claim urgent reward link ref30,spam
-29,Limited offer double bonus ref67,spam
-30,Limited offer double bonus ref57,spam
-31,Limited offer double bonus ref25,spam
-32,Limited offer double bonus ref33,spam
-33,Claim urgent reward link ref28,spam
-34,WIN free cash prize now ref35,spam
-35,WIN free cash prize now ref80,spam
-36,Claim urgent reward link ref24,spam
-37,Limited offer double bonus ref53,spam
-38,WIN free cash prize now ref43,spam
-39,WIN free cash prize now ref67,spam
-40,Limited offer double bonus ref44,spam
-41,Pushed the dataset fix to main ref25,ham
-42,Lunch near the office at 12:30 ref54,ham
-43,Can you review the PR before noon ref38,ham
-44,Lunch near the office at 12:30 ref49,ham
-45,Can you review the PR before noon ref80,ham
-46,Lunch near the office at 12:30 ref73,ham
-47,Pushed the dataset fix to main ref53,ham
-48,Lunch near the office at 12:30 ref87,ham
-49,Meeting moved to 3pm tomorrow ref90,ham
-50,Pushed the dataset fix to main ref41,ham
-51,Meeting moved to 3pm tomorrow ref16,ham
-52,Lunch near the office at 12:30 ref92,ham
-53,Meeting moved to 3pm tomorrow ref68,ham
-54,Pushed the dataset fix to main ref37,ham
-55,Can you review the PR before noon ref46,ham
-56,Can you review the PR before noon ref29,ham
-57,Lunch near the office at 12:30 ref30,ham
-58,Can you review the PR before noon ref52,ham
-59,Pushed the dataset fix to main ref76,ham
-60,Can you review the PR before noon ref53,ham
-61,Can you review the PR before noon ref34,ham
-62,Can you review the PR before noon ref31,ham
-63,Pushed the dataset fix to main ref33,ham
-64,Lunch near the office at 12:30 ref18,ham
-65,Meeting moved to 3pm tomorrow ref87,ham
-66,Can you review the PR before noon ref47,ham
-67,Pushed the dataset fix to main ref42,ham
-68,Meeting moved to 3pm tomorrow ref12,ham
-69,Meeting moved to 3pm tomorrow ref92,ham
-70,Pushed the dataset fix to main ref58,ham
-71,Pushed the dataset fix to main ref18,ham
-72,Can you review the PR before noon ref83,ham
-73,Pushed the dataset fix to main ref31,ham
-74,Meeting moved to 3pm tomorrow ref32,ham
-75,Meeting moved to 3pm tomorrow ref30,ham
-76,Meeting moved to 3pm tomorrow ref43,ham
-77,Meeting moved to 3pm tomorrow ref28,ham
-78,Can you review the PR before noon ref43,ham
-79,Meeting moved to 3pm tomorrow ref30,ham
-80,Meeting moved to 3pm tomorrow ref38,ham
-81,Lunch near the office at 12:30 ref39,ham
-82,Can you review the PR before noon ref21,ham
-83,Lunch near the office at 12:30 ref33,ham
-84,Pushed the dataset fix to main ref19,ham
-85,Can you review the PR before noon ref22,ham
-86,Pushed the dataset fix to main ref52,ham
-87,Meeting moved to 3pm tomorrow ref67,ham
-88,Lunch near the office at 12:30 ref41,ham
-89,Meeting moved to 3pm tomorrow ref44,ham
-90,Pushed the dataset fix to main ref23,ham
-91,Can you review the PR before noon ref54,ham
-92,Can you review the PR before noon ref40,ham
-93,Meeting moved to 3pm tomorrow ref48,ham
-94,Can you review the PR before noon ref33,ham
-95,Meeting moved to 3pm tomorrow ref94,ham
-96,Can you review the PR before noon ref22,ham
-97,Pushed the dataset fix to main ref72,ham
-98,Can you review the PR before noon ref42,ham
-99,Can you review the PR before noon ref28,ham
-100,Pushed the dataset fix to main ref70,ham
-101,Pushed the dataset fix to main ref18,ham
-102,Lunch near the office at 12:30 ref76,ham
-103,Lunch near the office at 12:30 ref28,ham
-104,Pushed the dataset fix to main ref88,ham
-105,Can you review the PR before noon ref16,ham
-106,Meeting moved to 3pm tomorrow ref58,ham
-107,Pushed the dataset fix to main ref51,ham
-108,Meeting moved to 3pm tomorrow ref78,ham
-109,Can you review the PR before noon ref97,ham
-110,Meeting moved to 3pm tomorrow ref90,ham
-111,Lunch near the office at 12:30 ref92,ham
-112,Pushed the dataset fix to main ref62,ham
-113,Lunch near the office at 12:30 ref89,ham
-114,Meeting moved to 3pm tomorrow ref57,ham
-115,Meeting moved to 3pm tomorrow ref97,ham
-116,Meeting moved to 3pm tomorrow ref61,ham
-117,Meeting moved to 3pm tomorrow ref80,ham
-118,Lunch near the office at 12:30 ref71,ham
-119,Can you review the PR before noon ref61,ham
-120,Can you review the PR before noon ref69,ham
-121,Meeting moved to 3pm tomorrow ref19,ham
-122,Pushed the dataset fix to main ref47,ham
-123,Meeting moved to 3pm tomorrow ref78,ham
-124,Lunch near the office at 12:30 ref28,ham
-125,Can you review the PR before noon ref62,ham
-126,Lunch near the office at 12:30 ref43,ham
-127,Can you review the PR before noon ref51,ham
-128,Pushed the dataset fix to main ref33,ham
-129,Can you review the PR before noon ref43,ham
-130,Meeting moved to 3pm tomorrow ref89,ham
-131,Can you review the PR before noon ref27,ham
-132,Pushed the dataset fix to main ref32,ham
-133,Can you review the PR before noon ref37,ham
-134,Meeting moved to 3pm tomorrow ref70,ham
-135,Can you review the PR before noon ref23,ham
-136,Can you review the PR before noon ref47,ham
-137,Meeting moved to 3pm tomorrow ref62,ham
-138,Meeting moved to 3pm tomorrow ref49,ham
-139,Can you review the PR before noon ref83,ham
-140,Meeting moved to 3pm tomorrow ref79,ham
-141,Pushed the dataset fix to main ref63,ham
-142,Meeting moved to 3pm tomorrow ref31,ham
-143,Pushed the dataset fix to main ref18,ham
-144,Pushed the dataset fix to main ref39,ham
-145,Meeting moved to 3pm tomorrow ref24,ham
-146,Can you review the PR before noon ref50,ham
-147,Pushed the dataset fix to main ref92,ham
-148,Can you review the PR before noon ref75,ham
-149,Can you review the PR before noon ref36,ham
-150,Lunch near the office at 12:30 ref14,ham
-151,Lunch near the office at 12:30 ref75,ham
-152,Lunch near the office at 12:30 ref20,ham
-153,Lunch near the office at 12:30 ref65,ham
-154,Meeting moved to 3pm tomorrow ref40,ham
-155,Pushed the dataset fix to main ref18,ham
-156,Meeting moved to 3pm tomorrow ref19,ham
-157,Meeting moved to 3pm tomorrow ref15,ham
-158,Meeting moved to 3pm tomorrow ref68,ham
-159,Meeting moved to 3pm tomorrow ref46,ham
-160,Pushed the dataset fix to main ref57,ham
+1,"Just landed in Chicago, will ping you once I reach the hotel (ref 428)",ham
+2,"Hey, let's grab coffee near room 4B after demo (ref 655)",ham
+3,"Pushed the calibration fix to main, ready for review",ham
+4,Claim your unclaimed gift card voucher before midnight using CLAIM9,spam
+5,Left the badge on your desk after the workshop,ham
+6,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test!,spam
+7,Do you have the link for the demo slides? (ref 845),ham
+8,"Thanks for sending over the quarterly report, looks solid",ham
+9,"Just landed in Boston, will ping you once I reach the hotel!",ham
+10,Final notice: Your bank account is suspended. Confirm details at verify-now.example,spam
+11,Are we still on for sprint retro at 2:00 PM today?,ham
+12,"Just landed in San Diego, will ping you once I reach the hotel",ham
+13,Can you check the dataset metrics before our sync at 4:30 PM? (ref 500),ham
+14,Exclusive deal: Get $250 cashback when you activate BONUS7 (ref 658),spam
+15,WIN $500 cash prize now! Claim with code REWARD3 (ref 232),spam
+16,Updated the dataset notebook with the latest baseline numbers (ref 463),ham
+17,"Running about 10 mins late to the office lobby, starting soon!",ham
+18,Can you check the tokenizer metrics before our sync at 5:00 PM? (ref 693),ham
+19,"Thanks for sending over the quarterly report, looks solid",ham
+20,Congrats! You won a free gift card. Text FREE88 to claim today (ref 980),spam
+21,Congrats! You won a free shopping pass. Text VIP50 to claim today (ref 218),spam
+22,"WIN $2,500 cash prize now! Claim with code BONUS7 (ref 483)",spam
+23,Final notice: Your card is suspended. Confirm details at secure-link.test,spam
+24,Left the badge on your desk after the workshop,ham
+25,Free entry into our weekly gift card draw! Reply YES or visit verify-now.example!,spam
+26,"WIN $1,000 cash prize now! Claim with code WIN24!",spam
+27,Confirmed the reservation at room 4B for 10:00 tonight,ham
+28,Great job on the onboarding guide walkthrough earlier today,ham
+29,Confirmed the reservation at the cafe for 4:30 PM tonight,ham
+30,Pick up headphones on your way back if you pass the store (ref 332),ham
+31,Claim your unclaimed travel voucher voucher before midnight using CLAIM9!,spam
+32,Action required: Unusual login on bank account. Reset PIN here: bit.ly/claim,spam
+33,Do you have the link for the standup slides? (ref 835),ham
+34,Updated the tokenizer notebook with the latest baseline numbers,ham
+35,"Hey, let's grab coffee near room 4B after sprint retro",ham
+36,"Pushed the dataset fix to main, ready for review",ham
+37,"Running about 10 mins late to downtown, starting soon!",ham
+38,Do you have the link for the design review slides?,ham
+39,Can you check the dataset metrics before our sync at 3:15 PM?,ham
+40,Great job on the quarterly report walkthrough earlier today,ham
+41,Exclusive deal: Get $750 cashback when you activate BONUS7,spam
+42,Updated the UI layout notebook with the latest baseline numbers!,ham
+43,Good morning! Reminder to submit the eval notes by Friday,ham
+44,Action required: Unusual login on bank account. Reset PIN here: verify-now.example!,spam
+45,Great job on the benchmark summary walkthrough earlier today,ham
+46,"Pushed the tokenizer fix to main, ready for review!",ham
+47,Pick up notebook on your way back if you pass the store!,ham
+48,Security alert: card payment declined. Update billing at bit.ly/claim (ref 356),spam
+49,Great job on the eval notes walkthrough earlier today,ham
+50,"Running about 20 mins late to the office lobby, starting soon (ref 318)",ham
+51,Pick up oat milk on your way back if you pass the store,ham
+52,Do you have the link for the demo slides?,ham
+53,"Just landed in Chicago, will ping you once I reach the hotel",ham
+54,Are we still on for standup at 11:30 today?!,ham
+55,"Running about 15 mins late to campus, starting soon",ham
+56,"Just landed in Austin, will ping you once I reach the hotel (ref 555)",ham
+57,"Thanks for sending over the eval notes, looks solid",ham
+58,Pick up oat milk on your way back if you pass the store (ref 459),ham
+59,Good morning! Reminder to submit the benchmark summary by Friday,ham
+60,Good morning! Reminder to submit the quarterly report by Friday (ref 773),ham
+61,"Hey, let's grab coffee near downtown after sprint retro",ham
+62,Good morning! Reminder to submit the benchmark summary by Friday,ham
+63,Left the headphones on your desk after the workshop,ham
+64,"Just landed in Denver, will ping you once I reach the hotel",ham
+65,Do you have the link for the sprint retro slides?,ham
+66,Left the charger on your desk after the workshop,ham
+67,"Running about 10 mins late to campus, starting soon",ham
+68,Claim your unclaimed gift card voucher before midnight using VIP50 (ref 532),spam
+69,"Running about 10 mins late to room 4B, starting soon",ham
+70,"Just landed in Boston, will ping you once I reach the hotel",ham
+71,Updated the UI layout notebook with the latest baseline numbers,ham
+72,Pick up badge on your way back if you pass the store,ham
+73,Double your balance with our 100% reward link bit.ly/claim,spam
+74,Confirmed the reservation at the office lobby for 4:30 PM tonight,ham
+75,Left the oat milk on your desk after the workshop!,ham
+76,Claim your unclaimed travel voucher voucher before midnight using FREE88 (ref 746),spam
+77,"Thanks for sending over the eval notes, looks solid",ham
+78,Can you check the caching metrics before our sync at 11:30? (ref 850),ham
+79,Do you have the link for the sprint retro slides?,ham
+80,WIN $750 cash prize now! Claim with code REWARD3 (ref 840),spam
+81,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test,spam
+82,"Thanks for sending over the eval notes, looks solid!",ham
+83,Updated the caching notebook with the latest baseline numbers,ham
+84,"Pushed the UI layout fix to main, ready for review",ham
+85,"Hey, let's grab coffee near campus after standup!",ham
+86,"Running about 5 mins late to campus, starting soon (ref 764)",ham
+87,"Thanks for sending over the benchmark summary, looks solid",ham
+88,Great job on the eval notes walkthrough earlier today,ham
+89,Security alert: wallet payment declined. Update billing at promo-hub.example,spam
+90,Updated the RAG eval notebook with the latest baseline numbers!,ham
+91,Left the badge on your desk after the workshop (ref 279),ham
+92,Updated the RAG eval notebook with the latest baseline numbers,ham
+93,Are we still on for design review at 10:00 today?,ham
+94,"Hey, let's grab coffee near downtown after sprint retro",ham
+95,Good morning! Reminder to submit the schema spec by Friday (ref 615),ham
+96,"Running about 20 mins late to the cafe, starting soon (ref 267)",ham
+97,"Running about 20 mins late to the cafe, starting soon (ref 123)",ham
+98,Good morning! Reminder to submit the eval notes by Friday!,ham
+99,Do you have the link for the design review slides?!,ham
+100,"Running about 15 mins late to campus, starting soon!",ham
+101,"Running about 20 mins late to campus, starting soon (ref 912)",ham
+102,Confirmed the reservation at the office lobby for 5:00 PM tonight,ham
+103,"Exclusive deal: Get $1,000 cashback when you activate CLAIM9!",spam
+104,Exclusive deal: Get $750 cashback when you activate FREE88,spam
+105,Exclusive deal: Get $750 cashback when you activate WIN24,spam
+106,Great job on the eval notes walkthrough earlier today,ham
+107,Left the badge on your desk after the workshop!,ham
+108,Limited time offer: 150% bonus credits on your next deposit via verify-now.example,spam
+109,"Thanks for sending over the benchmark summary, looks solid",ham
+110,Can you check the tokenizer metrics before our sync at 4:30 PM?,ham
+111,Confirmed the reservation at room 4B for 2:00 PM tonight!,ham
+112,"Pushed the tokenizer fix to main, ready for review",ham
+113,Do you have the link for the 1:1 slides?,ham
+114,Confirmed the reservation at the cafe for 4:30 PM tonight!,ham
+115,Updated the UI layout notebook with the latest baseline numbers,ham
+116,Good morning! Reminder to submit the onboarding guide by Friday!,ham
+117,Great job on the benchmark summary walkthrough earlier today,ham
+118,"Hey, let's grab coffee near the office lobby after standup (ref 152)",ham
+119,URGENT: Verify your bank account password immediately at promo-hub.example!,spam
+120,Confirmed the reservation at downtown for 5:00 PM tonight,ham
+121,Confirmed the reservation at the office lobby for 3:15 PM tonight!,ham
+122,Claim your unclaimed gift card voucher before midnight using CLAIM9,spam
+123,Are we still on for sprint retro at 5:00 PM today?,ham
+124,"Hey, let's grab coffee near campus after sprint retro",ham
+125,Can you check the RAG eval metrics before our sync at 3:15 PM?!,ham
+126,Great job on the quarterly report walkthrough earlier today!,ham
+127,Good morning! Reminder to submit the schema spec by Friday,ham
+128,Double your balance with our 100% reward link bit.ly/claim,spam
+129,Confirmed the reservation at the office lobby for 10:00 tonight,ham
+130,"Pushed the tokenizer fix to main, ready for review!",ham
+131,Pick up charger on your way back if you pass the store,ham
+132,Left the oat milk on your desk after the workshop (ref 626),ham
+133,Double your balance with our 75% reward link promo-hub.example,spam
+134,"Hey, let's grab coffee near the office lobby after sprint retro!",ham
+135,"Running about 15 mins late to the cafe, starting soon!",ham
+136,Exclusive deal: Get $750 cashback when you activate FREE88!,spam
+137,Updated the calibration notebook with the latest baseline numbers!,ham
+138,Final notice: Your payroll portal is suspended. Confirm details at bit.ly/claim,spam
+139,Can you check the UI layout metrics before our sync at 5:00 PM?,ham
+140,Left the charger on your desk after the workshop,ham
+141,Claim your unclaimed gift card voucher before midnight using VIP50,spam
+142,Can you check the dataset metrics before our sync at 5:00 PM?,ham
+143,Great job on the schema spec walkthrough earlier today,ham
+144,Can you check the calibration metrics before our sync at 10:00?!,ham
+145,Exclusive deal: Get $250 cashback when you activate BONUS7,spam
+146,"Pushed the RAG eval fix to main, ready for review!",ham
+147,"Hey, let's grab coffee near room 4B after demo!",ham
+148,Left the oat milk on your desk after the workshop!,ham
+149,Final notice: Your bank account is suspended. Confirm details at verify-now.example (ref 176),spam
+150,Pick up headphones on your way back if you pass the store,ham
+151,Great job on the quarterly report walkthrough earlier today (ref 873),ham
+152,Final notice: Your payroll portal is suspended. Confirm details at secure-link.test (ref 934),spam
+153,Updated the caching notebook with the latest baseline numbers,ham
+154,Free entry into our weekly tablet draw! Reply YES or visit bit.ly/claim,spam
+155,Good morning! Reminder to submit the onboarding guide by Friday (ref 995),ham
+156,Updated the dataset notebook with the latest baseline numbers (ref 154),ham
+157,Left the charger on your desk after the workshop,ham
+158,Left the charger on your desk after the workshop!,ham
+159,Final notice: Your wallet is suspended. Confirm details at secure-link.test!,spam
+160,Do you have the link for the standup slides?,ham
+161,"Pushed the calibration fix to main, ready for review",ham
+162,Low-interest loan pre-approved for $250. Apply now at verify-now.example!,spam
+163,Free entry into our weekly tablet draw! Reply YES or visit verify-now.example,spam
+164,Left the badge on your desk after the workshop!,ham
+165,Can you check the UI layout metrics before our sync at 5:00 PM?!,ham
+166,"Running about 15 mins late to the cafe, starting soon",ham
+167,Are we still on for design review at 3:15 PM today?,ham
+168,Confirmed the reservation at downtown for 3:15 PM tonight,ham
+169,Great job on the schema spec walkthrough earlier today,ham
+170,Security alert: card payment declined. Update billing at promo-hub.example,spam
+171,Action required: Unusual login on bank account. Reset PIN here: promo-hub.example,spam
+172,Can you check the tokenizer metrics before our sync at 3:15 PM?,ham
+173,Free entry into our weekly shopping pass draw! Reply YES or visit bit.ly/claim,spam
+174,"Just landed in Boston, will ping you once I reach the hotel",ham
+175,Good morning! Reminder to submit the benchmark summary by Friday (ref 747),ham
+176,Final notice: Your card is suspended. Confirm details at secure-link.test,spam
+177,Double your balance with our 150% reward link secure-link.test!,spam
+178,"Hey, let's grab coffee near downtown after demo",ham
+179,Updated the tokenizer notebook with the latest baseline numbers,ham
+180,URGENT: Verify your wallet password immediately at verify-now.example!,spam
+181,Free entry into our weekly travel voucher draw! Reply YES or visit bit.ly/claim,spam
+182,Great job on the quarterly report walkthrough earlier today,ham
+183,"Thanks for sending over the eval notes, looks solid",ham
+184,Are we still on for demo at 11:30 today?,ham
+185,Are we still on for standup at 4:30 PM today?!,ham
+186,"Low-interest loan pre-approved for $1,000. Apply now at bit.ly/claim (ref 213)",spam
+187,URGENT: Verify your payroll portal password immediately at promo-hub.example!,spam
+188,Great job on the benchmark summary walkthrough earlier today,ham
+189,Can you check the tokenizer metrics before our sync at 11:30?,ham
+190,"Thanks for sending over the benchmark summary, looks solid (ref 947)",ham
+191,Do you have the link for the standup slides?,ham
+192,Are we still on for standup at 10:00 today?,ham
+193,Great job on the schema spec walkthrough earlier today,ham
+194,Updated the UI layout notebook with the latest baseline numbers (ref 449),ham
+195,Left the charger on your desk after the workshop,ham
+196,Double your balance with our 50% reward link bit.ly/claim!,spam
+197,Updated the caching notebook with the latest baseline numbers,ham
+198,"Hey, let's grab coffee near downtown after 1:1 (ref 345)",ham
+199,Free entry into our weekly tablet draw! Reply YES or visit promo-hub.example!,spam
+200,Updated the tokenizer notebook with the latest baseline numbers,ham
+201,Pick up oat milk on your way back if you pass the store,ham
+202,Are we still on for sprint retro at 4:30 PM today?!,ham
+203,Congrats! You won a free shopping pass. Text FREE88 to claim today!,spam
+204,URGENT: Verify your cloud billing password immediately at verify-now.example!,spam
+205,Good morning! Reminder to submit the quarterly report by Friday,ham
+206,Security alert: bank account payment declined. Update billing at verify-now.example,spam
+207,"Running about 5 mins late to the cafe, starting soon!",ham
+208,"Thanks for sending over the benchmark summary, looks solid (ref 565)",ham
+209,Great job on the benchmark summary walkthrough earlier today,ham
+210,Final notice: Your payroll portal is suspended. Confirm details at secure-link.test!,spam
+211,Left the charger on your desk after the workshop,ham
+212,"Pushed the UI layout fix to main, ready for review!",ham
+213,Congrats! You won a free smartphone. Text VIP50 to claim today!,spam
+214,"Just landed in Chicago, will ping you once I reach the hotel",ham
+215,Updated the caching notebook with the latest baseline numbers (ref 616),ham
+216,"Thanks for sending over the quarterly report, looks solid",ham
+217,"Pushed the calibration fix to main, ready for review",ham
+218,Great job on the quarterly report walkthrough earlier today,ham
+219,Claim your unclaimed travel voucher voucher before midnight using CLAIM9,spam
+220,Great job on the onboarding guide walkthrough earlier today (ref 247),ham
+221,"Exclusive deal: Get $1,000 cashback when you activate REWARD3",spam
+222,Claim your unclaimed smartphone voucher before midnight using REWARD3,spam
+223,Exclusive deal: Get $250 cashback when you activate FREE88 (ref 938),spam
+224,"Hey, let's grab coffee near room 4B after standup",ham
+225,Pick up headphones on your way back if you pass the store,ham
+226,"Pushed the tokenizer fix to main, ready for review",ham
+227,Are we still on for 1:1 at 5:00 PM today?,ham
+228,Good morning! Reminder to submit the schema spec by Friday,ham
+229,Good morning! Reminder to submit the eval notes by Friday,ham
+230,"Hey, let's grab coffee near downtown after design review!",ham
+231,"Just landed in Seattle, will ping you once I reach the hotel",ham
+232,Action required: Unusual login on card. Reset PIN here: secure-link.test,spam
+233,Good morning! Reminder to submit the quarterly report by Friday,ham
+234,Great job on the onboarding guide walkthrough earlier today,ham
+235,Left the oat milk on your desk after the workshop,ham
+236,Confirmed the reservation at room 4B for 11:30 tonight!,ham
+237,Are we still on for design review at 11:30 today?,ham
+238,Can you check the pipeline metrics before our sync at 10:00?,ham
+239,"Running about 15 mins late to campus, starting soon",ham
+240,Confirmed the reservation at the cafe for 2:00 PM tonight,ham
+241,Congrats! You won a free travel voucher. Text WIN24 to claim today,spam
+242,Great job on the benchmark summary walkthrough earlier today (ref 320),ham
+243,Are we still on for 1:1 at 5:00 PM today?,ham
+244,Good morning! Reminder to submit the benchmark summary by Friday,ham
+245,URGENT: Verify your bank account password immediately at verify-now.example!,spam
+246,"Just landed in Seattle, will ping you once I reach the hotel",ham
+247,"Hey, let's grab coffee near room 4B after sprint retro!",ham
+248,Security alert: bank account payment declined. Update billing at promo-hub.example,spam
+249,"Pushed the tokenizer fix to main, ready for review",ham
+250,"Pushed the UI layout fix to main, ready for review",ham
+251,Action required: Unusual login on card. Reset PIN here: bit.ly/claim,spam
+252,Great job on the eval notes walkthrough earlier today!,ham
+253,"Hey, let's grab coffee near campus after standup",ham
+254,"Hey, let's grab coffee near downtown after design review!",ham
+255,URGENT: Verify your cloud billing password immediately at secure-link.test!,spam
+256,"Low-interest loan pre-approved for $2,500. Apply now at promo-hub.example!",spam
+257,Action required: Unusual login on card. Reset PIN here: promo-hub.example,spam
+258,"Hey, let's grab coffee near downtown after design review",ham
+259,Updated the UI layout notebook with the latest baseline numbers,ham
+260,"Pushed the dataset fix to main, ready for review",ham
+261,"Pushed the caching fix to main, ready for review",ham
+262,Pick up badge on your way back if you pass the store,ham
+263,Do you have the link for the 1:1 slides?,ham
+264,"Hey, let's grab coffee near room 4B after demo (ref 166)",ham
+265,Do you have the link for the demo slides?,ham
+266,Good morning! Reminder to submit the quarterly report by Friday,ham
+267,Free entry into our weekly shopping pass draw! Reply YES or visit bit.ly/claim,spam
+268,Do you have the link for the 1:1 slides?!,ham
+269,"Pushed the dataset fix to main, ready for review",ham
+270,Great job on the benchmark summary walkthrough earlier today,ham
+271,"Running about 10 mins late to room 4B, starting soon",ham
+272,Security alert: card payment declined. Update billing at promo-hub.example!,spam
+273,Updated the dataset notebook with the latest baseline numbers!,ham
+274,Confirmed the reservation at downtown for 10:00 tonight,ham
+275,Good morning! Reminder to submit the schema spec by Friday,ham
+276,Good morning! Reminder to submit the eval notes by Friday!,ham
+277,Left the notebook on your desk after the workshop,ham
+278,Claim your unclaimed tablet voucher before midnight using REWARD3!,spam
+279,Updated the RAG eval notebook with the latest baseline numbers,ham
+280,"Hey, let's grab coffee near room 4B after 1:1 (ref 538)",ham
+281,Good morning! Reminder to submit the quarterly report by Friday!,ham
+282,Are we still on for standup at 3:15 PM today?,ham
+283,Do you have the link for the standup slides?,ham
+284,Confirmed the reservation at the office lobby for 10:00 tonight!,ham
+285,Claim your unclaimed tablet voucher before midnight using BONUS7,spam
+286,Left the notebook on your desk after the workshop,ham
+287,Pick up charger on your way back if you pass the store (ref 178),ham
+288,Low-interest loan pre-approved for $750. Apply now at bit.ly/claim,spam
+289,"Pushed the pipeline fix to main, ready for review",ham
+290,Security alert: wallet payment declined. Update billing at promo-hub.example (ref 167),spam
+291,Can you check the pipeline metrics before our sync at 5:00 PM?,ham
+292,WIN $750 cash prize now! Claim with code FREE88 (ref 164),spam
+293,Left the notebook on your desk after the workshop!,ham
+294,Are we still on for demo at 11:30 today?,ham
+295,"Hey, let's grab coffee near the cafe after design review!",ham
+296,Good morning! Reminder to submit the quarterly report by Friday,ham
+297,Confirmed the reservation at campus for 4:30 PM tonight,ham
+298,Security alert: payroll portal payment declined. Update billing at promo-hub.example!,spam
+299,Do you have the link for the 1:1 slides?,ham
+300,Do you have the link for the sprint retro slides? (ref 704),ham
+301,Confirmed the reservation at downtown for 2:00 PM tonight!,ham
+302,Free entry into our weekly travel voucher draw! Reply YES or visit verify-now.example,spam
+303,URGENT: Verify your wallet password immediately at promo-hub.example,spam
+304,Security alert: bank account payment declined. Update billing at verify-now.example,spam
+305,Claim your unclaimed travel voucher voucher before midnight using FREE88,spam
+306,Security alert: wallet payment declined. Update billing at secure-link.test,spam
+307,"Just landed in San Diego, will ping you once I reach the hotel (ref 621)",ham
+308,Left the charger on your desk after the workshop,ham
+309,Pick up headphones on your way back if you pass the store (ref 422),ham
+310,Updated the RAG eval notebook with the latest baseline numbers (ref 316),ham
+311,Do you have the link for the design review slides?,ham
+312,"Exclusive deal: Get $2,500 cashback when you activate WIN24",spam
+313,"Running about 5 mins late to the cafe, starting soon!",ham
+314,Great job on the schema spec walkthrough earlier today,ham
+315,Do you have the link for the 1:1 slides?,ham
+316,"Pushed the caching fix to main, ready for review!",ham
+317,Are we still on for design review at 5:00 PM today?,ham
+318,"Thanks for sending over the schema spec, looks solid!",ham
+319,Are we still on for standup at 10:00 today? (ref 686),ham
+320,Updated the pipeline notebook with the latest baseline numbers (ref 593),ham
+321,"Just landed in Denver, will ping you once I reach the hotel!",ham
+322,"Running about 10 mins late to the cafe, starting soon",ham
+323,"Running about 5 mins late to campus, starting soon",ham
+324,Action required: Unusual login on bank account. Reset PIN here: verify-now.example!,spam
+325,Pick up oat milk on your way back if you pass the store!,ham
+326,"Just landed in Chicago, will ping you once I reach the hotel",ham
+327,Low-interest loan pre-approved for $750. Apply now at bit.ly/claim!,spam
+328,"Running about 10 mins late to downtown, starting soon",ham
+329,Updated the calibration notebook with the latest baseline numbers!,ham
+330,Updated the pipeline notebook with the latest baseline numbers,ham
+331,Do you have the link for the demo slides?!,ham
+332,Updated the caching notebook with the latest baseline numbers,ham
+333,Great job on the eval notes walkthrough earlier today (ref 517),ham
+334,Updated the calibration notebook with the latest baseline numbers (ref 390),ham
+335,Good morning! Reminder to submit the benchmark summary by Friday,ham
+336,Great job on the benchmark summary walkthrough earlier today,ham
+337,Great job on the onboarding guide walkthrough earlier today,ham
+338,Do you have the link for the demo slides?!,ham
+339,Pick up headphones on your way back if you pass the store!,ham
+340,Limited time offer: 75% bonus credits on your next deposit via bit.ly/claim,spam
+341,"Thanks for sending over the schema spec, looks solid",ham
+342,Updated the caching notebook with the latest baseline numbers (ref 574),ham
+343,Good morning! Reminder to submit the eval notes by Friday,ham
+344,Confirmed the reservation at the office lobby for 11:30 tonight!,ham
+345,Great job on the eval notes walkthrough earlier today,ham
+346,"Just landed in Chicago, will ping you once I reach the hotel",ham
+347,Good morning! Reminder to submit the eval notes by Friday (ref 155),ham
+348,Pick up notebook on your way back if you pass the store,ham
+349,Can you check the tokenizer metrics before our sync at 2:00 PM?,ham
+350,"Just landed in Austin, will ping you once I reach the hotel (ref 526)",ham
+351,"Running about 10 mins late to downtown, starting soon",ham
+352,Updated the UI layout notebook with the latest baseline numbers!,ham
+353,"Hey, let's grab coffee near campus after sprint retro",ham
+354,Do you have the link for the sprint retro slides?,ham
+355,Left the oat milk on your desk after the workshop,ham
+356,"Pushed the caching fix to main, ready for review",ham
+357,Do you have the link for the sprint retro slides? (ref 144),ham
+358,Good morning! Reminder to submit the quarterly report by Friday!,ham
+359,Confirmed the reservation at room 4B for 10:00 tonight!,ham
+360,"Running about 15 mins late to campus, starting soon",ham
+361,Exclusive deal: Get $750 cashback when you activate CLAIM9 (ref 878),spam
+362,"Just landed in Boston, will ping you once I reach the hotel!",ham
+363,Great job on the benchmark summary walkthrough earlier today,ham
+364,Security alert: payroll portal payment declined. Update billing at secure-link.test,spam
+365,Great job on the onboarding guide walkthrough earlier today (ref 211),ham
+366,"Hey, let's grab coffee near downtown after sprint retro",ham
+367,Action required: Unusual login on card. Reset PIN here: verify-now.example,spam
+368,Good morning! Reminder to submit the eval notes by Friday (ref 137),ham
+369,Updated the caching notebook with the latest baseline numbers,ham
+370,"Running about 5 mins late to room 4B, starting soon",ham
+371,Do you have the link for the standup slides?,ham
+372,"Hey, let's grab coffee near room 4B after sprint retro!",ham
+373,"Pushed the caching fix to main, ready for review",ham
+374,Left the badge on your desk after the workshop (ref 811),ham
+375,Great job on the schema spec walkthrough earlier today!,ham
+376,Congrats! You won a free gift card. Text BONUS7 to claim today,spam
+377,Limited time offer: 200% bonus credits on your next deposit via promo-hub.example,spam
+378,"Running about 5 mins late to campus, starting soon",ham
+379,Do you have the link for the sprint retro slides?!,ham
+380,"Thanks for sending over the onboarding guide, looks solid",ham
+381,"Pushed the dataset fix to main, ready for review",ham
+382,"Exclusive deal: Get $1,000 cashback when you activate VIP50!",spam
+383,"Thanks for sending over the schema spec, looks solid (ref 819)",ham
+384,"Low-interest loan pre-approved for $2,500. Apply now at secure-link.test",spam
+385,Congrats! You won a free tablet. Text VIP50 to claim today,spam
+386,Congrats! You won a free gift card. Text BONUS7 to claim today (ref 630),spam
+387,Good morning! Reminder to submit the onboarding guide by Friday (ref 268),ham
+388,Good morning! Reminder to submit the schema spec by Friday (ref 899),ham
+389,Updated the caching notebook with the latest baseline numbers!,ham
+390,Claim your unclaimed smartphone voucher before midnight using VIP50 (ref 176),spam
+391,Confirmed the reservation at room 4B for 4:30 PM tonight,ham
+392,Pick up charger on your way back if you pass the store,ham
+393,"Just landed in Boston, will ping you once I reach the hotel",ham
+394,"Low-interest loan pre-approved for $2,500. Apply now at verify-now.example",spam
+395,"Running about 15 mins late to the office lobby, starting soon!",ham
+396,"Hey, let's grab coffee near campus after standup",ham
+397,Action required: Unusual login on card. Reset PIN here: verify-now.example,spam
+398,"Running about 20 mins late to downtown, starting soon (ref 954)",ham
+399,Do you have the link for the 1:1 slides?!,ham
+400,Can you check the UI layout metrics before our sync at 5:00 PM?,ham
+401,WIN $750 cash prize now! Claim with code FREE88!,spam
+402,Are we still on for design review at 11:30 today?!,ham
+403,"Hey, let's grab coffee near the cafe after demo",ham
+404,Left the badge on your desk after the workshop,ham
+405,"Thanks for sending over the schema spec, looks solid",ham
+406,"Just landed in Chicago, will ping you once I reach the hotel",ham
+407,"Pushed the tokenizer fix to main, ready for review",ham
+408,Do you have the link for the sprint retro slides?,ham
+409,Action required: Unusual login on bank account. Reset PIN here: verify-now.example (ref 349),spam
+410,Exclusive deal: Get $750 cashback when you activate WIN24 (ref 617),spam
+411,Free entry into our weekly travel voucher draw! Reply YES or visit promo-hub.example,spam
+412,Do you have the link for the demo slides?,ham
+413,Can you check the pipeline metrics before our sync at 10:00?,ham
+414,Pick up oat milk on your way back if you pass the store,ham
+415,"Low-interest loan pre-approved for $2,500. Apply now at secure-link.test (ref 795)",spam
+416,Claim your unclaimed smartphone voucher before midnight using VIP50,spam
+417,Great job on the onboarding guide walkthrough earlier today,ham
+418,"Just landed in San Diego, will ping you once I reach the hotel!",ham
+419,"Low-interest loan pre-approved for $2,500. Apply now at verify-now.example (ref 896)",spam
+420,Do you have the link for the 1:1 slides?,ham
+421,Do you have the link for the demo slides?,ham
+422,Updated the caching notebook with the latest baseline numbers,ham
+423,"Hey, let's grab coffee near campus after demo",ham
+424,Do you have the link for the design review slides?,ham
+425,Are we still on for design review at 3:15 PM today?,ham
+426,Updated the UI layout notebook with the latest baseline numbers!,ham
+427,"Just landed in Boston, will ping you once I reach the hotel (ref 823)",ham
+428,Good morning! Reminder to submit the benchmark summary by Friday,ham
+429,Congrats! You won a free smartphone. Text CLAIM9 to claim today (ref 841),spam
+430,Confirmed the reservation at room 4B for 11:30 tonight,ham
+431,Exclusive deal: Get $500 cashback when you activate CLAIM9,spam
+432,Do you have the link for the demo slides?,ham
+433,Can you check the caching metrics before our sync at 4:30 PM?,ham
+434,Pick up badge on your way back if you pass the store,ham
+435,Can you check the pipeline metrics before our sync at 10:00?!,ham
+436,Updated the caching notebook with the latest baseline numbers,ham
+437,Pick up notebook on your way back if you pass the store,ham
+438,WIN $250 cash prize now! Claim with code BONUS7,spam
+439,Double your balance with our 50% reward link bit.ly/claim!,spam
+440,Security alert: cloud billing payment declined. Update billing at verify-now.example,spam
+441,Updated the caching notebook with the latest baseline numbers,ham
+442,Pick up oat milk on your way back if you pass the store,ham
+443,"Exclusive deal: Get $2,500 cashback when you activate BONUS7",spam
+444,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test (ref 254),spam
+445,URGENT: Verify your cloud billing password immediately at verify-now.example!,spam
+446,Confirmed the reservation at campus for 2:00 PM tonight,ham
+447,"Pushed the tokenizer fix to main, ready for review (ref 288)",ham
+448,Limited time offer: 75% bonus credits on your next deposit via secure-link.test,spam
+449,Great job on the quarterly report walkthrough earlier today!,ham
+450,Security alert: wallet payment declined. Update billing at promo-hub.example,spam
+451,"Pushed the calibration fix to main, ready for review (ref 803)",ham
+452,Good morning! Reminder to submit the benchmark summary by Friday (ref 940),ham
+453,"Running about 15 mins late to downtown, starting soon",ham
+454,"Just landed in Austin, will ping you once I reach the hotel!",ham
+455,Confirmed the reservation at the cafe for 10:00 tonight,ham
+456,"Thanks for sending over the schema spec, looks solid",ham
+457,Great job on the eval notes walkthrough earlier today!,ham
+458,URGENT: Verify your cloud billing password immediately at bit.ly/claim!,spam
+459,Exclusive deal: Get $250 cashback when you activate REWARD3 (ref 224),spam
+460,"Just landed in Austin, will ping you once I reach the hotel (ref 871)",ham
+461,Good morning! Reminder to submit the benchmark summary by Friday,ham
+462,Are we still on for standup at 4:30 PM today?!,ham
+463,"Thanks for sending over the benchmark summary, looks solid!",ham
+464,Great job on the schema spec walkthrough earlier today,ham
+465,"Pushed the dataset fix to main, ready for review!",ham
+466,"Running about 10 mins late to room 4B, starting soon (ref 871)",ham
+467,Pick up charger on your way back if you pass the store!,ham
+468,Claim your unclaimed tablet voucher before midnight using REWARD3,spam
+469,Confirmed the reservation at the cafe for 4:30 PM tonight (ref 339),ham
+470,Left the charger on your desk after the workshop!,ham
+471,Are we still on for sprint retro at 4:30 PM today?!,ham
+472,Confirmed the reservation at the cafe for 10:00 tonight (ref 942),ham
+473,Confirmed the reservation at downtown for 4:30 PM tonight!,ham
+474,"Thanks for sending over the quarterly report, looks solid!",ham
+475,Claim your unclaimed shopping pass voucher before midnight using VIP50,spam
+476,Pick up notebook on your way back if you pass the store,ham
+477,Double your balance with our 200% reward link bit.ly/claim,spam
+478,Great job on the benchmark summary walkthrough earlier today,ham
+479,"Just landed in San Diego, will ping you once I reach the hotel",ham
+480,"Just landed in Denver, will ping you once I reach the hotel",ham
+481,Updated the RAG eval notebook with the latest baseline numbers!,ham
+482,Action required: Unusual login on wallet. Reset PIN here: bit.ly/claim,spam
+483,Double your balance with our 50% reward link bit.ly/claim,spam
+484,"Running about 5 mins late to the office lobby, starting soon",ham
+485,Are we still on for sprint retro at 10:00 today? (ref 408),ham
+486,Great job on the eval notes walkthrough earlier today,ham
+487,Action required: Unusual login on payroll portal. Reset PIN here: secure-link.test (ref 740),spam
+488,"Pushed the UI layout fix to main, ready for review!",ham
+489,Updated the pipeline notebook with the latest baseline numbers,ham
+490,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test!,spam
+491,Do you have the link for the demo slides?,ham
+492,Limited time offer: 100% bonus credits on your next deposit via secure-link.test!,spam
+493,Great job on the benchmark summary walkthrough earlier today,ham
+494,Security alert: cloud billing payment declined. Update billing at bit.ly/claim,spam
+495,Confirmed the reservation at room 4B for 10:00 tonight,ham
+496,Claim your unclaimed travel voucher voucher before midnight using CLAIM9 (ref 122),spam
+497,Left the oat milk on your desk after the workshop,ham
+498,"Running about 10 mins late to room 4B, starting soon",ham
+499,"Hey, let's grab coffee near the office lobby after standup (ref 669)",ham
+500,Good morning! Reminder to submit the eval notes by Friday,ham
+501,Confirmed the reservation at the cafe for 3:15 PM tonight,ham
+502,Confirmed the reservation at room 4B for 10:00 tonight (ref 818),ham
+503,Left the badge on your desk after the workshop!,ham
+504,"Pushed the pipeline fix to main, ready for review (ref 984)",ham
+505,Action required: Unusual login on card. Reset PIN here: secure-link.test (ref 426),spam
+506,Pick up headphones on your way back if you pass the store (ref 450),ham
+507,Pick up oat milk on your way back if you pass the store (ref 874),ham
+508,"Pushed the calibration fix to main, ready for review!",ham
+509,Left the oat milk on your desk after the workshop,ham
+510,Low-interest loan pre-approved for $250. Apply now at bit.ly/claim,spam
+511,"Exclusive deal: Get $2,500 cashback when you activate CLAIM9",spam
+512,Are we still on for 1:1 at 11:30 today? (ref 676),ham
+513,Updated the dataset notebook with the latest baseline numbers,ham
+514,Can you check the tokenizer metrics before our sync at 11:30?!,ham
+515,Can you check the RAG eval metrics before our sync at 11:30?!,ham
+516,Double your balance with our 75% reward link verify-now.example,spam
+517,Double your balance with our 100% reward link verify-now.example!,spam
+518,Security alert: wallet payment declined. Update billing at bit.ly/claim,spam
+519,"Pushed the UI layout fix to main, ready for review",ham
+520,"Just landed in Denver, will ping you once I reach the hotel!",ham
+521,"Running about 15 mins late to downtown, starting soon!",ham
+522,"Low-interest loan pre-approved for $2,500. Apply now at secure-link.test",spam
+523,Exclusive deal: Get $500 cashback when you activate FREE88,spam
+524,Security alert: wallet payment declined. Update billing at secure-link.test,spam
+525,Can you check the RAG eval metrics before our sync at 5:00 PM?,ham
+526,Can you check the RAG eval metrics before our sync at 5:00 PM?,ham
+527,Pick up notebook on your way back if you pass the store (ref 480),ham
+528,Congrats! You won a free travel voucher. Text CLAIM9 to claim today,spam
+529,"Thanks for sending over the eval notes, looks solid!",ham
+530,"WIN $2,500 cash prize now! Claim with code REWARD3",spam
+531,Claim your unclaimed travel voucher voucher before midnight using CLAIM9 (ref 625),spam
+532,"Running about 10 mins late to campus, starting soon",ham
+533,Updated the calibration notebook with the latest baseline numbers,ham
+534,"Hey, let's grab coffee near the office lobby after demo (ref 384)",ham
+535,"Just landed in Boston, will ping you once I reach the hotel",ham
+536,Claim your unclaimed smartphone voucher before midnight using CLAIM9,spam
+537,Do you have the link for the sprint retro slides?!,ham
+538,Good morning! Reminder to submit the schema spec by Friday,ham
+539,Updated the UI layout notebook with the latest baseline numbers (ref 838),ham
+540,Left the oat milk on your desk after the workshop,ham
+541,"Thanks for sending over the quarterly report, looks solid!",ham
+542,Updated the caching notebook with the latest baseline numbers,ham
+543,"Thanks for sending over the schema spec, looks solid",ham
+544,Good morning! Reminder to submit the onboarding guide by Friday,ham
+545,"Exclusive deal: Get $2,500 cashback when you activate BONUS7",spam
+546,"Running about 5 mins late to the cafe, starting soon",ham
+547,Great job on the schema spec walkthrough earlier today!,ham
+548,"Just landed in Seattle, will ping you once I reach the hotel!",ham
+549,Action required: Unusual login on payroll portal. Reset PIN here: bit.ly/claim,spam
+550,Exclusive deal: Get $250 cashback when you activate REWARD3,spam
+551,Are we still on for sprint retro at 3:15 PM today?,ham
+552,"Running about 15 mins late to campus, starting soon (ref 616)",ham
+553,"Running about 20 mins late to room 4B, starting soon",ham
+554,Free entry into our weekly gift card draw! Reply YES or visit secure-link.test (ref 938),spam
+555,Good morning! Reminder to submit the benchmark summary by Friday,ham
+556,Left the headphones on your desk after the workshop (ref 317),ham
+557,"Running about 20 mins late to downtown, starting soon",ham
+558,"Hey, let's grab coffee near the cafe after standup!",ham
+559,Claim your unclaimed smartphone voucher before midnight using VIP50,spam
+560,"Just landed in Austin, will ping you once I reach the hotel",ham
+561,Action required: Unusual login on wallet. Reset PIN here: verify-now.example,spam
+562,Claim your unclaimed shopping pass voucher before midnight using BONUS7 (ref 525),spam
+563,"Thanks for sending over the eval notes, looks solid!",ham
+564,"Hey, let's grab coffee near downtown after demo",ham
+565,Are we still on for 1:1 at 5:00 PM today?!,ham
+566,Security alert: wallet payment declined. Update billing at promo-hub.example (ref 154),spam
+567,"Hey, let's grab coffee near the office lobby after demo",ham
+568,"Pushed the tokenizer fix to main, ready for review!",ham
+569,Do you have the link for the sprint retro slides?!,ham
+570,Left the oat milk on your desk after the workshop,ham
+571,Are we still on for 1:1 at 5:00 PM today?,ham
+572,Exclusive deal: Get $250 cashback when you activate FREE88,spam
+573,Double your balance with our 75% reward link bit.ly/claim!,spam
+574,Confirmed the reservation at the office lobby for 2:00 PM tonight,ham
+575,"Hey, let's grab coffee near the cafe after 1:1",ham
+576,Left the headphones on your desk after the workshop,ham
+577,Pick up charger on your way back if you pass the store!,ham
+578,Action required: Unusual login on wallet. Reset PIN here: verify-now.example (ref 898),spam
+579,Action required: Unusual login on cloud billing. Reset PIN here: verify-now.example!,spam
+580,Are we still on for demo at 5:00 PM today?!,ham
+581,"Hey, let's grab coffee near the office lobby after design review",ham
+582,Good morning! Reminder to submit the onboarding guide by Friday,ham
+583,"Pushed the calibration fix to main, ready for review",ham
+584,"Pushed the calibration fix to main, ready for review",ham
+585,Free entry into our weekly tablet draw! Reply YES or visit verify-now.example,spam
+586,Good morning! Reminder to submit the quarterly report by Friday,ham
+587,Good morning! Reminder to submit the onboarding guide by Friday,ham
+588,Free entry into our weekly smartphone draw! Reply YES or visit bit.ly/claim,spam
+589,"Thanks for sending over the onboarding guide, looks solid!",ham
+590,Do you have the link for the design review slides?,ham
+591,"Just landed in San Diego, will ping you once I reach the hotel",ham
+592,Do you have the link for the 1:1 slides?!,ham
+593,Do you have the link for the sprint retro slides? (ref 540),ham
+594,Congrats! You won a free tablet. Text FREE88 to claim today,spam
+595,Updated the UI layout notebook with the latest baseline numbers!,ham
+596,"Just landed in Denver, will ping you once I reach the hotel",ham
+597,Double your balance with our 150% reward link promo-hub.example,spam
+598,"Running about 10 mins late to campus, starting soon (ref 112)",ham
+599,Final notice: Your wallet is suspended. Confirm details at bit.ly/claim,spam
+600,"Hey, let's grab coffee near downtown after standup!",ham
+601,"Running about 5 mins late to campus, starting soon (ref 648)",ham
+602,"Running about 20 mins late to the cafe, starting soon",ham
+603,"Thanks for sending over the benchmark summary, looks solid",ham
+604,"Just landed in Boston, will ping you once I reach the hotel",ham
+605,WIN $500 cash prize now! Claim with code BONUS7!,spam
+606,Updated the RAG eval notebook with the latest baseline numbers,ham
+607,Left the oat milk on your desk after the workshop,ham
+608,Double your balance with our 200% reward link bit.ly/claim!,spam
+609,Congrats! You won a free gift card. Text CLAIM9 to claim today (ref 515),spam
+610,Double your balance with our 100% reward link bit.ly/claim,spam
+611,Left the badge on your desk after the workshop (ref 529),ham
+612,Are we still on for standup at 2:00 PM today?,ham
+613,Low-interest loan pre-approved for $250. Apply now at bit.ly/claim,spam
+614,Can you check the RAG eval metrics before our sync at 5:00 PM?,ham
+615,"Hey, let's grab coffee near campus after sprint retro",ham
+616,Do you have the link for the standup slides?!,ham
+617,Pick up oat milk on your way back if you pass the store!,ham
+618,"Hey, let's grab coffee near room 4B after standup",ham
+619,"Thanks for sending over the onboarding guide, looks solid",ham
+620,Great job on the benchmark summary walkthrough earlier today,ham
+621,Great job on the benchmark summary walkthrough earlier today,ham
+622,Security alert: card payment declined. Update billing at bit.ly/claim,spam
+623,Pick up notebook on your way back if you pass the store,ham
+624,"Just landed in San Diego, will ping you once I reach the hotel (ref 176)",ham
+625,Pick up badge on your way back if you pass the store,ham
+626,"Hey, let's grab coffee near room 4B after demo",ham
+627,Great job on the onboarding guide walkthrough earlier today,ham
+628,"Pushed the tokenizer fix to main, ready for review!",ham
+629,Updated the dataset notebook with the latest baseline numbers,ham
+630,"Just landed in Denver, will ping you once I reach the hotel",ham
+631,"Hey, let's grab coffee near room 4B after design review (ref 993)",ham
+632,Updated the RAG eval notebook with the latest baseline numbers,ham
+633,"Running about 20 mins late to campus, starting soon",ham
+634,"Pushed the UI layout fix to main, ready for review",ham
+635,Pick up charger on your way back if you pass the store (ref 822),ham
+636,"Running about 15 mins late to room 4B, starting soon!",ham
+637,Confirmed the reservation at room 4B for 3:15 PM tonight,ham
+638,Left the headphones on your desk after the workshop!,ham
+639,Confirmed the reservation at downtown for 11:30 tonight,ham
+640,"Hey, let's grab coffee near room 4B after standup!",ham
+641,Left the headphones on your desk after the workshop (ref 170),ham
+642,Final notice: Your card is suspended. Confirm details at promo-hub.example!,spam
+643,Updated the pipeline notebook with the latest baseline numbers,ham
+644,Limited time offer: 50% bonus credits on your next deposit via promo-hub.example!,spam
+645,Can you check the tokenizer metrics before our sync at 3:15 PM?,ham
+646,Pick up notebook on your way back if you pass the store,ham
+647,"Pushed the calibration fix to main, ready for review",ham
+648,"Pushed the calibration fix to main, ready for review!",ham
+649,Pick up oat milk on your way back if you pass the store,ham
+650,Good morning! Reminder to submit the onboarding guide by Friday,ham
+651,Left the oat milk on your desk after the workshop,ham
+652,Great job on the onboarding guide walkthrough earlier today,ham
+653,Great job on the quarterly report walkthrough earlier today,ham
+654,Great job on the onboarding guide walkthrough earlier today!,ham
+655,Action required: Unusual login on bank account. Reset PIN here: promo-hub.example (ref 868),spam
+656,Do you have the link for the standup slides?,ham
+657,"Running about 5 mins late to room 4B, starting soon!",ham
+658,"Running about 20 mins late to the office lobby, starting soon!",ham
+659,Updated the tokenizer notebook with the latest baseline numbers,ham
+660,"Pushed the caching fix to main, ready for review!",ham
+661,"Just landed in Seattle, will ping you once I reach the hotel!",ham
+662,"Pushed the pipeline fix to main, ready for review",ham
+663,"Thanks for sending over the quarterly report, looks solid",ham
+664,Claim your unclaimed shopping pass voucher before midnight using CLAIM9,spam
+665,Can you check the caching metrics before our sync at 2:00 PM?,ham
+666,Double your balance with our 75% reward link bit.ly/claim,spam
+667,"Running about 10 mins late to the cafe, starting soon",ham
+668,Final notice: Your cloud billing is suspended. Confirm details at promo-hub.example,spam
+669,"Running about 10 mins late to downtown, starting soon",ham
+670,"Hey, let's grab coffee near the office lobby after 1:1",ham
+671,"Pushed the dataset fix to main, ready for review",ham
+672,URGENT: Verify your wallet password immediately at promo-hub.example,spam
+673,Action required: Unusual login on payroll portal. Reset PIN here: verify-now.example,spam
+674,Updated the caching notebook with the latest baseline numbers,ham
+675,Free entry into our weekly travel voucher draw! Reply YES or visit bit.ly/claim,spam
+676,Left the badge on your desk after the workshop,ham
+677,Left the oat milk on your desk after the workshop,ham
+678,Congrats! You won a free gift card. Text BONUS7 to claim today!,spam
+679,Congrats! You won a free shopping pass. Text BONUS7 to claim today!,spam
+680,Pick up badge on your way back if you pass the store,ham
+681,Pick up oat milk on your way back if you pass the store,ham
+682,Updated the caching notebook with the latest baseline numbers (ref 222),ham
+683,Updated the RAG eval notebook with the latest baseline numbers,ham
+684,Updated the dataset notebook with the latest baseline numbers,ham
+685,Pick up notebook on your way back if you pass the store,ham
+686,Security alert: card payment declined. Update billing at secure-link.test,spam
+687,Pick up headphones on your way back if you pass the store,ham
+688,Security alert: payroll portal payment declined. Update billing at verify-now.example,spam
+689,"Running about 20 mins late to downtown, starting soon",ham
+690,"Low-interest loan pre-approved for $1,000. Apply now at secure-link.test",spam
+691,Pick up oat milk on your way back if you pass the store (ref 848),ham
+692,"Exclusive deal: Get $1,000 cashback when you activate VIP50!",spam
+693,"Hey, let's grab coffee near the office lobby after standup (ref 899)",ham
+694,Confirmed the reservation at campus for 3:15 PM tonight!,ham
+695,Great job on the benchmark summary walkthrough earlier today,ham
+696,"Just landed in Austin, will ping you once I reach the hotel (ref 368)",ham
+697,Claim your unclaimed travel voucher voucher before midnight using WIN24,spam
+698,Congrats! You won a free shopping pass. Text CLAIM9 to claim today!,spam
+699,Great job on the eval notes walkthrough earlier today (ref 829),ham
+700,"Pushed the tokenizer fix to main, ready for review",ham
+701,Low-interest loan pre-approved for $750. Apply now at promo-hub.example,spam
+702,WIN $750 cash prize now! Claim with code CLAIM9,spam
+703,Do you have the link for the 1:1 slides?!,ham
+704,Are we still on for 1:1 at 4:30 PM today?,ham
+705,Pick up charger on your way back if you pass the store!,ham
+706,Action required: Unusual login on cloud billing. Reset PIN here: verify-now.example,spam
+707,"Thanks for sending over the benchmark summary, looks solid",ham
+708,"Pushed the pipeline fix to main, ready for review",ham
+709,Pick up headphones on your way back if you pass the store,ham
+710,Confirmed the reservation at downtown for 11:30 tonight,ham
+711,Good morning! Reminder to submit the onboarding guide by Friday,ham
+712,Pick up charger on your way back if you pass the store!,ham
+713,"Thanks for sending over the quarterly report, looks solid!",ham
+714,Great job on the schema spec walkthrough earlier today,ham
+715,Are we still on for sprint retro at 2:00 PM today?,ham
+716,Updated the RAG eval notebook with the latest baseline numbers,ham
+717,Do you have the link for the standup slides?,ham
+718,"Just landed in Denver, will ping you once I reach the hotel",ham
+719,"Thanks for sending over the onboarding guide, looks solid",ham
+720,Pick up oat milk on your way back if you pass the store (ref 247),ham
+721,"Running about 20 mins late to the cafe, starting soon!",ham
+722,"Just landed in Chicago, will ping you once I reach the hotel!",ham
+723,"Thanks for sending over the schema spec, looks solid!",ham
+724,"Just landed in Denver, will ping you once I reach the hotel!",ham
+725,Free entry into our weekly tablet draw! Reply YES or visit verify-now.example,spam
+726,"Thanks for sending over the schema spec, looks solid",ham
+727,Pick up headphones on your way back if you pass the store,ham
+728,Do you have the link for the standup slides?!,ham
+729,"Thanks for sending over the benchmark summary, looks solid",ham
+730,Claim your unclaimed smartphone voucher before midnight using REWARD3,spam
+731,WIN $500 cash prize now! Claim with code CLAIM9,spam
+732,"Hey, let's grab coffee near the cafe after 1:1 (ref 423)",ham
+733,"Just landed in Austin, will ping you once I reach the hotel",ham
+734,Good morning! Reminder to submit the schema spec by Friday,ham
+735,Low-interest loan pre-approved for $500. Apply now at promo-hub.example!,spam
+736,Do you have the link for the demo slides?!,ham
+737,"Thanks for sending over the eval notes, looks solid!",ham
+738,Do you have the link for the sprint retro slides?,ham
+739,Great job on the benchmark summary walkthrough earlier today!,ham
+740,"Thanks for sending over the onboarding guide, looks solid",ham
+741,Great job on the eval notes walkthrough earlier today,ham
+742,Double your balance with our 200% reward link promo-hub.example,spam
+743,Great job on the benchmark summary walkthrough earlier today!,ham
+744,Pick up oat milk on your way back if you pass the store,ham
+745,Updated the tokenizer notebook with the latest baseline numbers!,ham
+746,"Pushed the tokenizer fix to main, ready for review",ham
+747,Congrats! You won a free tablet. Text FREE88 to claim today,spam
+748,"Hey, let's grab coffee near the office lobby after sprint retro",ham
+749,"Low-interest loan pre-approved for $2,500. Apply now at promo-hub.example (ref 450)",spam
+750,Great job on the schema spec walkthrough earlier today,ham
+751,Great job on the benchmark summary walkthrough earlier today,ham
+752,Pick up notebook on your way back if you pass the store,ham
+753,Final notice: Your wallet is suspended. Confirm details at verify-now.example,spam
+754,Confirmed the reservation at campus for 10:00 tonight!,ham
+755,Great job on the benchmark summary walkthrough earlier today,ham
+756,URGENT: Verify your wallet password immediately at bit.ly/claim (ref 578),spam
+757,"Running about 15 mins late to campus, starting soon",ham
+758,"Thanks for sending over the quarterly report, looks solid",ham
+759,Low-interest loan pre-approved for $250. Apply now at promo-hub.example,spam
+760,Confirmed the reservation at campus for 11:30 tonight (ref 271),ham
+761,"Pushed the RAG eval fix to main, ready for review (ref 622)",ham
+762,"Hey, let's grab coffee near the cafe after standup!",ham
+763,URGENT: Verify your cloud billing password immediately at verify-now.example,spam
+764,"Exclusive deal: Get $1,000 cashback when you activate WIN24",spam
+765,Confirmed the reservation at downtown for 11:30 tonight,ham
+766,"Running about 20 mins late to the office lobby, starting soon",ham
+767,"Thanks for sending over the quarterly report, looks solid",ham
+768,Can you check the tokenizer metrics before our sync at 3:15 PM?,ham
+769,Good morning! Reminder to submit the onboarding guide by Friday!,ham
+770,"Running about 20 mins late to the cafe, starting soon (ref 152)",ham
+771,Claim your unclaimed travel voucher voucher before midnight using CLAIM9,spam
+772,"Running about 10 mins late to downtown, starting soon",ham
+773,Can you check the UI layout metrics before our sync at 11:30?,ham
+774,"Hey, let's grab coffee near campus after standup",ham
+775,Great job on the onboarding guide walkthrough earlier today,ham
+776,Do you have the link for the 1:1 slides?,ham
+777,Low-interest loan pre-approved for $250. Apply now at promo-hub.example,spam
+778,Are we still on for sprint retro at 4:30 PM today? (ref 745),ham
+779,Good morning! Reminder to submit the schema spec by Friday!,ham
+780,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test!,spam
+781,Great job on the onboarding guide walkthrough earlier today!,ham
+782,Left the headphones on your desk after the workshop!,ham
+783,Confirmed the reservation at room 4B for 3:15 PM tonight (ref 150),ham
+784,Confirmed the reservation at downtown for 10:00 tonight,ham
+785,Are we still on for demo at 2:00 PM today?!,ham
+786,Double your balance with our 75% reward link secure-link.test,spam
+787,"Pushed the RAG eval fix to main, ready for review!",ham
+788,Free entry into our weekly shopping pass draw! Reply YES or visit bit.ly/claim,spam
+789,Are we still on for sprint retro at 3:15 PM today?,ham
+790,URGENT: Verify your wallet password immediately at promo-hub.example (ref 582),spam
+791,Pick up oat milk on your way back if you pass the store!,ham
+792,Double your balance with our 100% reward link promo-hub.example (ref 988),spam
+793,Can you check the calibration metrics before our sync at 10:00?,ham
+794,Good morning! Reminder to submit the quarterly report by Friday,ham
+795,Do you have the link for the design review slides? (ref 497),ham
+796,"Just landed in Austin, will ping you once I reach the hotel",ham
+797,URGENT: Verify your bank account password immediately at verify-now.example,spam
+798,Can you check the UI layout metrics before our sync at 4:30 PM?,ham
+799,"Pushed the pipeline fix to main, ready for review",ham
+800,"Thanks for sending over the eval notes, looks solid!",ham
+801,Updated the dataset notebook with the latest baseline numbers!,ham
+802,"Just landed in Chicago, will ping you once I reach the hotel",ham
+803,"Running about 15 mins late to campus, starting soon!",ham
+804,Do you have the link for the sprint retro slides? (ref 538),ham
+805,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test,spam
+806,Confirmed the reservation at campus for 5:00 PM tonight,ham
+807,Great job on the eval notes walkthrough earlier today,ham
+808,"Hey, let's grab coffee near the cafe after demo",ham
+809,Are we still on for 1:1 at 11:30 today?!,ham
+810,"Thanks for sending over the eval notes, looks solid",ham
+811,"Running about 10 mins late to the office lobby, starting soon (ref 308)",ham
+812,Updated the calibration notebook with the latest baseline numbers!,ham
+813,Left the badge on your desk after the workshop (ref 443),ham
+814,Do you have the link for the sprint retro slides?,ham
+815,"Thanks for sending over the benchmark summary, looks solid",ham
+816,Good morning! Reminder to submit the eval notes by Friday!,ham
+817,"Hey, let's grab coffee near room 4B after standup",ham
+818,Claim your unclaimed travel voucher voucher before midnight using WIN24 (ref 581),spam
+819,"WIN $2,500 cash prize now! Claim with code FREE88",spam
+820,"Hey, let's grab coffee near room 4B after sprint retro",ham
+821,"Pushed the tokenizer fix to main, ready for review",ham
+822,Pick up badge on your way back if you pass the store,ham
+823,Limited time offer: 200% bonus credits on your next deposit via promo-hub.example!,spam
+824,Final notice: Your cloud billing is suspended. Confirm details at verify-now.example!,spam
+825,Action required: Unusual login on card. Reset PIN here: secure-link.test!,spam
+826,Limited time offer: 200% bonus credits on your next deposit via secure-link.test,spam
+827,Security alert: bank account payment declined. Update billing at verify-now.example,spam
+828,"Just landed in Boston, will ping you once I reach the hotel",ham
+829,Great job on the schema spec walkthrough earlier today (ref 996),ham
+830,"Pushed the dataset fix to main, ready for review",ham
+831,Left the oat milk on your desk after the workshop,ham
+832,Do you have the link for the standup slides?!,ham
+833,"Hey, let's grab coffee near campus after standup",ham
+834,Low-interest loan pre-approved for $500. Apply now at promo-hub.example,spam
+835,"Pushed the dataset fix to main, ready for review!",ham
+836,Confirmed the reservation at downtown for 3:15 PM tonight,ham
+837,"Hey, let's grab coffee near room 4B after demo",ham
+838,"Hey, let's grab coffee near campus after 1:1!",ham
+839,Action required: Unusual login on bank account. Reset PIN here: bit.ly/claim,spam
+840,Great job on the eval notes walkthrough earlier today (ref 123),ham
+841,Can you check the UI layout metrics before our sync at 2:00 PM?,ham
+842,"Pushed the tokenizer fix to main, ready for review!",ham
+843,Security alert: payroll portal payment declined. Update billing at bit.ly/claim,spam
+844,"Pushed the calibration fix to main, ready for review",ham
+845,Left the headphones on your desk after the workshop,ham
+846,"Hey, let's grab coffee near the office lobby after standup!",ham
+847,Great job on the benchmark summary walkthrough earlier today!,ham
+848,Pick up oat milk on your way back if you pass the store!,ham
+849,WIN $750 cash prize now! Claim with code REWARD3,spam
+850,"Low-interest loan pre-approved for $2,500. Apply now at bit.ly/claim",spam
+851,"Pushed the caching fix to main, ready for review",ham
+852,Free entry into our weekly travel voucher draw! Reply YES or visit promo-hub.example (ref 796),spam
+853,Do you have the link for the standup slides?,ham
+854,Left the charger on your desk after the workshop,ham
+855,"Running about 10 mins late to campus, starting soon",ham
+856,Pick up headphones on your way back if you pass the store (ref 566),ham
+857,Congrats! You won a free shopping pass. Text WIN24 to claim today,spam
+858,Limited time offer: 200% bonus credits on your next deposit via promo-hub.example (ref 790),spam
+859,Updated the caching notebook with the latest baseline numbers (ref 892),ham
+860,Great job on the schema spec walkthrough earlier today!,ham
+861,"Hey, let's grab coffee near downtown after sprint retro",ham
+862,Action required: Unusual login on bank account. Reset PIN here: promo-hub.example,spam
+863,Are we still on for design review at 10:00 today?!,ham
+864,Confirmed the reservation at room 4B for 4:30 PM tonight (ref 517),ham
+865,Can you check the calibration metrics before our sync at 11:30?!,ham
+866,Great job on the onboarding guide walkthrough earlier today,ham
+867,"Low-interest loan pre-approved for $2,500. Apply now at verify-now.example",spam
+868,Congrats! You won a free gift card. Text REWARD3 to claim today (ref 977),spam
+869,Low-interest loan pre-approved for $750. Apply now at verify-now.example,spam
+870,Updated the UI layout notebook with the latest baseline numbers!,ham
+871,Action required: Unusual login on payroll portal. Reset PIN here: verify-now.example,spam
+872,"Pushed the pipeline fix to main, ready for review!",ham
+873,Are we still on for design review at 11:30 today?,ham
+874,"Low-interest loan pre-approved for $2,500. Apply now at bit.ly/claim",spam
+875,Great job on the schema spec walkthrough earlier today,ham
+876,Good morning! Reminder to submit the schema spec by Friday,ham
+877,"Thanks for sending over the schema spec, looks solid!",ham
+878,Do you have the link for the design review slides?!,ham
+879,Left the notebook on your desk after the workshop (ref 750),ham
+880,Are we still on for demo at 5:00 PM today?!,ham
+881,"Thanks for sending over the schema spec, looks solid",ham
+882,Updated the caching notebook with the latest baseline numbers,ham
+883,Great job on the quarterly report walkthrough earlier today (ref 245),ham
+884,Limited time offer: 100% bonus credits on your next deposit via bit.ly/claim (ref 893),spam
+885,Pick up headphones on your way back if you pass the store (ref 943),ham
+886,Are we still on for standup at 10:00 today?!,ham
+887,Pick up badge on your way back if you pass the store,ham
+888,"Pushed the UI layout fix to main, ready for review (ref 703)",ham
+889,Claim your unclaimed gift card voucher before midnight using WIN24,spam
+890,Are we still on for sprint retro at 4:30 PM today?!,ham
+891,Exclusive deal: Get $500 cashback when you activate WIN24 (ref 998),spam
+892,Confirmed the reservation at the cafe for 2:00 PM tonight,ham
+893,Limited time offer: 200% bonus credits on your next deposit via verify-now.example!,spam
+894,Are we still on for standup at 11:30 today?,ham
+895,Pick up badge on your way back if you pass the store!,ham
+896,Updated the pipeline notebook with the latest baseline numbers,ham
+897,"Running about 5 mins late to campus, starting soon",ham
+898,"Hey, let's grab coffee near campus after demo!",ham
+899,"Just landed in Austin, will ping you once I reach the hotel",ham
+900,Are we still on for demo at 10:00 today?!,ham
+901,Left the charger on your desk after the workshop,ham
+902,Do you have the link for the demo slides?,ham
+903,Pick up headphones on your way back if you pass the store,ham
+904,"Pushed the caching fix to main, ready for review",ham
+905,Can you check the caching metrics before our sync at 5:00 PM?!,ham
+906,"Just landed in Seattle, will ping you once I reach the hotel",ham
+907,"Running about 20 mins late to room 4B, starting soon",ham
+908,"Just landed in Denver, will ping you once I reach the hotel",ham
+909,Pick up notebook on your way back if you pass the store,ham
+910,Great job on the benchmark summary walkthrough earlier today (ref 892),ham
+911,Pick up oat milk on your way back if you pass the store,ham
+912,Updated the pipeline notebook with the latest baseline numbers,ham
+913,Double your balance with our 200% reward link promo-hub.example,spam
+914,Double your balance with our 150% reward link secure-link.test,spam
+915,Are we still on for standup at 4:30 PM today?,ham
+916,Are we still on for 1:1 at 10:00 today?,ham
+917,"Hey, let's grab coffee near the office lobby after 1:1",ham
+918,"Hey, let's grab coffee near the cafe after standup",ham
+919,Are we still on for standup at 2:00 PM today?!,ham
+920,Pick up charger on your way back if you pass the store!,ham
+921,"Hey, let's grab coffee near downtown after design review!",ham
+922,Action required: Unusual login on card. Reset PIN here: verify-now.example (ref 737),spam
+923,Confirmed the reservation at campus for 3:15 PM tonight!,ham
+924,Do you have the link for the 1:1 slides?,ham
+925,Updated the calibration notebook with the latest baseline numbers,ham
+926,Action required: Unusual login on card. Reset PIN here: bit.ly/claim!,spam
+927,"Low-interest loan pre-approved for $1,000. Apply now at secure-link.test",spam
+928,Left the charger on your desk after the workshop,ham
+929,Updated the dataset notebook with the latest baseline numbers,ham
+930,Final notice: Your card is suspended. Confirm details at secure-link.test,spam
+931,"Thanks for sending over the onboarding guide, looks solid",ham
+932,"Running about 15 mins late to the cafe, starting soon",ham
+933,Are we still on for design review at 4:30 PM today?,ham
+934,Can you check the UI layout metrics before our sync at 4:30 PM?,ham
+935,Exclusive deal: Get $250 cashback when you activate BONUS7,spam
+936,"Just landed in Austin, will ping you once I reach the hotel",ham
+937,Great job on the onboarding guide walkthrough earlier today!,ham
+938,Left the oat milk on your desk after the workshop,ham
+939,Great job on the onboarding guide walkthrough earlier today!,ham
+940,Pick up headphones on your way back if you pass the store!,ham
+941,Are we still on for design review at 10:00 today?!,ham
+942,Double your balance with our 150% reward link promo-hub.example,spam
+943,Low-interest loan pre-approved for $750. Apply now at promo-hub.example,spam
+944,Updated the UI layout notebook with the latest baseline numbers (ref 974),ham
+945,"Running about 5 mins late to campus, starting soon!",ham
+946,Pick up headphones on your way back if you pass the store (ref 427),ham
+947,Updated the tokenizer notebook with the latest baseline numbers!,ham
+948,URGENT: Verify your card password immediately at bit.ly/claim,spam
+949,Double your balance with our 50% reward link secure-link.test,spam
+950,Action required: Unusual login on cloud billing. Reset PIN here: promo-hub.example!,spam
+951,Confirmed the reservation at the office lobby for 10:00 tonight (ref 923),ham
+952,"Thanks for sending over the benchmark summary, looks solid",ham
+953,Confirmed the reservation at campus for 4:30 PM tonight,ham
+954,"Running about 20 mins late to campus, starting soon",ham
+955,"Pushed the tokenizer fix to main, ready for review",ham
+956,"Thanks for sending over the benchmark summary, looks solid",ham
+957,Great job on the quarterly report walkthrough earlier today,ham
+958,"Running about 20 mins late to campus, starting soon",ham
+959,"Pushed the caching fix to main, ready for review",ham
+960,"Running about 10 mins late to the cafe, starting soon!",ham
+961,Claim your unclaimed travel voucher voucher before midnight using BONUS7!,spam
+962,Confirmed the reservation at the office lobby for 4:30 PM tonight (ref 640),ham
+963,Left the badge on your desk after the workshop!,ham
+964,"Running about 5 mins late to room 4B, starting soon",ham
+965,Security alert: payroll portal payment declined. Update billing at secure-link.test (ref 452),spam
+966,Good morning! Reminder to submit the benchmark summary by Friday!,ham
+967,Confirmed the reservation at the cafe for 3:15 PM tonight,ham
+968,"Pushed the dataset fix to main, ready for review",ham
+969,"Running about 10 mins late to the office lobby, starting soon",ham
+970,Are we still on for design review at 10:00 today?!,ham
+971,Pick up charger on your way back if you pass the store,ham
+972,Action required: Unusual login on wallet. Reset PIN here: bit.ly/claim,spam
+973,Pick up headphones on your way back if you pass the store,ham
+974,Do you have the link for the 1:1 slides?,ham
+975,Do you have the link for the demo slides?,ham
+976,"Hey, let's grab coffee near downtown after design review!",ham
+977,URGENT: Verify your cloud billing password immediately at promo-hub.example!,spam
+978,Exclusive deal: Get $750 cashback when you activate VIP50,spam
+979,"Just landed in Boston, will ping you once I reach the hotel (ref 774)",ham
+980,"Running about 5 mins late to downtown, starting soon!",ham
+981,URGENT: Verify your card password immediately at bit.ly/claim,spam
+982,Are we still on for design review at 2:00 PM today? (ref 733),ham
+983,"Pushed the caching fix to main, ready for review",ham
+984,Good morning! Reminder to submit the onboarding guide by Friday,ham
+985,Good morning! Reminder to submit the benchmark summary by Friday,ham
+986,Updated the RAG eval notebook with the latest baseline numbers,ham
+987,Final notice: Your cloud billing is suspended. Confirm details at promo-hub.example,spam
+988,Great job on the onboarding guide walkthrough earlier today!,ham
+989,Exclusive deal: Get $250 cashback when you activate REWARD3!,spam
+990,"Hey, let's grab coffee near campus after sprint retro (ref 219)",ham
+991,Pick up headphones on your way back if you pass the store (ref 956),ham
+992,Good morning! Reminder to submit the benchmark summary by Friday,ham
+993,"Running about 15 mins late to downtown, starting soon",ham
+994,"Thanks for sending over the eval notes, looks solid",ham
+995,Exclusive deal: Get $750 cashback when you activate FREE88 (ref 567),spam
+996,Free entry into our weekly smartphone draw! Reply YES or visit bit.ly/claim,spam
+997,Do you have the link for the design review slides?,ham
+998,Final notice: Your card is suspended. Confirm details at bit.ly/claim,spam
+999,"Running about 10 mins late to the cafe, starting soon!",ham
+1000,Security alert: wallet payment declined. Update billing at promo-hub.example,spam
+1001,"Hey, let's grab coffee near the cafe after standup!",ham
+1002,Action required: Unusual login on card. Reset PIN here: verify-now.example,spam
+1003,"Thanks for sending over the schema spec, looks solid",ham
+1004,Good morning! Reminder to submit the quarterly report by Friday,ham
+1005,"Running about 15 mins late to campus, starting soon",ham
+1006,Good morning! Reminder to submit the quarterly report by Friday!,ham
+1007,WIN $500 cash prize now! Claim with code REWARD3,spam
+1008,"Thanks for sending over the benchmark summary, looks solid (ref 226)",ham
+1009,"Exclusive deal: Get $2,500 cashback when you activate WIN24 (ref 499)",spam
+1010,Left the notebook on your desk after the workshop!,ham
+1011,"Hey, let's grab coffee near the cafe after standup",ham
+1012,Good morning! Reminder to submit the onboarding guide by Friday,ham
+1013,Low-interest loan pre-approved for $500. Apply now at secure-link.test,spam
+1014,Confirmed the reservation at the cafe for 4:30 PM tonight,ham
+1015,"Hey, let's grab coffee near campus after sprint retro (ref 406)",ham
+1016,Left the headphones on your desk after the workshop (ref 943),ham
+1017,Are we still on for design review at 2:00 PM today?,ham
+1018,"Hey, let's grab coffee near downtown after 1:1!",ham
+1019,"Exclusive deal: Get $2,500 cashback when you activate REWARD3 (ref 794)",spam
+1020,Final notice: Your bank account is suspended. Confirm details at bit.ly/claim!,spam
+1021,Good morning! Reminder to submit the eval notes by Friday,ham
+1022,Confirmed the reservation at the cafe for 5:00 PM tonight!,ham
+1023,Pick up oat milk on your way back if you pass the store!,ham
+1024,"Hey, let's grab coffee near the office lobby after 1:1 (ref 116)",ham
+1025,"Hey, let's grab coffee near the cafe after standup!",ham
+1026,Exclusive deal: Get $500 cashback when you activate REWARD3 (ref 522),spam
+1027,Updated the RAG eval notebook with the latest baseline numbers,ham
+1028,"Just landed in Boston, will ping you once I reach the hotel",ham
+1029,"Running about 20 mins late to the office lobby, starting soon",ham
+1030,"Running about 10 mins late to downtown, starting soon (ref 686)",ham
+1031,Left the badge on your desk after the workshop,ham
+1032,Good morning! Reminder to submit the eval notes by Friday (ref 567),ham
+1033,Great job on the onboarding guide walkthrough earlier today!,ham
+1034,"WIN $1,000 cash prize now! Claim with code FREE88!",spam
+1035,"Hey, let's grab coffee near the office lobby after standup!",ham
+1036,"Just landed in Denver, will ping you once I reach the hotel",ham
+1037,Can you check the tokenizer metrics before our sync at 11:30?,ham
+1038,Claim your unclaimed tablet voucher before midnight using VIP50 (ref 604),spam
+1039,URGENT: Verify your bank account password immediately at secure-link.test!,spam
+1040,Great job on the benchmark summary walkthrough earlier today,ham
+1041,Security alert: payroll portal payment declined. Update billing at promo-hub.example (ref 137),spam
+1042,Free entry into our weekly gift card draw! Reply YES or visit verify-now.example (ref 144),spam
+1043,Action required: Unusual login on card. Reset PIN here: verify-now.example,spam
+1044,Great job on the eval notes walkthrough earlier today,ham
+1045,Security alert: cloud billing payment declined. Update billing at secure-link.test!,spam
+1046,"Just landed in Denver, will ping you once I reach the hotel",ham
+1047,Are we still on for demo at 3:15 PM today?,ham
+1048,"Just landed in Seattle, will ping you once I reach the hotel",ham
+1049,Are we still on for demo at 5:00 PM today?,ham
+1050,"Thanks for sending over the benchmark summary, looks solid",ham
+1051,Pick up charger on your way back if you pass the store!,ham
+1052,"Low-interest loan pre-approved for $1,000. Apply now at bit.ly/claim",spam
+1053,"Pushed the UI layout fix to main, ready for review!",ham
+1054,Are we still on for 1:1 at 4:30 PM today?!,ham
+1055,Pick up badge on your way back if you pass the store,ham
+1056,"Pushed the RAG eval fix to main, ready for review",ham
+1057,URGENT: Verify your cloud billing password immediately at verify-now.example!,spam
+1058,Left the charger on your desk after the workshop (ref 166),ham
+1059,Good morning! Reminder to submit the schema spec by Friday,ham
+1060,Action required: Unusual login on payroll portal. Reset PIN here: secure-link.test,spam
+1061,"WIN $2,500 cash prize now! Claim with code CLAIM9",spam
+1062,"Pushed the UI layout fix to main, ready for review (ref 474)",ham
+1063,Exclusive deal: Get $500 cashback when you activate CLAIM9,spam
+1064,"Hey, let's grab coffee near the cafe after demo (ref 583)",ham
+1065,"Hey, let's grab coffee near the cafe after standup",ham
+1066,"Running about 10 mins late to campus, starting soon",ham
+1067,Great job on the eval notes walkthrough earlier today!,ham
+1068,"Just landed in Austin, will ping you once I reach the hotel",ham
+1069,Confirmed the reservation at campus for 11:30 tonight,ham
+1070,Are we still on for demo at 3:15 PM today?,ham
+1071,"Pushed the dataset fix to main, ready for review",ham
+1072,Limited time offer: 100% bonus credits on your next deposit via promo-hub.example,spam
+1073,Congrats! You won a free tablet. Text BONUS7 to claim today,spam
+1074,Good morning! Reminder to submit the quarterly report by Friday,ham
+1075,"Running about 15 mins late to the office lobby, starting soon (ref 385)",ham
+1076,Congrats! You won a free travel voucher. Text BONUS7 to claim today (ref 241),spam
+1077,Limited time offer: 200% bonus credits on your next deposit via promo-hub.example (ref 985),spam
+1078,"Running about 10 mins late to room 4B, starting soon",ham
+1079,Great job on the onboarding guide walkthrough earlier today!,ham
+1080,Great job on the schema spec walkthrough earlier today!,ham
+1081,"Thanks for sending over the onboarding guide, looks solid (ref 766)",ham
+1082,Left the oat milk on your desk after the workshop!,ham
+1083,Great job on the benchmark summary walkthrough earlier today (ref 567),ham
+1084,Final notice: Your bank account is suspended. Confirm details at bit.ly/claim,spam
+1085,WIN $750 cash prize now! Claim with code REWARD3 (ref 849),spam
+1086,Confirmed the reservation at room 4B for 5:00 PM tonight,ham
+1087,"Thanks for sending over the eval notes, looks solid",ham
+1088,Pick up oat milk on your way back if you pass the store (ref 625),ham
+1089,Do you have the link for the demo slides?!,ham
+1090,"Pushed the RAG eval fix to main, ready for review",ham
+1091,Pick up badge on your way back if you pass the store (ref 127),ham
+1092,Confirmed the reservation at room 4B for 4:30 PM tonight,ham
+1093,Free entry into our weekly gift card draw! Reply YES or visit secure-link.test,spam
+1094,Congrats! You won a free shopping pass. Text REWARD3 to claim today,spam
+1095,Can you check the pipeline metrics before our sync at 4:30 PM?,ham
+1096,"Running about 20 mins late to room 4B, starting soon (ref 911)",ham
+1097,"Running about 10 mins late to downtown, starting soon",ham
+1098,Great job on the benchmark summary walkthrough earlier today,ham
+1099,Great job on the schema spec walkthrough earlier today,ham
+1100,"Running about 10 mins late to the cafe, starting soon!",ham
+1101,Good morning! Reminder to submit the benchmark summary by Friday!,ham
+1102,"Thanks for sending over the onboarding guide, looks solid",ham
+1103,Do you have the link for the demo slides?,ham
+1104,Confirmed the reservation at the cafe for 3:15 PM tonight (ref 988),ham
+1105,"Hey, let's grab coffee near downtown after standup (ref 652)",ham
+1106,"Running about 10 mins late to room 4B, starting soon!",ham
+1107,Good morning! Reminder to submit the schema spec by Friday,ham
+1108,Left the badge on your desk after the workshop!,ham
+1109,"Running about 15 mins late to campus, starting soon",ham
+1110,"Pushed the UI layout fix to main, ready for review",ham
+1111,Are we still on for standup at 11:30 today?,ham
+1112,"Thanks for sending over the quarterly report, looks solid",ham
+1113,"Thanks for sending over the schema spec, looks solid!",ham
+1114,"Hey, let's grab coffee near campus after design review",ham
+1115,Double your balance with our 50% reward link promo-hub.example,spam
+1116,Good morning! Reminder to submit the eval notes by Friday,ham
+1117,Action required: Unusual login on wallet. Reset PIN here: bit.ly/claim (ref 737),spam
+1118,Action required: Unusual login on payroll portal. Reset PIN here: promo-hub.example,spam
+1119,Do you have the link for the demo slides?,ham
+1120,Action required: Unusual login on card. Reset PIN here: bit.ly/claim,spam
+1121,Pick up badge on your way back if you pass the store,ham
+1122,Are we still on for standup at 11:30 today?,ham
+1123,Claim your unclaimed tablet voucher before midnight using REWARD3 (ref 114),spam
+1124,Confirmed the reservation at room 4B for 4:30 PM tonight!,ham
+1125,"Hey, let's grab coffee near room 4B after sprint retro!",ham
+1126,Do you have the link for the 1:1 slides?,ham
+1127,Do you have the link for the 1:1 slides?!,ham
+1128,Double your balance with our 50% reward link verify-now.example (ref 348),spam
+1129,Do you have the link for the standup slides?,ham
+1130,Pick up notebook on your way back if you pass the store!,ham
+1131,Final notice: Your card is suspended. Confirm details at promo-hub.example,spam
+1132,Are we still on for standup at 5:00 PM today?,ham
+1133,Great job on the quarterly report walkthrough earlier today,ham
+1134,Do you have the link for the 1:1 slides?,ham
+1135,Great job on the benchmark summary walkthrough earlier today,ham
+1136,"Just landed in Austin, will ping you once I reach the hotel!",ham
+1137,Good morning! Reminder to submit the benchmark summary by Friday,ham
+1138,Updated the pipeline notebook with the latest baseline numbers (ref 639),ham
+1139,"Pushed the dataset fix to main, ready for review (ref 291)",ham
+1140,Limited time offer: 50% bonus credits on your next deposit via promo-hub.example,spam
+1141,Updated the RAG eval notebook with the latest baseline numbers,ham
+1142,Great job on the schema spec walkthrough earlier today (ref 810),ham
+1143,Can you check the caching metrics before our sync at 3:15 PM?!,ham
+1144,URGENT: Verify your payroll portal password immediately at verify-now.example,spam
+1145,Great job on the eval notes walkthrough earlier today!,ham
+1146,Pick up notebook on your way back if you pass the store (ref 994),ham
+1147,Do you have the link for the sprint retro slides?!,ham
+1148,Confirmed the reservation at room 4B for 11:30 tonight (ref 134),ham
+1149,WIN $500 cash prize now! Claim with code REWARD3,spam
+1150,"Thanks for sending over the eval notes, looks solid",ham
+1151,Do you have the link for the demo slides?!,ham
+1152,"Thanks for sending over the quarterly report, looks solid!",ham
+1153,Left the charger on your desk after the workshop!,ham
+1154,Good morning! Reminder to submit the quarterly report by Friday,ham
+1155,Pick up oat milk on your way back if you pass the store,ham
+1156,"Pushed the tokenizer fix to main, ready for review",ham
+1157,Security alert: bank account payment declined. Update billing at promo-hub.example,spam
+1158,Double your balance with our 75% reward link promo-hub.example,spam
+1159,"Pushed the dataset fix to main, ready for review",ham
+1160,"Running about 5 mins late to campus, starting soon",ham
+1161,Security alert: payroll portal payment declined. Update billing at verify-now.example!,spam
+1162,Final notice: Your cloud billing is suspended. Confirm details at secure-link.test,spam
+1163,"Hey, let's grab coffee near downtown after standup",ham
+1164,Security alert: wallet payment declined. Update billing at secure-link.test!,spam
+1165,Good morning! Reminder to submit the schema spec by Friday!,ham
+1166,Limited time offer: 200% bonus credits on your next deposit via promo-hub.example!,spam
+1167,Great job on the benchmark summary walkthrough earlier today,ham
+1168,Can you check the caching metrics before our sync at 11:30?!,ham
+1169,Pick up badge on your way back if you pass the store,ham
+1170,"Running about 20 mins late to the cafe, starting soon (ref 183)",ham
+1171,Good morning! Reminder to submit the eval notes by Friday,ham
+1172,Confirmed the reservation at the office lobby for 5:00 PM tonight!,ham
+1173,"Pushed the calibration fix to main, ready for review!",ham
+1174,"Thanks for sending over the schema spec, looks solid",ham
+1175,"Hey, let's grab coffee near campus after sprint retro",ham
+1176,Final notice: Your card is suspended. Confirm details at bit.ly/claim (ref 942),spam
+1177,"Running about 5 mins late to the cafe, starting soon!",ham
+1178,Left the headphones on your desk after the workshop (ref 788),ham
+1179,"Running about 10 mins late to downtown, starting soon (ref 380)",ham
+1180,Confirmed the reservation at room 4B for 11:30 tonight!,ham
+1181,Can you check the RAG eval metrics before our sync at 11:30?!,ham
+1182,Congrats! You won a free gift card. Text WIN24 to claim today!,spam
+1183,Great job on the benchmark summary walkthrough earlier today (ref 105),ham
+1184,Left the headphones on your desk after the workshop,ham
+1185,Free entry into our weekly smartphone draw! Reply YES or visit promo-hub.example!,spam
+1186,Pick up headphones on your way back if you pass the store!,ham
+1187,Great job on the schema spec walkthrough earlier today (ref 364),ham
+1188,"Running about 15 mins late to room 4B, starting soon!",ham
+1189,Updated the tokenizer notebook with the latest baseline numbers!,ham
+1190,"Just landed in Denver, will ping you once I reach the hotel",ham
+1191,Final notice: Your card is suspended. Confirm details at bit.ly/claim!,spam
+1192,Are we still on for 1:1 at 4:30 PM today?,ham
+1193,Updated the dataset notebook with the latest baseline numbers (ref 950),ham
+1194,Good morning! Reminder to submit the eval notes by Friday,ham
+1195,Left the charger on your desk after the workshop (ref 946),ham
+1196,Good morning! Reminder to submit the onboarding guide by Friday!,ham
+1197,Can you check the calibration metrics before our sync at 5:00 PM?,ham
+1198,Low-interest loan pre-approved for $750. Apply now at secure-link.test,spam
+1199,Pick up headphones on your way back if you pass the store,ham
+1200,Left the oat milk on your desk after the workshop,ham

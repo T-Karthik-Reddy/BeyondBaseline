@@ -25,11 +25,37 @@ def grade(payload: dict, seed: int = 903) -> dict:
         f"dropped={payload.get('dropped_count')}, residual_preserved={payload.get('residual_preserved')}",
     )
 
+    burst_dropped = int(payload.get("burst_dropped", 0))
+    burst_aux_gap = float(payload.get("burst_aux_gap", 0.0))
+    shift_ok = (
+        burst_dropped >= 40
+        and bool(payload.get("burst_residual_ok"))
+        and bool(payload.get("burst_active_changed"))
+        and bool(payload.get("burst_finite"))
+        and bool(payload.get("burst_weights_ok"))
+        and burst_aux_gap >= 0.2
+    )
+    add(
+        "constraint-shift-skew-spike",
+        "[Constraint Shift] Skewed 64-token spike keeps residual, weight norm & aux penalty",
+        shift_ok,
+        f"dropped={burst_dropped}, residual={payload.get('burst_residual_ok')}, weights_ok={payload.get('burst_weights_ok')}, aux_gap={burst_aux_gap:.3f}",
+    )
+
+    base_passed = all(c["passed"] for c in checks[:3])
+    all_passed = all(c["passed"] for c in checks)
     passed = sum(c["passed"] for c in checks)
     return {
-        "passed": passed == len(checks),
+        "passed": all_passed,
+        "base_passed": base_passed,
+        "constraint_shift_triggered": base_passed,
         "score": round(100 * passed / len(checks)),
         "summary": f"{passed}/{len(checks)} checks passed",
         "checks": checks,
-        "metrics": {"max_topk_sum_err": payload.get("max_topk_sum_err"), "dropped_count": payload.get("dropped_count")},
+        "metrics": {
+            "max_topk_sum_err": payload.get("max_topk_sum_err"),
+            "dropped_count": payload.get("dropped_count"),
+            "burst_dropped": burst_dropped,
+            "burst_aux_gap": round(burst_aux_gap, 4),
+        },
     }

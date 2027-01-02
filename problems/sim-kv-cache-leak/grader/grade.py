@@ -26,11 +26,37 @@ def grade(payload: dict, seed: int = 902) -> dict:
         f"max |logit diff|={diff:.2e}, isolated_len={payload.get('isolated_len')}",
     )
 
+    burst_max_len = int(payload.get("burst_max_len", 8))
+    burst_max_active = int(payload.get("burst_max_active", 999))
+    burst_diff = float(payload.get("burst_logits_diff", 1.0))
+    shift_ok = (
+        burst_max_active <= burst_max_len
+        and bool(payload.get("burst_cache_bounded"))
+        and bool(payload.get("burst_cache_tail_ok"))
+        and bool(payload.get("burst_len_isolated"))
+        and burst_diff < 1e-9
+    )
+    add(
+        "constraint-shift-session-burst",
+        f"[Constraint Shift] Bounded KV cache <= {burst_max_len} & zero bleed across 24-session burst",
+        shift_ok,
+        f"peak_len={burst_max_active}/{burst_max_len}, cache_ok={payload.get('burst_cache_bounded')}, tail_ok={payload.get('burst_cache_tail_ok')}, logit_diff={burst_diff:.2e}",
+    )
+
+    base_passed = all(c["passed"] for c in checks[:3])
+    all_passed = all(c["passed"] for c in checks)
     passed = sum(c["passed"] for c in checks)
     return {
-        "passed": passed == len(checks),
+        "passed": all_passed,
+        "base_passed": base_passed,
+        "constraint_shift_triggered": base_passed,
         "score": round(100 * passed / len(checks)),
         "summary": f"{passed}/{len(checks)} checks passed",
         "checks": checks,
-        "metrics": {"cross_request_logit_diff": diff, "long_cache_len": payload.get("long_cache_len")},
+        "metrics": {
+            "cross_request_logit_diff": diff,
+            "long_cache_len": payload.get("long_cache_len"),
+            "burst_peak_cache_len": burst_max_active,
+            "burst_logit_diff": burst_diff,
+        },
     }

@@ -16,6 +16,7 @@ tags:
 - attention
 - inference
 - audit-the-ai
+- constraint-shift
 entry_file: decoder.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
@@ -36,6 +37,14 @@ diagnosis_items:
   label: Projection weights are cast to float32 instead of preserving float64 precision
   file: model.py
   distractor: true
+constraint_shift:
+  trigger: after_base_pass
+  title: 'Mid-Session Incident: Concurrent Session Burst Cap'
+  description: Traffic surged to 24 sequential sessions with prompts exceeding max_len!
+    Every session must stay strictly bounded at <= max_len cached tokens, never leak
+    KV state across sessions, and match a cold decoder's logits bit-for-bit.
+  max_sessions: 24
+  burst_max_len: 8
 summary: An autoregressive decoder works on a single short prompt, then leaks memory,
   scrambles positions on long contexts, and bleeds context between requests. Find
   the three bugs, prove each one with a test, and fix them.

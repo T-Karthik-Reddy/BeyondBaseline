@@ -1,7 +1,29 @@
 import json
 import time
 import numpy as np
-from sklearn.metrics import roc_auc_score
+
+
+def _roc_auc_score(y_true: np.ndarray, y_score: np.ndarray) -> float:
+    y = np.asarray(y_true, dtype=np.int64)
+    s = np.asarray(y_score, dtype=np.float64)
+    pos = y == 1
+    n_pos = int(np.sum(pos))
+    n_neg = int(len(y) - n_pos)
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    order = np.argsort(s, kind="mergesort")
+    sorted_s = s[order]
+    ranks = np.empty(len(s), dtype=np.float64)
+    i = 0
+    while i < len(sorted_s):
+        j = i + 1
+        while j < len(sorted_s) and sorted_s[j] == sorted_s[i]:
+            j += 1
+        avg_rank = 0.5 * (i + j - 1) + 1.0
+        ranks[order[i:j]] = avg_rank
+        i = j
+    rank_sum_pos = float(np.sum(ranks[pos]))
+    return (rank_sum_pos - n_pos * (n_pos + 1) / 2.0) / float(n_pos * n_neg)
 
 from data_gen import (
     KNOWN_CATEGORIES,
@@ -40,7 +62,7 @@ def run_extract(seed: int = 1111):
     clean_res = pipe.predict_batch(clean_val_df)
     clean_probs = np.asarray(clean_res["probs"], dtype=np.float64)
     clean_auc = (
-        float(roc_auc_score(clean_val_df["risk_label"].to_numpy(), clean_probs))
+        float(_roc_auc_score(clean_val_df["risk_label"].to_numpy(), clean_probs))
         if np.all(np.isfinite(clean_probs))
         else 0.0
     )

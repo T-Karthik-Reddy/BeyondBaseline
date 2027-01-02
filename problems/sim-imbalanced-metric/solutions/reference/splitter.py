@@ -1,22 +1,29 @@
+import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
 
 def split_data(df: pd.DataFrame, seed: int = 303):
-    train_df, temp_df = train_test_split(
-        df,
-        test_size=0.4,
-        stratify=df["is_fraud"],
-        random_state=seed,
-    )
-    val_df, test_df = train_test_split(
-        temp_df,
-        test_size=0.5,
-        stratify=temp_df["is_fraud"],
-        random_state=seed,
-    )
+    rng = np.random.default_rng(seed)
+    y = df["is_fraud"].to_numpy(dtype=np.int64)
+    train_parts, val_parts, test_parts = [], [], []
+    for cls in np.unique(y):
+        idx = np.flatnonzero(y == cls)
+        rng.shuffle(idx)
+        n = len(idx)
+        n_train = int(round(0.6 * n))
+        n_val = int(round(0.2 * n))
+        train_parts.append(idx[:n_train])
+        val_parts.append(idx[n_train : n_train + n_val])
+        test_parts.append(idx[n_train + n_val :])
+
+    train_idx = np.concatenate(train_parts)
+    val_idx = np.concatenate(val_parts)
+    test_idx = np.concatenate(test_parts)
+    rng.shuffle(train_idx)
+    rng.shuffle(val_idx)
+    rng.shuffle(test_idx)
     return (
-        train_df.reset_index(drop=True),
-        val_df.reset_index(drop=True),
-        test_df.reset_index(drop=True),
+        df.iloc[train_idx].reset_index(drop=True),
+        df.iloc[val_idx].reset_index(drop=True),
+        df.iloc[test_idx].reset_index(drop=True),
     )

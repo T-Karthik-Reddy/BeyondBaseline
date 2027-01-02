@@ -12,7 +12,7 @@ const findChunk = (prefix) => files.find((f) => f.startsWith(prefix));
 
 const budgets = [
   { name: 'App entry (index-*.js)', prefix: 'index-', maxKb: 600 },
-  { name: 'Workspace/Monaco chunk (WorkspaceView-*.js)', prefix: 'WorkspaceView-', maxKb: 4800 },
+  { name: 'Workspace/Monaco chunk (WorkspaceView-*.js)', prefix: 'WorkspaceView-', maxKb: 3250 },
 ];
 
 let failed = false;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Play, RotateCcw, XCircle } from 'lucide-react';
 import { engine } from '../engine/engineClient';
-import { DEFAULT_PYODIDE_CDN } from '../services/storage';
+import { DEFAULT_PYODIDE_CDN, recordDrillPass } from '../services/storage';
 
 interface PythonDrill {
   id: string;
@@ -341,15 +341,14 @@ export const PythonDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
     setOutput({ ok: res.ok, stdout: res.stdout, stderr: res.stderr });
     if (res.ok) {
       setStatus('All assertions passed!');
-      setSolved((prev) => {
-        const next = { ...prev, [drill.id]: true };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        return next;
-      });
+      const next = { ...loadSolved(), ...solved, [drill.id]: true };
+      setSolved(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      recordDrillPass(drill.id, 'python');
     } else {
       setStatus('Assertion or runtime failure');
     }

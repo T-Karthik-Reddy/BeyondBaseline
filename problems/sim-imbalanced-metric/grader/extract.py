@@ -1,6 +1,23 @@
 import json
 import numpy as np
-from sklearn.metrics import f1_score, precision_score, recall_score
+
+
+def _precision_score(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    tp = int(np.sum((y_true == 1) & (y_pred == 1)))
+    fp = int(np.sum((y_true == 0) & (y_pred == 1)))
+    return tp / float(tp + fp) if (tp + fp) > 0 else 0.0
+
+
+def _recall_score(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    tp = int(np.sum((y_true == 1) & (y_pred == 1)))
+    fn = int(np.sum((y_true == 1) & (y_pred == 0)))
+    return tp / float(tp + fn) if (tp + fn) > 0 else 0.0
+
+
+def _f1_score(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    p = _precision_score(y_true, y_pred)
+    r = _recall_score(y_true, y_pred)
+    return 2.0 * p * r / (p + r) if (p + r) > 0 else 0.0
 
 import data_gen
 import pipeline
@@ -35,9 +52,9 @@ def run_extract(seed: int = 303):
     hold_probs = res_base["model"].predict_proba(X_hold)[:, 1]
     hold_preds = (hold_probs >= res_base["threshold"]).astype(np.int64)
 
-    hold_recall = float(recall_score(y_hold, hold_preds, zero_division=0))
-    hold_precision = float(precision_score(y_hold, hold_preds, zero_division=0))
-    hold_f1 = float(f1_score(y_hold, hold_preds, zero_division=0))
+    hold_recall = float(_recall_score(y_hold, hold_preds))
+    hold_precision = float(_precision_score(y_hold, hold_preds))
+    hold_f1 = float(_f1_score(y_hold, hold_preds))
     hold_alert_rate = float(np.mean(hold_preds))
 
     eval_out = pipeline.fit_and_evaluate(df, seed=seed, max_alert_rate=0.08)
