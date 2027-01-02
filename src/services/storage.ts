@@ -1,5 +1,5 @@
 import type { AppSettings, ExportBundle, ProblemProgress, SubmissionRecord } from '../types';
-import { cleanRuntimeUrl, isRecord } from './validate.ts';
+import { MAX_SOLUTIONS, cleanRuntimeUrl, isRecord } from './validate.ts';
 
 /** Keep this version in step with PYODIDE_VERSION in public/sw.js. */
 export const DEFAULT_PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
@@ -197,6 +197,20 @@ export async function clearAllLocalData(): Promise<void> {
 const later = (a?: string, b?: string): string | undefined => (!a ? b : !b ? a : a > b ? a : b);
 const earlier = (a?: string, b?: string): string | undefined => (!a ? b : !b ? a : a < b ? a : b);
 
+/** Every post from both devices, except the ones deleted on either. */
+function mergeSolutions(a: ProblemProgress, b: ProblemProgress): Pick<ProblemProgress, 'solutions' | 'deletedSolutions'> {
+  const deleted = new Set([...(a.deletedSolutions ?? []), ...(b.deletedSolutions ?? [])]);
+  const byId = new Map([...(a.solutions ?? []), ...(b.solutions ?? [])].map((s) => [s.id, s]));
+  const kept = [...byId.values()]
+    .filter((s) => !deleted.has(s.id))
+    .sort((x, y) => y.postedAt.localeCompare(x.postedAt))
+    .slice(0, MAX_SOLUTIONS);
+  return {
+    solutions: kept.length > 0 ? kept : undefined,
+    deletedSolutions: deleted.size > 0 ? [...deleted].slice(-200) : undefined,
+  };
+}
+
 function mergeProgress(local: ProblemProgress, remote: ProblemProgress): ProblemProgress {
   const remoteIsNewer = (remote.lastAttemptAt ?? '') > (local.lastAttemptAt ?? '');
   const newer = remoteIsNewer ? remote : local;
@@ -211,6 +225,7 @@ function mergeProgress(local: ProblemProgress, remote: ProblemProgress): Problem
     attempts: Math.max(local.attempts, remote.attempts),
     bookmarked: newer.bookmarked || older.bookmarked,
     notes: newer.notes || older.notes,
+    ...mergeSolutions(local, remote),
     lastAttemptAt: later(local.lastAttemptAt, remote.lastAttemptAt),
     solvedAt: earlier(local.solvedAt, remote.solvedAt),
   };

@@ -2,6 +2,7 @@ import type {
   ExportBundle,
   GitHubSyncConfig,
   GradeResult,
+  PostedSolution,
   ProblemProgress,
   SubmissionRecord,
 } from '../types';
@@ -68,6 +69,24 @@ function source(value: unknown): SubmissionRecord['source'] {
   return SOURCES.find((s) => s === value) ?? 'pyodide';
 }
 
+export const MAX_SOLUTIONS = 20;
+export const MAX_SOLUTION_BODY = 20_000;
+
+function cleanSolution(value: unknown): PostedSolution | null {
+  if (!isRecord(value) || !isSlug(value.id)) return null;
+  const title = text(value.title, 120).trim();
+  const postedAt = isoDate(value.postedAt);
+  if (!title || !postedAt) return null;
+  return {
+    id: value.id,
+    title,
+    body: text(value.body, MAX_SOLUTION_BODY),
+    files: cleanFiles(value.files) ?? {},
+    score: num(value.score, 0, 100) ?? 0,
+    postedAt,
+  };
+}
+
 export function cleanProgress(slug: string, value: unknown): ProblemProgress | null {
   if (!isSlug(slug) || !isRecord(value)) return null;
   const status = (['unstarted', 'attempted', 'solved'] as const).find((s) => s === value.status);
@@ -86,6 +105,15 @@ export function cleanProgress(slug: string, value: unknown): ProblemProgress | n
       ? value.diagnosisChecked.filter(isSlug).slice(0, 40)
       : undefined,
     hintsRevealed: num(value.hintsRevealed, 0, 50),
+    solutions: Array.isArray(value.solutions)
+      ? value.solutions
+          .slice(0, MAX_SOLUTIONS)
+          .map(cleanSolution)
+          .filter((s): s is PostedSolution => s !== null)
+      : undefined,
+    deletedSolutions: Array.isArray(value.deletedSolutions)
+      ? value.deletedSolutions.filter(isSlug).slice(0, 200)
+      : undefined,
   };
 }
 

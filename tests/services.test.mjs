@@ -82,6 +82,26 @@ test('merging two devices keeps the best of both', () => {
   }
 });
 
+test('posted solutions are cleaned, merged from both devices, and stay deleted', () => {
+  const post = (id, extra) => ({ id, title: `Post ${id}`, body: 'text', files: { 'solution.py': 'x = 1' }, score: 100, postedAt: T1, ...extra });
+  const clean = parseBundleJson(JSON.stringify(bundle({
+    'gym-pca': progress('gym-pca', {
+      solutions: [post('good', { files: { 'solution.py': 'x', '../evil.py': 'no' }, extra: 1 }), post('../bad'), post('untitled', { title: ' ' }), post('undated', { postedAt: 'x' }), null],
+      deletedSolutions: ['gone', 5, '__proto__'],
+    }),
+  }))).progress['gym-pca'];
+  assert.deepEqual(clean.solutions, [post('good', { files: { 'solution.py': 'x' } })]);
+  assert.deepEqual(clean.deletedSolutions, ['gone']);
+
+  const a = bundle({ x: progress('x', { solutions: [post('a'), post('shared')], deletedSolutions: ['old'], lastAttemptAt: T2 }) });
+  const b = bundle({ x: progress('x', { solutions: [post('b', { postedAt: T2 }), post('old'), post('shared')], lastAttemptAt: T1 }) });
+  for (const merged of [mergeExportBundles(a, b), mergeExportBundles(b, a)]) {
+    assert.equal(merged.progress.x.solutions[0].id, 'b');
+    assert.deepEqual(merged.progress.x.solutions.map((s) => s.id).sort(), ['a', 'b', 'shared']);
+    assert.deepEqual(merged.progress.x.deletedSolutions, ['old']);
+  }
+});
+
 test('streaks survive a day that is not over yet and stop at a gap', () => {
   const at = (day) => ({ timestamp: new Date(2026, 11, day, 9).toISOString() });
   const now = new Date(2026, 11, 20, 23);
