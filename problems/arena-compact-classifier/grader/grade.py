@@ -35,10 +35,13 @@ def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) 
     acc = float(accuracy_score(y_true, preds))
     prec = float(precision_score(y_true, preds, zero_division=0))
     rec = float(recall_score(y_true, preds, zero_division=0))
-    model_kb = max(0.01, float(payload.get("model_bytes", 9999999)) / 1024.0)
+    raw_bytes = payload.get("model_bytes", 9999999)
+    valid_bytes = isinstance(raw_bytes, (int, float)) and not isinstance(raw_bytes, bool) and np.isfinite(raw_bytes) and raw_bytes >= 64
+    model_kb = max(0.06, float(raw_bytes) / 1024.0) if valid_bytes else 9999.0
     elapsed_ms = float(payload.get("elapsed_ms", 100.0))
-    base_ms = max(1.0, float(ref_elapsed_ms if ref_elapsed_ms else elapsed_ms))
-    latency_ratio = elapsed_ms / base_ms
+    has_ref = ref_elapsed_ms is not None and float(ref_elapsed_ms) > 0
+    base_ms = max(1.0, float(ref_elapsed_ms)) if has_ref else max(1.0, elapsed_ms)
+    latency_ratio = (elapsed_ms / base_ms) if has_ref else 99.0
 
     # Composite multi-objective Pareto score (0 - 100)
     f1_part = np.clip((f1 - 0.5) / 0.45, 0.0, 1.0) * 55.0
@@ -50,8 +53,8 @@ def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) 
     checks = [
         {"id": "f1", "name": "F1 score >= 0.81 (Gold >= 0.86)", "passed": f1 >= 0.81, "message": f"F1={f1:.3f}"},
         {"id": "recall", "name": "Recall >= 0.78 (Gold >= 0.84)", "passed": rec >= 0.78, "message": f"Recall={rec:.3f}"},
-        {"id": "size", "name": "Model size <= 250 KB (Gold <= 25 KB)", "passed": model_kb <= 250.0, "message": f"{model_kb:.1f} KB"},
-        {"id": "latency", "name": "Latency ratio <= 4.0x ref (Gold <= 1.5x)", "passed": latency_ratio <= 4.0, "message": f"{latency_ratio:.2f}x ref"},
+        {"id": "size", "name": "Model size <= 250 KB & >= 64 B (honour-reported)", "passed": bool(valid_bytes and model_kb <= 250.0), "message": f"{model_kb:.1f} KB" if valid_bytes else f"Invalid model_bytes: {raw_bytes}"},
+        {"id": "latency", "name": "Latency ratio <= 4.0x ref (Gold <= 1.5x)", "passed": bool(has_ref and latency_ratio <= 4.0), "message": f"{latency_ratio:.2f}x ref" if has_ref else "Missing reference timing"},
     ]
     all_pass = all(c["passed"] for c in checks)
     is_gold = all_pass and f1 >= 0.86 and rec >= 0.84 and model_kb <= 25.0 and latency_ratio <= 1.5

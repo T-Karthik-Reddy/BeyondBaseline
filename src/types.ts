@@ -233,6 +233,7 @@ export interface ProblemProgress {
   attempts: number;
   bookmarked: boolean;
   notes: string;
+  updatedAt?: string;
   lastAttemptAt?: string;
   solvedAt?: string;
   nextReviewAt?: string;

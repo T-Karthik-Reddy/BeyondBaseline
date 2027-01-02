@@ -108,6 +108,12 @@ function isDirMode(py: PyodideInstance, mode: number): boolean {
   return (mode & 0o170000) === 0o040000;
 }
 
+const STDLIB_SHADOW_BLOCK = new Set([
+  'json.py', 'sys.py', 'os.py', 'io.py', 'math.py', 'traceback.py',
+  'contextlib.py', 'inspect.py', 'importlib.py', 'types.py', 'functools.py',
+  'numpy.py', 'pandas.py', 'scipy.py', 'sklearn.py', 'sqlite3.py',
+]);
+
 function resetWorkspaceFiles(py: PyodideInstance, files: Record<string, string>) {
   py.FS.mkdirTree('/workspace');
 
@@ -132,7 +138,11 @@ function resetWorkspaceFiles(py: PyodideInstance, files: Record<string, string>)
 
   for (const [relPath, content] of Object.entries(files)) {
     const clean = relPath.replace(/^\/+/, '');
-    if (!clean) continue;
+    if (!clean || clean.split('/').some((seg) => seg === '..' || seg === '.')) continue;
+    const base = clean.split('/').pop() || '';
+    if (STDLIB_SHADOW_BLOCK.has(base)) {
+      throw new Error(`Filename "${base}" is not allowed because it shadows a Python/ML standard module.`);
+    }
     const fullPath = `/workspace/${clean}`;
     const lastSlash = fullPath.lastIndexOf('/');
     if (lastSlash > 0) {
@@ -145,7 +155,37 @@ function resetWorkspaceFiles(py: PyodideInstance, files: Record<string, string>)
 const RESET_SYS_SCRIPT = `
 import io, os, sys, math, contextlib, traceback, json, importlib
 
+_BB_MAX_OUTPUT = 65536
+
+class _CappedWriter(io.StringIO):
+    def __init__(self, limit=_BB_MAX_OUTPUT):
+        super().__init__()
+        self._limit = limit
+        self._written = 0
+        self.truncated = False
+    def write(self, s):
+        if self._written >= self._limit:
+            self.truncated = True
+            return len(s)
+        rem = self._limit - self._written
+        if len(s) > rem:
+            super().write(s[:rem])
+            self._written = self._limit
+            self.truncated = True
+        else:
+            super().write(s)
+            self._written += len(s)
+        return len(s)
+    def getvalue_capped(self):
+        v = super().getvalue()
+        return v + ('\\n...[output truncated at 64 KB]' if self.truncated else '')
+
 def _bb_sanitize_json(obj):
+    if hasattr(obj, 'item') and callable(obj.item):
+        try:
+            obj = obj.item()
+        except Exception:
+            pass
     if isinstance(obj, float):
         if math.isnan(obj):
             return {'__bb_float__': 'nan'}
@@ -444,8 +484,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       const t0 = performance.now();
       const raw = (await py.runPythonAsync(
         `${RESET_SYS_SCRIPT}
-_out = io.StringIO()
-_err = io.StringIO()
+_out = _CappedWriter()
+_err = _CappedWriter()
 _ok = True
 with contextlib.redirect_stdout(_out), contextlib.redirect_stderr(_err):
     try:
@@ -455,7 +495,7 @@ with contextlib.redirect_stdout(_out), contextlib.redirect_stderr(_err):
     except Exception:
         _ok = False
         traceback.print_exc()
-json.dumps({'ok': _ok, 'stdout': _out.getvalue(), 'stderr': _err.getvalue()})`
+json.dumps({'ok': _ok, 'stdout': _out.getvalue_capped(), 'stderr': _err.getvalue_capped()})`
       )) as string;
       const elapsedMs = performance.now() - t0;
       const parsed = JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string };
@@ -473,8 +513,8 @@ json.dumps({'ok': _ok, 'stdout': _out.getvalue(), 'stderr': _err.getvalue()})`
       const t0 = performance.now();
       const raw = (await py.runPythonAsync(
         `${RESET_SYS_SCRIPT}
-_out = io.StringIO()
-_err = io.StringIO()
+_out = _CappedWriter()
+_err = _CappedWriter()
 _ok = True
 _payload = None
 with contextlib.redirect_stdout(_out), contextlib.redirect_stderr(_err):
@@ -485,7 +525,7 @@ with contextlib.redirect_stdout(_out), contextlib.redirect_stderr(_err):
     except Exception:
         _ok = False
         traceback.print_exc()
-json.dumps({'ok': _ok, 'payload': _bb_sanitize_json(_payload), 'stdout': _out.getvalue(), 'stderr': _err.getvalue()}, allow_nan=False)`
+json.dumps({'ok': _ok, 'payload': _bb_sanitize_json(_payload), 'stdout': _out.getvalue_capped(), 'stderr': _err.getvalue_capped()}, allow_nan=False)`
       )) as string;
       const elapsedMs = performance.now() - t0;
       const parsed = JSON.parse(raw) as {

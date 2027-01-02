@@ -105,9 +105,10 @@ self.addEventListener('fetch', (event) => {
 
   const basePath = getScopeBasePath();
   const isLocalAsset = url.pathname.startsWith(`${basePath}assets/`);
+  const isLocalDataset = url.pathname.startsWith(`${basePath}datasets/`);
   const isLocalPyodide = url.pathname.startsWith(`${basePath}pyodide/`);
 
-  if (isLocalAsset) {
+  if (isLocalAsset || isLocalDataset) {
     event.respondWith(cacheFirst(req, SHELL_CACHE));
     return;
   }
