@@ -1,0 +1,19 @@
+slug: paper-random-features
+title: "Reproduce a Paper: Random Features"
+track: paper
+domain: Classical ML
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+seed: 2007
+time_limit_ms: 45000
+estimated_minutes: 60
+tags:
+  - paper-reproduction
+  - kernel-methods
+  - random-features
+  - ridge-regression
+entry_file: reproduce.py
+summary: A well-known 2007 paper replaces a slow kernel with a handful of random cosines. Build the method, measure how fast its error falls, and decide which of three claims hold up.
