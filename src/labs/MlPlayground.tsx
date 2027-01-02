@@ -220,32 +220,52 @@ export const MlPlayground: React.FC = () => {
       <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-xl border p-4 space-y-2 flex flex-col items-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           <h3 className="text-xs font-semibold w-full">Live Decision Boundary (2-Layer MLP)</h3>
-          <canvas ref={canvasRef} width={300} height={300} className="w-full max-w-[300px] aspect-square rounded-lg border" style={{ borderColor: 'var(--border)' }} />
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>
-            Real batch gradient descent on 160 points running in TypeScript (no server, offline-ready).
+          <div className="relative flex flex-col items-center gap-1">
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>x₂</span>
+              <canvas ref={canvasRef} width={300} height={300} className="w-full max-w-[280px] aspect-square rounded-[4px] border" style={{ borderColor: 'var(--border)' }} />
+            </div>
+            <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>x₁ (feature 1, −1.5 to +1.5)</span>
+          </div>
+          <p className="text-xs text-center" style={{ color: 'var(--muted)' }}>
+            Real batch gradient descent on 160 points running locally in TypeScript.
           </p>
         </div>
 
-        <div className="rounded-xl border p-4 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <h3 className="text-xs font-semibold">Loss &amp; Accuracy Curve</h3>
-          <svg viewBox="0 0 320 220" className="w-full" role="img" aria-label="Training loss and accuracy curve">
-            <line x1={38} y1={16} x2={38} y2={186} stroke="var(--border-strong)" strokeWidth={1} />
-            <line x1={38} y1={186} x2={308} y2={186} stroke="var(--border-strong)" strokeWidth={1} />
-            {[0, 0.25, 0.5, 0.75, 1].map((f) => {
-              const y = 16 + f * 170;
-              const pct = Math.round((1 - f) * 100);
+        <div className="rounded-[6px] border p-4 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <h3 className="text-xs font-semibold">Loss &amp; Accuracy Curve (dual Y-axes)</h3>
+          <svg viewBox="0 0 360 230" className="w-full" role="img" aria-label="Training loss and accuracy curve with dual Y axes">
+            {/* Axes */}
+            <line x1={46} y1={16} x2={46} y2={176} stroke="var(--danger)" strokeWidth={1} />
+            <line x1={314} y1={16} x2={314} y2={176} stroke="var(--accent)" strokeWidth={1} />
+            <line x1={46} y1={176} x2={314} y2={176} stroke="var(--border-strong)" strokeWidth={1} />
+            {[0, 0.5, 1].map((f) => {
+              const y = 16 + f * 160;
+              const lossTick = ((1 - f) * maxLoss).toFixed(2);
+              const accTick = `${Math.round((1 - f) * 100)}%`;
               return (
                 <g key={f}>
-                  <line x1={38} y1={y} x2={308} y2={y} stroke="var(--border)" strokeWidth={0.8} strokeDasharray="2 3" />
-                  <text x={33} y={y + 4} fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">
-                    {pct}
+                  <line x1={46} y1={y} x2={314} y2={y} stroke="var(--border)" strokeWidth={0.8} strokeDasharray="2 3" />
+                  <text x={40} y={y + 4} fontSize="12" fill="var(--danger)" textAnchor="end" className="font-mono">
+                    {lossTick}
+                  </text>
+                  <text x={320} y={y + 4} fontSize="12" fill="var(--accent)" textAnchor="start" className="font-mono">
+                    {accTick}
                   </text>
                 </g>
               );
             })}
+            {/* X-axis epoch ticks */}
+            <text x={46} y={194} fontSize="12" fill="var(--muted)" textAnchor="start" className="font-mono">0</text>
+            <text x={180} y={194} fontSize="12" fill="var(--muted)" textAnchor="middle" className="font-mono">
+              {history.length > 1 ? `epoch ${Math.floor((history.length - 1) / 2)}` : 'epochs'}
+            </text>
+            <text x={314} y={194} fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">
+              {history.length > 1 ? history.length - 1 : ''}
+            </text>
             {history.length <= 1 ? (
-              <text x={173} y={102} fontSize="12" fill="var(--muted)" textAnchor="middle">
-                Click Step or Train to plot live loss &amp; accuracy
+              <text x={180} y={100} fontSize="12" fill="var(--muted)" textAnchor="middle">
+                Click Step or Train to plot live curves
               </text>
             ) : (
               <>
@@ -255,8 +275,8 @@ export const MlPlayground: React.FC = () => {
                   strokeWidth={2}
                   points={history
                     .map((h, i) => {
-                      const x = 38 + (i / Math.max(1, history.length - 1)) * 270;
-                      const y = 16 + (1 - Math.min(1, h.loss / maxLoss)) * 170;
+                      const x = 46 + (i / Math.max(1, history.length - 1)) * 268;
+                      const y = 16 + (1 - Math.min(1, h.loss / maxLoss)) * 160;
                       return `${x},${y}`;
                     })
                     .join(' ')}
@@ -267,16 +287,16 @@ export const MlPlayground: React.FC = () => {
                   strokeWidth={2}
                   points={history
                     .map((h, i) => {
-                      const x = 38 + (i / Math.max(1, history.length - 1)) * 270;
-                      const y = 16 + (1 - h.acc) * 170;
+                      const x = 46 + (i / Math.max(1, history.length - 1)) * 268;
+                      const y = 16 + (1 - h.acc) * 160;
                       return `${x},${y}`;
                     })
                     .join(' ')}
                 />
               </>
             )}
-            <text x={38} y={208} fontSize="12" fill="var(--danger)" fontWeight="600">● Loss (max {maxLoss.toFixed(2)})</text>
-            <text x={190} y={208} fontSize="12" fill="var(--accent)" fontWeight="600">● Accuracy (%)</text>
+            <text x={46} y={218} fontSize="12" fill="var(--danger)" fontWeight="600">● Loss (left axis)</text>
+            <text x={314} y={218} fontSize="12" fill="var(--accent)" fontWeight="600" textAnchor="end">● Accuracy % (right axis)</text>
           </svg>
         </div>
       </div>

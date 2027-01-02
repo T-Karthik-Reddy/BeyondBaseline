@@ -55,7 +55,7 @@ const ROUTE_ITEMS: { route: PaletteRoute; label: string; subtitle: string; icon:
   { route: 'problems', label: 'Problems', subtitle: 'Dense filterable problem catalog', icon: <Code2 size={15} /> },
   { route: 'curriculum', label: 'Curriculum', subtitle: 'Structured domain dependency map', icon: <Compass size={15} /> },
   { route: 'arena', label: 'Arena', subtitle: 'Multi-objective Pareto optimization contests', icon: <Trophy size={15} /> },
-  { route: 'competitions', label: 'Competitions', subtitle: 'Weekly local rotation & honour-system board', icon: <Medal size={15} /> },
+  { route: 'competitions', label: 'Competitions', subtitle: 'Weekly challenge & saved comparison runs', icon: <Medal size={15} /> },
   { route: 'labs', label: 'Labs', subtitle: 'Interactive browser ML visualizers', icon: <FlaskConical size={15} /> },
   { route: 'practice', label: 'Practice', subtitle: 'Python & SQL drills and reference sheets', icon: <Terminal size={15} /> },
 ];
