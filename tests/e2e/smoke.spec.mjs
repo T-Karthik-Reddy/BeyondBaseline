@@ -42,5 +42,5 @@ test('Problem hash route survives reload', async ({ page }) => {
   await page.goto('/#/problems/gym-ridge-regression');
   await page.waitForSelector('text=Ridge Regression (Unpenalized Bias)', { timeout: 10_000 });
   await page.reload();
-  await expect(page.locator('text=Ridge Regression (Unpenalized Bias)')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ridge Regression (Unpenalized Bias)' }).first()).toBeVisible();
 });
