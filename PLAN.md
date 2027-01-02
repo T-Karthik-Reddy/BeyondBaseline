@@ -4,7 +4,7 @@ BeyondBaseline is a zero-cost, local-first practice site for machine learning en
 
 > **Zero-Cost Goal:** Learning should not come at a cost. BeyondBaseline runs entirely on the learner's own device, stores progress in IndexedDB and optionally the learner's **own GitHub repo/Gist**, and offloads heavy CPU/GPU workloads to the learner's **own Google Colab or Kaggle** notebooks—with no mandatory account, server, Docker, database, or cloud GPU billing.
 
-> **Current Snapshot (`main`):** Working end-to-end workbench built as a static site (Vite + React + TypeScript + Tailwind v4), Dual-Worker Pyodide engine, BYO-GitHub Sync, Colab/Kaggle `.ipynb` + receipt export/import, **54 validated problems** (**Gym 34**, **System Design 5**, **Flight Simulator 10**, **Arena 3**, **Model Comparison 2**) passing `scripts/check_problems.py`, 7 labs, and a Practice area with drills, flashcards and an interview simulator. The site is not online yet: GitHub Pages still has to be turned on in the repository settings.
+> **Current Snapshot (`main`):** Working end-to-end workbench built as a static site (Vite + React + TypeScript + Tailwind v4), Dual-Worker Pyodide engine, BYO-GitHub Sync, Colab/Kaggle `.ipynb` + receipt export/import, **56 validated problems** (**Gym 34**, **System Design 5**, **Flight Simulator 10**, **Arena 3**, **Model Comparison 2**, **Research Papers 2**) passing `scripts/check_problems.py`, 7 labs, and a Practice area with drills, flashcards and an interview simulator. The site is not online yet: GitHub Pages still has to be turned on in the repository settings.
 
 ---
 
@@ -48,7 +48,7 @@ Pyodide does not include PyTorch, so browser-graded problems use NumPy and sciki
 
 ### 2. The Three Tracks, Formats & Launch Content (Blueprint §§2, 4, 5, 10)
 
-Current total: **54 validated problems** (Blueprint MVP targets **45–55** across a **170+ topic** expandable schema).
+Current total: **56 validated problems** (Blueprint MVP targets **45–55** across a **170+ topic** expandable schema).
 
 | Track / Format | Status | Built | Remaining |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Current total: **54 validated problems** (Blueprint MVP targets **45–55** acro
 | **Constrained ML System Design** | ✅ 5 / 5 | *RAG Service*, *Recommendations*, *Fraud Detection*, *LLM Serving*, *Visual Search* (capacity math + trade-off rubrics) | — |
 | **Format #2: Dataset & Feature Engineering** | 🟡 Partial | 15 bundled CSV datasets with a preview | Prediction submission flow |
 | **Format #8: Model Comparison Benchmarks** | ✅ 2 | *Which Fraud Model Should Ship?* and *Is It Really Better, or Just Lucky?*, with a side-by-side results table after each submission | More comparisons, such as retrievers or embeddings |
-| **Format #9: Research Paper Reproduction & Ablations** | ⬜ Remaining | Not built | Paper reproduction tasks + structured ablation tables |
+| **Format #9: Research Paper Reproduction & Ablations** | ✅ 2 | *Reproduce a Paper: Random Features* (Rahimi and Recht, 2007) and *Which Parts Really Matter?* (ablation over ten seeds), with a results table after each submission | More papers that can be tested in a browser |
 
 ### 3. Interactive Playgrounds & Labs (Blueprint §§6, 11)
 
@@ -96,7 +96,7 @@ All 6 Blueprint labs are built, plus one more:
 | Responsible AI & Robustness Lab (fairness, calibration, OOD) | 🟡 Partial | Slice fairness audit and calibration; no out-of-distribution test |
 | Personal Projects & Local Notebook Workspace (§11) | 🟡 Partial | Scratchpad with saved projects; no notebook cells |
 | Offline Documentation Browser (§11) | 🟡 Partial | Docs panel with short reference notes, not full library documentation |
-| Embedded Concept Visualizer Widgets (§11) | 🟡 Partial | Shown in 16 of the 54 problems |
+| Embedded Concept Visualizer Widgets (§11) | 🟡 Partial | Shown in 16 of the 56 problems |
 | Global multiplayer contests / community packs (Phase 8) | ⬜ Optional | Intentionally deferred; local Arena + GitHub sync cover single-user \$0 core |
 
 ---
@@ -142,7 +142,7 @@ A new grader should also be tried against common wrong answers, such as a skippe
 
 ---
 
-## Launch problems (54 Validated — Gym 34, System Design 5, Simulator 10, Arena 3, Model Comparison 2)
+## Launch problems (56 Validated — Gym 34, System Design 5, Simulator 10, Arena 3, Model Comparison 2, Research Papers 2)
 
 **Flight Simulator (10 / 10 done)**
 
@@ -210,6 +210,10 @@ A new grader should also be tried against common wrong answers, such as a skippe
 - [x] Choosing a fraud model under speed and size limits (`compare-fraud-models`)
 - [x] Paired bootstrap, McNemar and Holm correction (`compare-is-it-better`)
 
+**Research Papers (2 done):**
+- [x] Reproducing the claims about random Fourier features (`paper-random-features`)
+- [x] Ablation study with parts that cover for each other (`paper-ablation`)
+
 ---
 
 ## Build order & Progress
@@ -226,9 +230,8 @@ A new grader should also be tried against common wrong answers, such as a skippe
 ### Recommended Next Milestones
 1. Turn on GitHub Pages (**Settings > Pages > Source: GitHub Actions**) so the site goes online.
 2. Try the whole site in a real browser, including offline use, GitHub sync and the Colab/Kaggle export.
-3. Add the last missing format: paper reproduction and ablations (#9).
-4. Decide where posted solutions are shared, and what the Competitions page will hold.
-5. Bundle Pyodide with the site, and add a peak-memory measurement.
+3. Decide where posted solutions are shared, and what the Competitions page will hold.
+4. Bundle Pyodide with the site, and add a peak-memory measurement.
 
 ## Limits of the first version
 
