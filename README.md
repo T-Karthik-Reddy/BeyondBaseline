@@ -12,14 +12,17 @@
 | Progress Storage | IndexedDB locally + optional **BYO-GitHub Sync** (user's own private Repo or Gist) + JSON export/import | $0 |
 | Heavy CPU / GPU | One-click **Colab / Kaggle `.ipynb` Export** + `kernel-metadata.json` + one-click GitHub→Colab URL + Receipt Import | $0 |
 
-## Problems (52)
+## Problems (54)
 
 - **Gym (34):** build it from scratch, from stable softmax, convolution and gradient boosting to KV-cache, rotary embeddings and beam search
 - **Flight Simulator (10):** find and fix the bugs in small multi-file ML repos. You are graded on the test you write to expose the bugs, and on the fix
 - **System Design (5):** size a RAG service, a recommender, fraud detection, LLM serving and visual search
 - **Arena (3):** compact classifier, fast retrieval and small image classifier, scored on accuracy, size and speed together. One is featured each week
+- **Model Comparison (2):** test several models on the same data and defend the one you would ship, using cross-validation, cost limits and significance tests
 
 Every problem follows the `problems/<slug>/` format (`problem.yaml`, `statement.md`, `hints.md`, `editorial.md`, `workspace/`, `grader/`, `solutions/`, and `mutants/` for Flight Simulator). [PLAN.md](PLAN.md) has the full list and the roadmap.
+
+On a question page, the hints, editorial, solutions and charts are headings under the problem. Each one opens in place. After solving a problem you can post your own solution with an explanation. It is saved on your device and in your own GitHub sync, so other people do not see it. The Competitions page is a placeholder for now.
 
 There are also 7 interactive labs, and a Practice area with SQL, Python and triage drills, flashcards and an interview simulator.
 
