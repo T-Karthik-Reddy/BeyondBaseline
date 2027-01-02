@@ -40,4 +40,4 @@ def train_and_predict(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarr
         "scale": scaler.scale_.astype(np.float32),
         "thr": final_thr,
     }
-    return {"preds": preds, "probs": probs, "model_bytes": len(pickle.dumps(artifact))}
+    return {"preds": preds, "probs": probs, "artifact": artifact, "model_bytes": len(pickle.dumps(artifact))}

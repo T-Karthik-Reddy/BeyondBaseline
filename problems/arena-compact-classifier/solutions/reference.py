@@ -48,5 +48,6 @@ def train_and_predict(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarr
     return {
         "preds": preds,
         "probs": probs,
+        "artifact": artifact,
         "model_bytes": len(pickle.dumps(artifact)),
     }

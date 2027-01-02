@@ -6,45 +6,63 @@ difficulty: medium
 ai_policy: hybrid
 hardware: cpu
 packages:
-  - numpy
-  - pandas
-  - scikit-learn
+- numpy
+- pandas
+- scikit-learn
 seed: 303
 time_limit_ms: 15000
 estimated_minutes: 35
 tags:
-  - class-imbalance
-  - precision-recall
-  - stratification
-  - threshold-tuning
-  - constraint-shift
+- class-imbalance
+- precision-recall
+- stratification
+- threshold-tuning
+- constraint-shift
 entry_file: pipeline.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
-  - id: accuracy-trap
-    label: Threshold selector optimizes raw accuracy on 98:2 imbalanced data, collapsing recall to ~0
-    file: threshold.py
-  - id: unstratified-split
-    label: Unstratified sequential split distorts rare-class fraud ratios across train/val/test
-    file: splitter.py
-  - id: train-threshold-fit
-    label: Classification threshold is tuned on training predictions instead of validation data
-    file: pipeline.py
+- id: accuracy-trap
+  label: Threshold selector optimizes raw accuracy on 98:2 imbalanced data, collapsing
+    recall to ~0
+  file: threshold.py
+- id: unstratified-split
+  label: Unstratified sequential split distorts rare-class fraud ratios across train/val/test
+  file: splitter.py
+- id: train-threshold-fit
+  label: Classification threshold is tuned on training predictions instead of validation
+    data
+  file: pipeline.py
+- id: dist-zero-var
+  label: Constant all-zero feature column causes singular covariance matrix
+  file: data_gen.py
+  distractor: true
+- id: dist-dup-target
+  label: Target column is duplicated inside the input feature matrix
+  file: features.py
+  distractor: true
 constraint_shift:
   trigger: after_base_pass
-  title: "Mid-Session Incident: Alert Queue Cap!"
-  description: "Fraud Ops can manually review at most 8% of incoming transactions (alert_rate <= 0.08). Tune your validation threshold and classifier so unseen test traffic stays within alert_rate <= 0.08 while maintaining recall >= 0.72 and precision >= 0.35."
+  title: 'Mid-Session Incident: Alert Queue Cap!'
+  description: Fraud Ops can manually review at most 8% of incoming transactions (alert_rate
+    <= 0.08). Tune your validation threshold and classifier so unseen test traffic
+    stays within alert_rate <= 0.08 while maintaining recall >= 0.72 and precision
+    >= 0.35.
 visualizer: pr-threshold
 dataset_preview:
-  description: Synthetic 98:2 imbalanced payment fraud dataset (5,000 transactions) with amount z-score, 1h velocity, geo distance, night score, and device novelty.
+  description: Synthetic 98:2 imbalanced payment fraud dataset (5,000 transactions)
+    with amount z-score, 1h velocity, geo distance, night score, and device novelty.
   columns:
-    - amount_z
-    - velocity_1h
-    - geo_distance_km
-    - night_tx_score
-    - device_novelty
-    - is_fraud
-  sample_code: |
-    import data_gen
+  - amount_z
+  - velocity_1h
+  - geo_distance_km
+  - night_tx_score
+  - device_novelty
+  - is_fraud
+  sample_code: 'import data_gen
+
     df = data_gen.build_fraud_dataset(seed=303)
-summary: A fraud classifier boasts 98.0% accuracy in staging while missing nearly every fraudulent charge. Isolate 3 metric/splitting/tuning bugs, kill all mutants in test_diagnosis.py, and survive a mid-session 8% alert-queue cap.
+
+    '
+summary: A fraud classifier boasts 98.0% accuracy in staging while missing nearly
+  every fraudulent charge. Isolate 3 metric/splitting/tuning bugs, kill all mutants
+  in test_diagnosis.py, and survive a mid-session 8% alert-queue cap.

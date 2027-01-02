@@ -6,57 +6,68 @@ difficulty: hard
 ai_policy: ai-allowed
 hardware: cpu
 packages:
-  - numpy
-  - pandas
-  - scikit-learn
+- numpy
+- pandas
+- scikit-learn
 seed: 1111
 time_limit_ms: 10000
 estimated_minutes: 40
 tags:
-  - covariate-drift
-  - psi
-  - schema-validation
-  - streaming
-  - constraint-shift
+- covariate-drift
+- psi
+- schema-validation
+- streaming
+- constraint-shift
 entry_file: serving.py
 diagnosis_file: test_diagnosis.py
 visualizer: pr-threshold
 dataset_preview:
-  description: "Transaction risk batches (amount, account_age_days, velocity_1h, merchant_cat, risk_label) comparing clean baseline traffic against drifted production traffic with NaNs and unseen categories."
+  description: Transaction risk batches (amount, account_age_days, velocity_1h, merchant_cat,
+    risk_label) comparing clean baseline traffic against drifted production traffic
+    with NaNs and unseen categories.
   columns:
-    - amount
-    - account_age_days
-    - velocity_1h
-    - merchant_cat
-    - risk_label
-  sample_code: |
-    from data_gen import build_reference_batch
-    df = build_reference_batch(seed=1111, n=400)
-    rows = df.head(15).to_dict(orient="records")
-    preview_result = {
-        "ok": True,
-        "columns": list(df.columns),
-        "dtypes": {c: str(df[c].dtype) for c in df.columns},
-        "rows": rows,
-        "shape": [int(df.shape[0]), int(df.shape[1])],
-        "missingPct": {c: round(float(df[c].isna().mean() * 100.0), 2) for c in df.columns},
-        "classBalance": {str(k): int(v) for k, v in df["risk_label"].value_counts().items()},
-        "note": "Baseline reference batch shown; production traffic introduces unseen categories, NaNs, and covariate shift.",
-    }
+  - amount
+  - account_age_days
+  - velocity_1h
+  - merchant_cat
+  - risk_label
+  sample_code: "from data_gen import build_reference_batch\ndf = build_reference_batch(seed=1111,\
+    \ n=400)\nrows = df.head(15).to_dict(orient=\"records\")\npreview_result = {\n\
+    \    \"ok\": True,\n    \"columns\": list(df.columns),\n    \"dtypes\": {c: str(df[c].dtype)\
+    \ for c in df.columns},\n    \"rows\": rows,\n    \"shape\": [int(df.shape[0]),\
+    \ int(df.shape[1])],\n    \"missingPct\": {c: round(float(df[c].isna().mean()\
+    \ * 100.0), 2) for c in df.columns},\n    \"classBalance\": {str(k): int(v) for\
+    \ k, v in df[\"risk_label\"].value_counts().items()},\n    \"note\": \"Baseline\
+    \ reference batch shown; production traffic introduces unseen categories, NaNs,\
+    \ and covariate shift.\",\n}\n"
 diagnosis_items:
-  - id: unseen-cat-zero
-    label: Unseen or null categories map to index 0, colliding with a valid known class
-    file: encoder.py
-  - id: broken-psi-monitor
-    label: PSI monitor recomputes quantile bins on the actual batch and mishandles NaNs/empty bins
-    file: monitor.py
-  - id: no-drift-fallback
-    label: Serving pipeline fails to trigger conservative fallback when severe covariate drift occurs
-    file: serving.py
+- id: unseen-cat-zero
+  label: Unseen or null categories map to index 0, colliding with a valid known class
+  file: encoder.py
+- id: broken-psi-monitor
+  label: PSI monitor recomputes quantile bins on the actual batch and mishandles NaNs/empty
+    bins
+  file: monitor.py
+- id: no-drift-fallback
+  label: Serving pipeline fails to trigger conservative fallback when severe covariate
+    drift occurs
+  file: serving.py
+- id: dist-label-flip
+  label: Training labels are randomly inverted in 20% of historical rows
+  file: data_gen.py
+  distractor: true
+- id: dist-col-swap
+  label: Test feature matrix columns are reversed relative to training order
+  file: pipeline.py
+  distractor: true
 constraint_shift:
   trigger: after_base_pass
-  title: "Mid-Session Incident: Streaming Transform Cap"
-  description: "Online feature traffic surged! Your streaming encoder and serving transform must process online batches within <= 2.5x reference latency AND keep transform state strictly bounded (len(state) <= 64, no full-history buffering)."
+  title: 'Mid-Session Incident: Streaming Transform Cap'
+  description: Online feature traffic surged! Your streaming encoder and serving transform
+    must process online batches within <= 2.5x reference latency AND keep transform
+    state strictly bounded (len(state) <= 64, no full-history buffering).
   max_state_size: 64
   max_latency_ratio: 2.5
-summary: Diagnose an online fraud/risk pipeline silently corrupting unseen categories, masking covariate shift in PSI, and skipping drift fallbacks. Catch all 3 mutants and survive a streaming state & latency cap.
+summary: Diagnose an online fraud/risk pipeline silently corrupting unseen categories,
+  masking covariate shift in PSI, and skipping drift fallbacks. Catch all 3 mutants
+  and survive a streaming state & latency cap.

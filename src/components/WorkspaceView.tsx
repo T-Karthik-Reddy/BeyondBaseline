@@ -434,9 +434,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                               <input type="checkbox" checked={checked} onChange={() => toggleDiag(item.id)} className="mt-0.5" />
                               <div>
                                 <div className="font-medium">{item.label}</div>
-                                <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
-                                  Suspect file: {item.file}
-                                </div>
+                                {progress?.status === 'solved' && (
+                                  <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
+                                    {item.distractor ? 'Distractor (not a real bug)' : `Root-cause file: ${item.file}`}
+                                  </div>
+                                )}
                               </div>
                             </label>
                           );

@@ -6,26 +6,36 @@ difficulty: medium
 ai_policy: hybrid
 hardware: cpu
 packages:
-  - numpy
+- numpy
 seed: 919
 time_limit_ms: 8000
 estimated_minutes: 30
 tags:
-  - agents
-  - context-window
-  - tool-calling
-  - token-budget
-  - audit-the-ai
+- agents
+- context-window
+- tool-calling
+- token-budget
+- audit-the-ai
 entry_file: window.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
-  - id: forgotten-rules
-    label: System messages are dropped when the chat gets long
-    file: window.py
-  - id: orphan-results
-    label: A tool result is kept without the call that asked for it
-    file: groups.py
-  - id: overflow
-    label: The fixed token cost of each message is not counted
-    file: budget.py
-summary: A chat assistant works in short conversations, then ignores its instructions and gets rejected by the model API in long ones. Find the three bugs in how it trims history, prove each one with a test, and fix them.
+- id: forgotten-rules
+  label: System messages are dropped when the chat gets long
+  file: window.py
+- id: orphan-results
+  label: A tool result is kept without the call that asked for it
+  file: groups.py
+- id: overflow
+  label: The fixed token cost of each message is not counted
+  file: budget.py
+- id: dist-utf8-split
+  label: Token estimator truncates multi-byte UTF-8 emojis mid-character
+  file: window.py
+  distractor: true
+- id: dist-duplicate-id
+  label: Duplicate assistant message IDs overwrite earlier responses
+  file: window.py
+  distractor: true
+summary: A chat assistant works in short conversations, then ignores its instructions
+  and gets rejected by the model API in long ones. Find the three bugs in how it trims
+  history, prove each one with a test, and fix them.
