@@ -8,11 +8,13 @@ import {
   Flame,
   GitBranch,
   Medal,
+  Menu,
   Moon,
   Search,
   Shuffle,
   Sun,
   Trophy,
+  X,
   Zap,
 } from 'lucide-react';
 import type {
@@ -85,6 +87,7 @@ export function App() {
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [boardEntries, setBoardEntries] = useState<{ handle: string; slug: string; score: number; exportedAt: string }[]>(() => {
     try {
       const raw = localStorage.getItem('bb-arena-board-v1');
@@ -433,17 +436,30 @@ export function App() {
         className="sticky top-0 z-20 h-14 border-b px-4 flex items-center justify-between gap-3 shrink-0"
         style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <div className="flex items-center gap-5 min-w-0">
+        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
           <button
             type="button"
-            onClick={() => setView('dashboard')}
+            className="sm:hidden p-1.5 rounded-lg border cursor-pointer shrink-0"
+            style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+            aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen((o) => !o)}
+          >
+            {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setView('dashboard');
+              setMobileNavOpen(false);
+            }}
             className="flex items-center gap-2 font-bold text-sm tracking-tight cursor-pointer shrink-0"
           >
             <img src="./favicon.svg" alt="" className="w-6 h-6 rounded-md" />
             <span>BeyondBaseline</span>
           </button>
 
-          <nav className="flex items-center gap-1 overflow-x-auto" aria-label="Primary navigation">
+          <nav className="hidden sm:flex items-center gap-1 overflow-x-auto" aria-label="Primary navigation">
             {([
               ['dashboard', 'Dashboard'],
               ['problems', 'Problems'],
@@ -515,6 +531,48 @@ export function App() {
           </button>
         </div>
       </header>
+
+      {mobileNavOpen && (
+        <nav
+          className="sm:hidden border-b px-3 py-2 grid grid-cols-2 gap-1.5 sticky top-14 z-10 shadow-md"
+          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+          aria-label="Mobile navigation"
+        >
+          {([
+            ['dashboard', 'Dashboard'],
+            ['problems', 'Problems'],
+            ['curriculum', 'Curriculum'],
+            ['arena', 'Arena'],
+            ['competitions', 'Competitions'],
+            ['labs', 'Labs'],
+            ['practice', 'Practice'],
+          ] as const).map(([key, label]) => {
+            const active =
+              view === key ||
+              (view === 'workspace' &&
+                ((activeSummary?.track === 'arena' && key === 'arena') ||
+                  (activeSummary?.track !== 'arena' && key === 'problems')));
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setView(key);
+                  setMobileNavOpen(false);
+                }}
+                className="text-xs font-medium px-3 py-2 rounded-lg text-left cursor-pointer"
+                style={{
+                  background: active ? 'var(--accent-soft)' : 'var(--surface-2)',
+                  color: active ? 'var(--accent)' : 'var(--text)',
+                  fontWeight: active ? 600 : 500,
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Main Content */}
       <main id="main-content" className="flex-1">

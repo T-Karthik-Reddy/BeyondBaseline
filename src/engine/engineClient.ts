@@ -25,6 +25,7 @@ export interface RunSnippetResult {
   stdout: string;
   stderr: string;
   elapsedMs: number;
+  heapMb?: number;
   timedOut?: boolean;
   previewRows?: Record<string, unknown>[];
   columns?: string[];
@@ -266,6 +267,7 @@ class DualWorkerEngine {
         stdout: String(res.stdout || ''),
         stderr: String(res.stderr || ''),
         elapsedMs: Number(res.elapsedMs || 0),
+        heapMb: typeof res.heapMb === 'number' ? res.heapMb : undefined,
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -308,6 +310,7 @@ class DualWorkerEngine {
         stdout: String(res.stdout || ''),
         stderr: String(res.stderr || ''),
         elapsedMs: Number(res.elapsedMs || 0),
+        heapMb: typeof res.heapMb === 'number' ? res.heapMb : undefined,
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -758,6 +761,7 @@ class DualWorkerEngine {
         elapsedMs: Math.round(userMs * 100) / 100,
         refElapsedMs: refElapsedMs ? Math.round(refElapsedMs * 100) / 100 : undefined,
         relativeSpeed: refElapsedMs ? Math.round((userMs / Math.max(0.5, refElapsedMs)) * 100) / 100 : undefined,
+        heapMb: typeof userRes.heapMb === 'number' ? userRes.heapMb : undefined,
         diagnosis,
         source: 'pyodide',
       };

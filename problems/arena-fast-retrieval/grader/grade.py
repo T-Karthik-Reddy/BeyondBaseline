@@ -20,15 +20,23 @@ def grade(payload: dict, seed: int = 77, ref_elapsed_ms: float | None = None) ->
     valid = len(found) == len(truth) and all(isinstance(r, list) and len(r) == 10 for r in found)
     # Sets, so returning one document ten times counts once.
     quality = float(np.mean([len(set(a) & set(b)) / 10 for a, b in zip(found, truth.tolist())])) if valid else 0.0
-    size_kb = float(payload.get("index_bytes", 1e9)) / 1024.0
+    raw_bytes = payload.get("index_bytes", 1e9)
+    valid_bytes = (
+        isinstance(raw_bytes, (int, float))
+        and not isinstance(raw_bytes, bool)
+        and np.isfinite(raw_bytes)
+        and float(raw_bytes) >= 16.0
+    )
+    size_kb = float(raw_bytes) / 1024.0 if valid_bytes else 9999.0
     elapsed = float(payload.get("elapsed_ms", 1e9))
+    has_ref = ref_elapsed_ms is not None and float(ref_elapsed_ms) > 0
     # Browser clocks are coarse, so very short times are treated as 2 ms.
-    ratio = max(2.0, elapsed) / max(2.0, float(ref_elapsed_ms or elapsed))
+    ratio = (max(2.0, elapsed) / max(2.0, float(ref_elapsed_ms))) if has_ref else 99.0
 
     checks = [
         {"id": "quality", "name": "Recall@10 >= 0.90 (Gold >= 0.94)", "passed": quality >= 0.90, "message": f"Recall@10={quality:.3f}"},
-        {"id": "size", "name": "Index size <= 300 KB (Gold <= 80 KB)", "passed": size_kb <= 300, "message": f"{size_kb:.1f} KB"},
-        {"id": "latency", "name": "Search time <= 6x ref (Gold <= 2x)", "passed": ratio <= 6.0, "message": f"{ratio:.2f}x ref"},
+        {"id": "size", "name": "Index size <= 300 KB & >= 16 B (Gold <= 80 KB)", "passed": bool(valid_bytes and size_kb <= 300), "message": f"{size_kb:.1f} KB" if valid_bytes else f"Invalid index_bytes: {raw_bytes}"},
+        {"id": "latency", "name": "Search time <= 6x ref (Gold <= 2x)", "passed": bool(has_ref and ratio <= 6.0), "message": f"{ratio:.2f}x ref" if has_ref else "Missing reference timing"},
     ]
     passed = all(c["passed"] for c in checks)
     gold = passed and quality >= 0.94 and size_kb <= 80 and ratio <= 2.0

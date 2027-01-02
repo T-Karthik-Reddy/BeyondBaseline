@@ -6,6 +6,9 @@
   "scripts": {
     "bundle:problems": "node scripts/bundle-problems.mjs",
     "check:problems": "python3 scripts/check_problems.py",
+    "check:drills": "python3 scripts/check_drills.py",
+    "check:budget": "node scripts/check_budget.mjs",
+    "new:problem": "node scripts/new-problem.mjs",
     "predev": "node scripts/bundle-problems.mjs",
     "dev": "vite",
     "prebuild": "node scripts/bundle-problems.mjs",
