@@ -225,7 +225,7 @@ export const ComputeOffloadModal: React.FC<ComputeOffloadModalProps> = ({
               <Download size={13} /> kernel-metadata.json
             </button>
           </div>
-          <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
+          <div className="flex items-center gap-2 text-xs font-mono px-3 py-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
             <span className="truncate flex-1">kaggle kernels push -p ./{problem.slug}-kaggle</span>
             <button type="button" onClick={copyCli} className="cursor-pointer p-1" aria-label="Copy Kaggle CLI command">
               {copied ? <Check size={13} style={{ color: 'var(--ok)' }} /> : <Copy size={13} />}

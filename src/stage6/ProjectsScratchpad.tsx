@@ -208,7 +208,7 @@ export const ProjectsScratchpad: React.FC<{ pyodideIndexUrl?: string }> = ({
           />
         </label>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono" style={{ color: 'var(--muted)' }}>
           <span>Packages: {active.packages.join(', ') || 'stdlib'}</span>
           <span>{status}</span>
         </div>
@@ -221,7 +221,7 @@ export const ProjectsScratchpad: React.FC<{ pyodideIndexUrl?: string }> = ({
               borderColor: active.lastRun.ok ? 'var(--border)' : 'var(--danger)',
             }}
           >
-            <div className="text-[10.5px]" style={{ color: 'var(--muted)' }}>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>
               Exit {active.lastRun.ok ? 'OK' : 'ERR'} · {active.lastRun.elapsedMs.toFixed(0)} ms · Code hash: {active.lastRun.hash}
             </div>
             {active.lastRun.stdout && <div>{active.lastRun.stdout}</div>}

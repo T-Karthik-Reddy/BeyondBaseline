@@ -196,32 +196,32 @@ export const RobustnessLab: React.FC = () => {
           <h2 className="text-sm font-bold">1. Error Analysis Slicer (Confusion Matrix)</h2>
           <div className="grid grid-cols-2 gap-2 text-center text-xs">
             <div className="p-3 rounded-lg border" style={{ background: 'var(--ok-bg)', borderColor: 'var(--ok)' }}>
-              <div className="text-[10px]" style={{ color: 'var(--muted)' }}>True Positive (TP)</div>
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>True Positive (TP)</div>
               <div className="font-mono font-bold text-lg">{cm.tp}</div>
             </div>
             <div className="p-3 rounded-lg border" style={{ background: 'var(--warn-bg)', borderColor: 'var(--warn)' }}>
-              <div className="text-[10px]" style={{ color: 'var(--muted)' }}>False Positive (FP)</div>
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>False Positive (FP)</div>
               <div className="font-mono font-bold text-lg">{cm.fp}</div>
             </div>
             <div className="p-3 rounded-lg border" style={{ background: 'var(--danger-bg)', borderColor: 'var(--danger)' }}>
-              <div className="text-[10px]" style={{ color: 'var(--muted)' }}>False Negative (FN)</div>
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>False Negative (FN)</div>
               <div className="font-mono font-bold text-lg">{cm.fn}</div>
             </div>
             <div className="p-3 rounded-lg border" style={{ background: 'var(--ok-bg)', borderColor: 'var(--ok)' }}>
-              <div className="text-[10px]" style={{ color: 'var(--muted)' }}>True Negative (TN)</div>
+              <div className="text-xs" style={{ color: 'var(--muted)' }}>True Negative (TN)</div>
               <div className="font-mono font-bold text-lg">{cm.tn}</div>
             </div>
           </div>
-          <div className="flex justify-between text-[11px] font-mono px-2 py-1.5 rounded" style={{ background: 'var(--surface-2)' }}>
+          <div className="flex justify-between text-xs font-mono px-2 py-1.5 rounded" style={{ background: 'var(--surface-2)' }}>
             <span>Acc: {(cm.acc * 100).toFixed(1)}%</span>
             <span>F1: {cm.f1.toFixed(3)}</span>
             <span>TPR: {(cm.tpr * 100).toFixed(1)}%</span>
             <span>FPR: {(cm.fpr * 100).toFixed(1)}%</span>
           </div>
           <div className="space-y-1">
-            <div className="text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>Highest-Confidence Errors in Slice:</div>
+            <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>Highest-Confidence Errors in Slice:</div>
             <div className="bb-table-wrap rounded border" style={{ borderColor: 'var(--border)' }}>
-              <table className="bb-table text-[11px] font-mono">
+              <table className="bb-table text-xs font-mono">
                 <thead>
                   <tr>
                     <th className="px-2 py-1 text-left">ID</th>
@@ -257,7 +257,7 @@ export const RobustnessLab: React.FC = () => {
             <div className="space-y-2">
               {importance.map((item) => (
                 <div key={item.label} className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
+                  <div className="flex justify-between text-xs">
                     <span className="font-medium">{item.label}</span>
                     <span className="font-mono">-{(item.drop * 100).toFixed(1)} pp</span>
                   </div>
@@ -277,7 +277,7 @@ export const RobustnessLab: React.FC = () => {
               <h3 className="text-sm font-bold flex items-center gap-1.5">
                 <ShieldCheck size={14} style={{ color: 'var(--accent)' }} /> Adversarial Perturbation Check
               </h3>
-              <span className="text-[11px] font-mono">L∞ ε = {noiseEps.toFixed(2)}</span>
+              <span className="text-xs font-mono">L∞ ε = {noiseEps.toFixed(2)}</span>
             </div>
             <input type="range" min={0.05} max={0.8} step={0.05} value={noiseEps} onChange={(e) => setNoiseEps(Number(e.target.value))} className="w-full" />
             <div className="text-xs px-3 py-2 rounded-lg border flex justify-between items-center" style={{ background: advFlipRate > 15 ? 'var(--warn-bg)' : 'var(--ok-bg)', borderColor: advFlipRate > 15 ? 'var(--warn)' : 'var(--ok)' }}>
@@ -292,7 +292,7 @@ export const RobustnessLab: React.FC = () => {
       <section className="rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold">3. Responsible AI — Slice Fairness Audit</h2>
-          <div className="flex gap-2 text-[11px] font-mono">
+          <div className="flex gap-2 text-xs font-mono">
             <span className="px-2 py-0.5 rounded border" style={{ background: sliceAudit.dpGap > 0.15 ? 'var(--warn-bg)' : 'var(--ok-bg)', borderColor: sliceAudit.dpGap > 0.15 ? 'var(--warn)' : 'var(--ok)' }}>
               DP Gap: {(sliceAudit.dpGap * 100).toFixed(1)} pp
             </span>

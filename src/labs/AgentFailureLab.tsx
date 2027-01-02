@@ -148,7 +148,7 @@ export const AgentFailureLab: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div className="lg:col-span-4 rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+        <p className="text-xs" style={{ color: 'var(--muted)' }}>
           Honest scope: deterministic scripted agent state machine (no external LLM calls). Toggle the guards below to observe real failure modes from the <code>sim-agent-loop</code> Flight Simulator.
         </p>
 
@@ -231,7 +231,7 @@ export const AgentFailureLab: React.FC = () => {
                   Step {t.step}: {t.tool}({t.args})
                 </span>
                 <span
-                  className="text-[10px] font-bold uppercase px-2 py-0.5 rounded"
+                  className="text-xs font-bold uppercase px-2 py-0.5 rounded"
                   style={{
                     background:
                       t.status === 'ok' ? 'var(--ok-bg)' : t.status === 'blocked' ? 'var(--warn-bg)' : 'var(--danger-bg)',

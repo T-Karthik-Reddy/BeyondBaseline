@@ -58,17 +58,17 @@ export const DataPreviewTab: React.FC<DataPreviewTabProps> = ({
         </button>
       </div>
 
-      {loading && <p className="font-mono text-[11px]" style={{ color: 'var(--muted)' }}>{status}</p>}
+      {loading && <p className="font-mono text-xs" style={{ color: 'var(--muted)' }}>{status}</p>}
 
       {preview && !preview.ok && (
-        <div className="p-3 rounded-lg border text-[11px] font-mono" style={{ background: 'var(--danger-bg)', borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+        <div className="p-3 rounded-lg border text-xs font-mono" style={{ background: 'var(--danger-bg)', borderColor: 'var(--danger)', color: 'var(--danger)' }}>
           {preview.error || 'Could not generate dataset preview.'}
         </div>
       )}
 
       {preview?.ok && preview.columns.length > 0 && (
         <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }}>
-          <table className="bb-table text-[11px] font-mono">
+          <table className="bb-table text-xs font-mono">
             <thead>
               <tr>
                 {preview.columns.map((c) => (

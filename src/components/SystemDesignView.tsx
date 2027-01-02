@@ -144,7 +144,7 @@ export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
                   <label key={field.id} className="space-y-1 text-xs block">
                     <span className="font-medium flex items-center justify-between gap-2">
                       <span>{field.label}</span>
-                      <span className="font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
+                      <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>
                         ±{field.tolerance_pct}%
                       </span>
                     </span>
@@ -159,12 +159,12 @@ export const SystemDesignView: React.FC<SystemDesignViewProps> = ({
                         onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
                         className="flex-1 px-3 py-2 text-xs font-mono bg-transparent outline-none"
                       />
-                      <span className="px-2.5 py-2 text-[11px] font-mono border-l" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}>
+                      <span className="px-2.5 py-2 text-xs font-mono border-l" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}>
                         {field.unit}
                       </span>
                     </div>
                     {chk && (
-                      <p className="text-[11px] flex items-start gap-1" style={{ color: chk.passed ? 'var(--ok)' : 'var(--danger)' }}>
+                      <p className="text-xs flex items-start gap-1" style={{ color: chk.passed ? 'var(--ok)' : 'var(--danger)' }}>
                         {chk.passed ? <CheckCircle2 size={12} className="shrink-0 mt-0.5" /> : <XCircle size={12} className="shrink-0 mt-0.5" />}
                         {chk.message}
                       </p>

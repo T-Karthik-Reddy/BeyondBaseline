@@ -229,7 +229,7 @@ export const FlashcardsPanel: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--muted)' }}>
+          <div className="flex items-center justify-between text-xs" style={{ color: 'var(--muted)' }}>
             <span>Card {(idx % deck.length) + 1} / {deck.length} · {card.pillar}</span>
             <span className="font-mono">
               {cardState ? `interval ${cardState.intervalDays}d · ease ${cardState.ease.toFixed(2)}` : 'New card'}
@@ -245,11 +245,11 @@ export const FlashcardsPanel: React.FC = () => {
               borderColor: flipped ? 'var(--accent)' : 'var(--border)',
             }}
           >
-            <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--accent)' }}>
+            <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--accent)' }}>
               {flipped ? 'Answer' : 'Question'}
             </span>
             <p className="text-base font-semibold leading-snug py-3">{flipped ? card.a : card.q}</p>
-            <span className="text-[11px] flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+            <span className="text-xs flex items-center gap-1" style={{ color: 'var(--muted)' }}>
               <RotateCw size={12} /> Click card to flip
             </span>
           </button>
@@ -292,7 +292,7 @@ export const FormulasPanel: React.FC = () => (
         <div className="space-y-2">
           {pillar.items.map(([label, expr]) => (
             <div key={label} className="p-2.5 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-              <div className="text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>{label}</div>
+              <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>{label}</div>
               <div className="font-mono text-xs mt-0.5 break-words">{expr}</div>
             </div>
           ))}

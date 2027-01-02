@@ -93,7 +93,7 @@ export const SkillRadarChart: React.FC<{ data: RadarDatum[] }> = ({ data }) => {
               y={ly + 9}
               textAnchor={anchor}
               dominantBaseline="middle"
-              fontSize="11"
+              fontSize="12"
               fill="var(--muted)"
               fontWeight="500"
               style={{ fontFamily: MONO_FONT, fontVariantNumeric: 'tabular-nums' }}
@@ -187,7 +187,7 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
       <text
         x={pad.left}
         y={pad.top - 9}
-        fontSize="11"
+        fontSize="12"
         fill="var(--ok)"
         fontWeight="600"
         style={{ fontFamily: MONO_FONT, fontVariantNumeric: 'tabular-nums' }}
@@ -204,7 +204,7 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
             y={yFor(v)}
             textAnchor="end"
             dominantBaseline="middle"
-            fontSize="11"
+            fontSize="12"
             fill="var(--muted)"
             style={{ fontFamily: MONO_FONT, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -229,7 +229,7 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
             x={xFor(v)}
             y={h - pad.bottom + 16}
             textAnchor="middle"
-            fontSize="11"
+            fontSize="12"
             fill="var(--muted)"
             style={{ fontFamily: MONO_FONT, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -276,7 +276,7 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
               x={cx + (anchorLeft ? -10 : 10)}
               y={labelY}
               textAnchor={anchorLeft ? 'end' : 'start'}
-              fontSize="11"
+              fontSize="12"
               fill={pt.isUser ? 'var(--accent)' : 'var(--text)'}
               fontWeight={pt.isUser ? '700' : '500'}
               style={{ fontFamily: pt.isUser ? MONO_FONT : undefined }}

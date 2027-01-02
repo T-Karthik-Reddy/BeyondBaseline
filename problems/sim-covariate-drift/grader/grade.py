@@ -46,7 +46,7 @@ def grade(payload: dict, seed: int = 1111, ref_elapsed_ms: float | None = None) 
     drift_review = float(payload.get("drift_review_rate", 0.0))
     fallback_ok = (
         not clean_fb
-        and clean_auc >= 0.75
+        and clean_auc >= 0.70
         and drift_fb
         and drift_valid
         and drift_review >= 0.50

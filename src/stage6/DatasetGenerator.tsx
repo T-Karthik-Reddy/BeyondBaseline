@@ -190,14 +190,14 @@ export const DatasetGenerator: React.FC = () => {
           )}
         </div>
 
-        <div className="text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+        <div className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
           Generated {generated.data.length} rows × {generated.cols.length} cols
           {mode !== 'regression' ? ` · Positive rate: ${(generated.posRatio * 100).toFixed(1)}%` : ''}
           {' · Showing first 12 rows'}
         </div>
 
         <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }}>
-          <table className="bb-table text-[11px] font-mono">
+          <table className="bb-table text-xs font-mono">
             <thead>
               <tr>
                 {generated.cols.map((c) => (
@@ -238,19 +238,19 @@ export const DatasetGenerator: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold">{ds.title}</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+                    <span className="text-xs font-mono px-1.5 py-0.5 rounded border shrink-0" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
                       {ds.rows}×{ds.cols}
                     </span>
                   </div>
-                  <div className="text-[11px]" style={{ color: 'var(--muted)' }}>{ds.task} · {ds.useCase}</div>
+                  <div className="text-xs" style={{ color: 'var(--muted)' }}>{ds.task} · {ds.useCase}</div>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>{(ds.sizeBytes / 1024).toFixed(1)} KB</span>
+                  <span className="text-xs font-mono" style={{ color: 'var(--muted)' }}>{(ds.sizeBytes / 1024).toFixed(1)} KB</span>
                   <div className="flex gap-1.5">
                     <button
                       type="button"
                       onClick={() => void previewDataset(ds)}
-                      className="text-[11px] font-medium px-2 py-1 rounded border flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-medium px-2 py-1 rounded border flex items-center gap-1 cursor-pointer"
                       style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
                     >
                       <Eye size={11} /> Preview
@@ -258,7 +258,7 @@ export const DatasetGenerator: React.FC = () => {
                     <a
                       href={ds.file}
                       download={ds.filename}
-                      className="text-[11px] font-semibold px-2 py-1 rounded flex items-center gap-1"
+                      className="text-xs font-semibold px-2 py-1 rounded flex items-center gap-1"
                       style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
                     >
                       <Download size={11} /> CSV
@@ -273,12 +273,12 @@ export const DatasetGenerator: React.FC = () => {
             <div className="space-y-1.5 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold">Preview: {previewed.title} (first {previewed.rows.length} rows)</span>
-                <button type="button" onClick={() => setPreviewed(null)} className="text-[11px] underline cursor-pointer" style={{ color: 'var(--muted)' }}>
+                <button type="button" onClick={() => setPreviewed(null)} className="text-xs underline cursor-pointer" style={{ color: 'var(--muted)' }}>
                   Close preview
                 </button>
               </div>
               <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }}>
-                <table className="bb-table text-[11px] font-mono">
+                <table className="bb-table text-xs font-mono">
                   <thead>
                     <tr>{previewed.cols.map((c) => <th key={c} className="px-2.5 py-1.5 text-left font-semibold">{c}</th>)}</tr>
                   </thead>
