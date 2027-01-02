@@ -520,8 +520,10 @@ class DualWorkerEngine {
         };
       }
 
-      const userPayload = userRes.payload as Record<string, unknown>;
-      const userMs = Number(userPayload.elapsed_ms ?? userRes.elapsedMs ?? 0);
+      const userPayload = { ...(userRes.payload as Record<string, unknown>) };
+      // Overwrite elapsed_ms with unforgeable JS-side timing around runPythonAsync.
+      const userMs = Number(userRes.elapsedMs ?? 0);
+      userPayload.elapsed_ms = userMs;
 
       onStatus?.('grading', 'Checking drill outputs in Worker B...');
       const gradeWrap = await this.callB({
@@ -612,8 +614,8 @@ class DualWorkerEngine {
           Math.max(execLimit, 15000),
           onStatus
         );
-        const refPayload = refRes.payload as Record<string, unknown> | null;
-        refElapsedMs = Number(refPayload?.elapsed_ms ?? refRes.elapsedMs ?? 1);
+        // Always use JavaScript wall-clock timing (outside Python) so user code cannot spoof time.perf_counter().
+        refElapsedMs = Number(refRes.elapsedMs ?? 1);
         this.refTimingCache.set(problem.slug, Math.max(0.5, refElapsedMs));
       }
 
@@ -654,8 +656,10 @@ class DualWorkerEngine {
         };
       }
 
-      const userPayload = userRes.payload as Record<string, unknown>;
-      const userMs = Number(userPayload.elapsed_ms ?? userRes.elapsedMs ?? 0);
+      const userPayload = { ...(userRes.payload as Record<string, unknown>) };
+      // Overwrite elapsed_ms with unforgeable JS-side timing around runPythonAsync.
+      const userMs = Number(userRes.elapsedMs ?? 0);
+      userPayload.elapsed_ms = userMs;
 
       // 3. Send ONLY serialized outputs to Worker B (isolated grader!)
       onStatus?.('grading', 'Checking outputs in isolated Worker B grader...');

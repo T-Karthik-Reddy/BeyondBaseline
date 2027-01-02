@@ -82,10 +82,17 @@ async function ensurePyodide(
     postStatus(id, 'loading-runtime', 'Loading local Python (Pyodide WebAssembly)...');
     const cleanBase = indexUrl.endsWith('/') ? indexUrl : `${indexUrl}/`;
     const loaderUrl = `${cleanBase}pyodide.mjs`;
-    // Dynamic ESM import works inside module workers
-    const mod = (await import(/* @vite-ignore */ loaderUrl)) as {
-      loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance>;
-    };
+    let mod: { loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance> };
+    try {
+      // Dynamic ESM import works inside module workers
+      mod = (await import(/* @vite-ignore */ loaderUrl)) as {
+        loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance>;
+      };
+    } catch {
+      throw new Error(
+        'You are offline and the Python runtime was never downloaded. Connect once while online to cache it.'
+      );
+    }
     pyodide = await mod.loadPyodide({ indexURL: cleanBase });
     loadedIndexUrl = indexUrl;
     loadedPackages.clear();
@@ -113,6 +120,13 @@ const STDLIB_SHADOW_BLOCK = new Set([
   'contextlib.py', 'inspect.py', 'importlib.py', 'types.py', 'functools.py',
   'numpy.py', 'pandas.py', 'scipy.py', 'sklearn.py', 'sqlite3.py',
 ]);
+
+function getWasmHeapMb(py: PyodideInstance | null): number | undefined {
+  const heapLen = (py as unknown as { _module?: { HEAP8?: { length?: number } } } | null)?._module?.HEAP8?.length;
+  return typeof heapLen === 'number' && Number.isFinite(heapLen)
+    ? Math.round((heapLen / (1024 * 1024)) * 10) / 10
+    : undefined;
+}
 
 function resetWorkspaceFiles(py: PyodideInstance, files: Record<string, string>) {
   py.FS.mkdirTree('/workspace');
@@ -499,7 +513,7 @@ json.dumps({'ok': _ok, 'stdout': _out.getvalue_capped(), 'stderr': _err.getvalue
       )) as string;
       const elapsedMs = performance.now() - t0;
       const parsed = JSON.parse(raw) as { ok: boolean; stdout: string; stderr: string };
-      send({ id: req.id, kind: 'result', ...parsed, elapsedMs });
+      send({ id: req.id, kind: 'result', ...parsed, elapsedMs, heapMb: getWasmHeapMb(py) });
       return;
     }
 
@@ -534,7 +548,7 @@ json.dumps({'ok': _ok, 'payload': _bb_sanitize_json(_payload), 'stdout': _out.ge
         stdout: string;
         stderr: string;
       };
-      send({ id: req.id, kind: 'result', ...parsed, elapsedMs });
+      send({ id: req.id, kind: 'result', ...parsed, elapsedMs, heapMb: getWasmHeapMb(py) });
       return;
     }
 

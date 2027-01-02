@@ -836,7 +836,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   {consoleOut.stdout && <div>{consoleOut.stdout}</div>}
                   {consoleOut.stderr && <div style={{ color: 'var(--danger)' }}>{consoleOut.stderr}</div>}
                   {!consoleOut.stdout && !consoleOut.stderr && (
-                    <div style={{ color: 'var(--muted)' }}>No output yet. Click Run File to execute {activeFile} in the browser sandbox.</div>
+                    <div style={{ color: 'var(--muted)' }}>
+                      {consoleOut.elapsedMs !== undefined
+                        ? '(Program finished with no output printed.)'
+                        : `No output yet. Click Run File to execute ${activeFile} in the browser sandbox.`}
+                    </div>
                   )}
                 </div>
               )}
