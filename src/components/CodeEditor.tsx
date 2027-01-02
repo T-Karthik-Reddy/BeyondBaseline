@@ -21,6 +21,7 @@ interface CodeEditorProps {
   originalValue?: string;
   language?: string;
   diffMode?: boolean;
+  wordWrap?: boolean;
   isDark: boolean;
   onChange?: (next: string) => void;
   path?: string;
@@ -31,6 +32,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   originalValue = '',
   language = 'python',
   diffMode = false,
+  wordWrap = false,
   isDark,
   onChange,
   path = 'file.py',
@@ -44,6 +46,10 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   useEffect(() => {
     monaco.editor.setTheme(isDark ? 'vs-dark' : 'vs');
   }, [isDark]);
+
+  useEffect(() => {
+    editorRef.current?.updateOptions({ wordWrap: wordWrap ? 'on' : 'off' });
+  }, [wordWrap]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -85,7 +91,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       padding: { top: 10, bottom: 10 },
       smoothScrolling: true,
       theme: isDark ? 'vs-dark' : 'vs',
-      wordWrap: 'off',
+      wordWrap: wordWrap ? 'on' : 'off',
     });
     const sub = editor.onDidChangeModelContent(() => {
       onChangeRef.current?.(editor.getValue());

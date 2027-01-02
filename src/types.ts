@@ -196,6 +196,7 @@ export interface GradeResult {
   refElapsedMs?: number;
   relativeSpeed?: number;
   timedOut?: boolean;
+  cancelled?: boolean;
   base_passed?: boolean;
   constraint_shift_triggered?: boolean;
   diagnosis?: DiagnosisResult;

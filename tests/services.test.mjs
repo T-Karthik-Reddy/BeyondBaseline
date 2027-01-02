@@ -132,6 +132,34 @@ test('pushing merges with GitHub first, retries a conflict, and never uploads th
   assert.equal(saved.includes('SECRET'), false);
 });
 
+test('v2 updatedAt respects unbookmark and note-clear without resurrection', () => {
+  const older = bundle({
+    x: progress('x', { bookmarked: true, notes: 'keep me?', updatedAt: T1, lastAttemptAt: T1 }),
+  });
+  const newer = bundle({
+    x: progress('x', { bookmarked: false, notes: '', updatedAt: T2, lastAttemptAt: T1 }),
+  });
+  for (const merged of [mergeExportBundles(older, newer), mergeExportBundles(newer, older)]) {
+    assert.equal(merged.progress.x.bookmarked, false);
+    assert.equal(merged.progress.x.notes, '');
+  }
+});
+
+test('cleanBundle strips prototype keys from passthrough extras', () => {
+  const raw = JSON.stringify({
+    schemaVersion: 2,
+    exportedAt: T1,
+    progress: {},
+    workspaces: {},
+    submissions: [],
+    drillProgress: { ok: 1, __proto__: { polluted: true }, constructor: 'bad' },
+  });
+  const cleaned = parseBundleJson(raw);
+  assert.equal(Object.prototype.hasOwnProperty.call(cleaned.drillProgress, '__proto__'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(cleaned.drillProgress, 'constructor'), false);
+  assert.equal(cleaned.drillProgress.ok, 1);
+});
+
 test('an exported notebook grades itself and its receipt can be imported', async () => {
   const problem = JSON.parse(readFileSync(new URL('../src/generated/problems/sim-agent-loop.json', import.meta.url), 'utf8'));
   const notebook = JSON.parse(generateNotebook(problem, { ...problem.workspace, ...problem.referenceFiles }));
