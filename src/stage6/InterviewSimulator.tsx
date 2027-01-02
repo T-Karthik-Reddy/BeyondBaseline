@@ -62,6 +62,7 @@ export const InterviewSimulator: React.FC<InterviewSimulatorProps> = ({
               <option value="simulator">Flight Simulator (Debugging)</option>
               <option value="design">System Design</option>
               <option value="arena">Arena</option>
+              <option value="compare">Model Comparison</option>
             </select>
           </label>
           <label className="space-y-1">

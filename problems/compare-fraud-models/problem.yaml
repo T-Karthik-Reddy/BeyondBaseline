@@ -1,0 +1,19 @@
+slug: compare-fraud-models
+title: Which Fraud Model Should Ship?
+track: compare
+domain: Data Science & Engineering
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+seed: 412
+time_limit_ms: 20000
+estimated_minutes: 35
+tags:
+  - model-selection
+  - cross-validation
+  - group-leakage
+  - latency-budget
+entry_file: compare.py
+summary: Four fraud models, one latency budget. Build a fair cross-validated comparison, then pick the model that should ship. The most accurate one is not it.

@@ -231,7 +231,12 @@ export const ParetoScatterChart: React.FC<{ points: ParetoPoint[]; config: Paret
   );
 };
 
-export const ProgressBar: React.FC<{ value: number; max: number; label: string }> = ({ value, max, label }) => {
+export const ProgressBar: React.FC<{ value: number; max: number; label: string; color?: string }> = ({
+  value,
+  max,
+  label,
+  color = 'var(--accent)',
+}) => {
   const pct = max > 0 ? Math.round((100 * value) / max) : 0;
   return (
     <div className="space-y-1">
@@ -241,10 +246,10 @@ export const ProgressBar: React.FC<{ value: number; max: number; label: string }
           {value}/{max} ({pct}%)
         </span>
       </div>
-      <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
+      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
         <div
           className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${pct}%`, background: 'var(--accent)' }}
+          style={{ width: `${pct}%`, background: color }}
         />
       </div>
     </div>

@@ -1,0 +1,19 @@
+slug: compare-is-it-better
+title: Is It Really Better, or Just Lucky?
+track: compare
+domain: Math & Statistics
+difficulty: hard
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+seed: 733
+time_limit_ms: 20000
+estimated_minutes: 40
+tags:
+  - statistical-significance
+  - paired-bootstrap
+  - mcnemar
+  - multiple-comparisons
+entry_file: significance.py
+summary: Six candidates were tested against the model in production and several score higher. Work out which gains are real, which are luck, and whether anything should replace it.

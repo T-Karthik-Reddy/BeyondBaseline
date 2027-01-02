@@ -1,4 +1,4 @@
-export type Track = 'gym' | 'simulator' | 'design' | 'arena';
+export type Track = 'gym' | 'simulator' | 'design' | 'arena' | 'compare';
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 export type AiPolicy = 'closed-book' | 'hybrid' | 'ai-allowed';
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -149,6 +149,35 @@ export interface DiagnosisResult {
   checklistTotal?: number;
 }
 
+export interface ComparisonColumn {
+  key: string;
+  label: string;
+  /** An interval column names the keys that hold its ends. */
+  kind: 'bar' | 'number' | 'interval' | 'text';
+  low?: string;
+  high?: string;
+  digits?: number;
+  limit?: number;
+}
+
+/** A side-by-side table that Model Comparison graders return with the result. */
+export interface ComparisonTable {
+  columns: ComparisonColumn[];
+  rows: { name: string; values: Record<string, number | string | null> }[];
+  chosen: string | null;
+}
+
+/** A write-up of your own solution, kept with your progress. */
+export interface PostedSolution {
+  id: string;
+  title: string;
+  /** Markdown. */
+  body: string;
+  files: Record<string, string>;
+  score: number;
+  postedAt: string;
+}
+
 export interface GradeResult {
   passed: boolean;
   score: number;
@@ -164,6 +193,7 @@ export interface GradeResult {
   base_passed?: boolean;
   constraint_shift_triggered?: boolean;
   diagnosis?: DiagnosisResult;
+  comparison?: ComparisonTable;
   source?: 'pyodide' | 'design-calc' | 'colab-kaggle';
 }
 
@@ -203,6 +233,9 @@ export interface ProblemProgress {
   bestMetrics?: Record<string, number | string | boolean>;
   diagnosisChecked?: string[];
   hintsRevealed?: number;
+  solutions?: PostedSolution[];
+  /** Ids of deleted posts, so a sync with another device does not bring them back. */
+  deletedSolutions?: string[];
 }
 
 export interface GitHubSyncConfig {
