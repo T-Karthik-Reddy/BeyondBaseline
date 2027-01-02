@@ -46,11 +46,22 @@ test('imports drop hostile and malformed data', () => {
   assert.throws(() => parseBundleJson('{'), /not valid JSON/);
 });
 
-test('the Python runtime can only come from HTTPS or this site', () => {
+test('the Python runtime can only come from this site or pinned jsDelivr v0.27.5', () => {
   const page = 'http://localhost:5173/app/';
   assert.equal(cleanRuntimeUrl('./pyodide', 'F', page), 'http://localhost:5173/app/pyodide/');
-  assert.equal(cleanRuntimeUrl('https://cdn.example/py/', 'F', page), 'https://cdn.example/py/');
-  for (const bad of ['http://evil.example/', 'javascript:alert(1)', 'data:text/javascript,1', 'https://a:b@x.example/', '']) {
+  assert.equal(
+    cleanRuntimeUrl('https://cdn.jsdelivr.net/pyodide/v0.27.5/full/', 'F', page),
+    'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/'
+  );
+  for (const bad of [
+    'https://cdn.example/py/',
+    'https://cdn.jsdelivr.net/pyodide/v0.26.0/full/',
+    'http://evil.example/',
+    'javascript:alert(1)',
+    'data:text/javascript,1',
+    'https://a:b@cdn.jsdelivr.net/pyodide/v0.27.5/full/',
+    '',
+  ]) {
     assert.equal(cleanRuntimeUrl(bad, 'F', page), 'F', bad);
   }
 });
@@ -143,6 +154,48 @@ test('v2 updatedAt respects unbookmark and note-clear without resurrection', () 
     assert.equal(merged.progress.x.bookmarked, false);
     assert.equal(merged.progress.x.notes, '');
   }
+});
+
+test('assisted marking, hint counts, and per-attempt seed survive validation', () => {
+  const raw = JSON.stringify({
+    schemaVersion: 2,
+    exportedAt: T1,
+    progress: {
+      'gym-pca': {
+        status: 'attempted',
+        bestScore: 50,
+        attempts: 2,
+        bookmarked: false,
+        notes: '',
+        assisted: true,
+        hintsRevealed: 2,
+      },
+    },
+    workspaces: {},
+    submissions: [
+      {
+        id: 'sub-1',
+        problemSlug: 'gym-pca',
+        timestamp: T1,
+        status: 'passed',
+        score: 90,
+        summary: 'ok',
+        source: 'pyodide',
+        assisted: true,
+        reproducibility: {
+          seed: 123456,
+          artifactHash: 'abc',
+          runtimeLabel: 'Pyodide',
+          packages: ['numpy'],
+        },
+      },
+    ],
+  });
+  const cleaned = parseBundleJson(raw);
+  assert.equal(cleaned.progress['gym-pca'].assisted, true);
+  assert.equal(cleaned.progress['gym-pca'].hintsRevealed, 2);
+  assert.equal(cleaned.submissions[0].assisted, true);
+  assert.equal(cleaned.submissions[0].reproducibility?.seed, 123456);
 });
 
 test('cleanBundle strips prototype keys from passthrough extras', () => {

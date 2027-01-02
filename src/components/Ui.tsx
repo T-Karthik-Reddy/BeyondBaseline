@@ -33,11 +33,12 @@ interface SectionProps {
   badge?: React.ReactNode;
   /** Opens the section when this becomes true. It can still be closed by hand. */
   openWhen?: boolean;
+  onToggle?: (nextOpen: boolean) => void;
   children: React.ReactNode;
 }
 
 /** A heading that opens in place. Its content is only built the first time it is opened. */
-export const Section: React.FC<SectionProps> = ({ title, icon, badge, openWhen = false, children }) => {
+export const Section: React.FC<SectionProps> = ({ title, icon, badge, openWhen = false, onToggle, children }) => {
   const [open, setOpen] = useState(openWhen);
   const [visited, setVisited] = useState(openWhen);
   const id = useId();
@@ -57,8 +58,10 @@ export const Section: React.FC<SectionProps> = ({ title, icon, badge, openWhen =
           aria-expanded={open}
           aria-controls={id}
           onClick={() => {
-            setOpen(!open);
+            const nextOpen = !open;
+            setOpen(nextOpen);
             setVisited(true);
+            onToggle?.(nextOpen);
           }}
           className="bb-section-head"
         >

@@ -48,6 +48,8 @@ interface WorkspaceViewProps {
   onToggleBookmark: () => void;
   onSaveNotes: (notes: string) => void;
   onSaveSolutions: (patch: SolutionPatch) => void;
+  onRevealHint?: (count: number) => void;
+  onGiveUpEditorial?: () => void;
   onSaveDiagnosisChecklist: (checked: string[]) => void;
   onRateReview?: (days: number) => void;
   onOpenSyncSettings: () => void;
@@ -65,6 +67,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   onToggleBookmark,
   onSaveNotes,
   onSaveSolutions,
+  onRevealHint,
+  onGiveUpEditorial,
   onSaveDiagnosisChecklist,
   onRateReview,
   onOpenSyncSettings,
@@ -304,6 +308,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   <CheckCircle2 size={11} /> Solved
                 </span>
               )}
+              {progress?.assisted && (
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border" style={{ background: 'var(--warn-bg)', borderColor: 'var(--warn)', color: 'var(--warn)' }}>
+                  Assisted
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -399,6 +408,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               progress={progress}
               onSaveNotes={onSaveNotes}
               onSaveSolutions={onSaveSolutions}
+              onRevealHint={onRevealHint}
+              onGiveUpEditorial={onGiveUpEditorial}
               sections={
                 <>
                   {(problem.track === 'compare' || problem.track === 'paper') && (
@@ -755,9 +766,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     )}
                   </>
                 ) : (
-                  <p style={{ color: 'var(--muted)' }}>
-                    Click <strong>Submit &amp; Grade</strong> to run your code in <strong>Worker A</strong> and verify outputs inside isolated <strong>Worker B</strong> — or click <strong>Colab / Kaggle</strong> to run on your own free GPU/CPU and import the receipt back.
-                  </p>
+                  <div className="space-y-1.5" style={{ color: 'var(--muted)' }}>
+                    <p>
+                      Click <strong>Submit &amp; Grade</strong> to run your code in <strong>Worker A</strong> and verify outputs inside isolated <strong>Worker B</strong> — or click <strong>Colab / Kaggle</strong> to run on your own free GPU/CPU and import the receipt back.
+                    </p>
+                    <p className="text-[11px]">
+                      Grades run locally in your browser (honour-system, no server-side hidden tests).
+                    </p>
+                  </div>
                 )
               ) : outTab === 'tests' ? (
                 <div className="space-y-2">

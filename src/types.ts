@@ -204,6 +204,7 @@ export interface GradeResult {
   diagnosis?: DiagnosisResult;
   comparison?: ComparisonTable;
   source?: 'pyodide' | 'design-calc' | 'colab-kaggle';
+  attemptSeed?: number;
 }
 
 export interface ReproducibilityMetadata {
@@ -226,6 +227,7 @@ export interface SubmissionRecord {
   diagnosisKillRate?: number;
   metrics?: Record<string, number | string | boolean>;
   source: 'pyodide' | 'design-calc' | 'colab-kaggle';
+  assisted?: boolean;
   reproducibility?: ReproducibilityMetadata;
 }
 
@@ -243,6 +245,7 @@ export interface ProblemProgress {
   bestMetrics?: Record<string, number | string | boolean>;
   diagnosisChecked?: string[];
   hintsRevealed?: number;
+  assisted?: boolean;
   solutions?: PostedSolution[];
   /** Ids of deleted posts, so a sync with another device does not bring them back. */
   deletedSolutions?: string[];

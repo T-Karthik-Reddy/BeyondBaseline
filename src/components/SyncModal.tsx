@@ -5,6 +5,7 @@ import {
   GitBranch,
   HardDrive,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Trash2,
   Upload,
@@ -160,10 +161,28 @@ export const SyncModal: React.FC<SyncModalProps> = ({
     }
   };
 
+  const handleDisconnectToken = async () => {
+    const next: AppSettings = {
+      ...draft,
+      github: {
+        ...draft.github,
+        token: '',
+        lastSyncedAt: undefined,
+        lastStatus: 'Disconnected',
+      },
+    };
+    setDraft(next);
+    await onSaveSettings(next);
+    setStatus({ kind: 'ok', text: 'Disconnected GitHub and deleted the saved token from IndexedDB.' });
+  };
+
   const handleSavePrefs = async () => {
     const pyodideIndexUrl = cleanRuntimeUrl(draft.pyodideIndexUrl, '', window.location.href);
     if (!pyodideIndexUrl) {
-      setStatus({ kind: 'err', text: 'The runtime URL must use https:// or be a path on this site.' });
+      setStatus({
+        kind: 'err',
+        text: 'The runtime URL must be a same-origin path or pinned https://cdn.jsdelivr.net/pyodide/v0.27.5/full/.',
+      });
       return;
     }
     await onSaveSettings({ ...draft, pyodideIndexUrl });
@@ -257,6 +276,24 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
               />
             </label>
+
+            <div
+              className="sm:col-span-2 flex items-start gap-2.5 text-[11px] leading-relaxed px-3 py-2.5 rounded-lg border"
+              style={{
+                background: 'var(--danger-bg)',
+                borderColor: 'var(--danger)',
+                color: 'var(--danger)',
+              }}
+              role="note"
+            >
+              <ShieldAlert size={15} className="shrink-0 mt-0.5" />
+              <p>
+                <strong>Token storage warning:</strong> Because this is a zero-cost static app with no backend, your PAT is stored in{' '}
+                <strong>plaintext IndexedDB</strong> on the shared <code>*.github.io</code> origin (no server-side encryption is possible).
+                Strongly recommended: use a <strong>fine-grained PAT scoped strictly to one private repo</strong> with a short expiration date,
+                and disconnect below when done on shared devices.
+              </p>
+            </div>
 
             {draft.github.mode === 'repo' ? (
               <>
@@ -379,6 +416,17 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             >
               Push
             </button>
+            {(settings.github.token || draft.github.token) && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleDisconnectToken}
+                className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ml-auto"
+                style={{ color: 'var(--danger)', borderColor: 'var(--danger)', background: 'var(--surface)' }}
+              >
+                <Trash2 size={13} /> Disconnect &amp; Delete Token
+              </button>
+            )}
           </div>
           {draft.github.lastSyncedAt && (
             <p className="text-[11px]" style={{ color: 'var(--muted)' }}>

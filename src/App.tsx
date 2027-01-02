@@ -305,6 +305,17 @@ export function App() {
     await saveProgress(next);
   };
 
+  const handleRevealHint = (slug: string, hintNumber: number) => {
+    const prevCount = progressMap[slug]?.hintsRevealed ?? 0;
+    if (hintNumber > prevCount) {
+      void upsertProgress(slug, { hintsRevealed: hintNumber });
+    }
+  };
+
+  const handleGiveUpEditorial = (slug: string) => {
+    void upsertProgress(slug, { assisted: true });
+  };
+
   const handleGraded = async (problem: Problem, res: GradeResult, diagnosisChecked?: string[]) => {
     const now = new Date();
     const nowIso = now.toISOString();
@@ -331,6 +342,13 @@ export function App() {
       diagnosisKillRate: res.diagnosis?.killRate,
       metrics: res.metrics,
       source: res.source || 'pyodide',
+      assisted: prev?.assisted ? true : undefined,
+      reproducibility: {
+        seed: res.attemptSeed ?? problem.seed,
+        artifactHash: '',
+        runtimeLabel: res.source || 'pyodide',
+        packages: problem.packages,
+      },
     };
     setSubmissions((old) => [sub, ...old].slice(0, 200));
     await saveSubmission(sub);
@@ -344,6 +362,7 @@ export function App() {
       nextReviewAt: nextReview,
       bestMetrics: res.score >= (prev?.bestScore || 0) ? res.metrics : prev?.bestMetrics,
       diagnosisChecked: diagnosisChecked ?? prev?.diagnosisChecked,
+      assisted: prev?.assisted,
     });
 
     // Optional zero-cost auto-sync directly to the user's own GitHub!
@@ -621,6 +640,8 @@ export function App() {
               }
               onSaveNotes={(notes) => void upsertProgress(activeProblem.slug, { notes })}
               onSaveSolutions={(patch) => void upsertProgress(activeProblem.slug, patch)}
+              onRevealHint={(n) => handleRevealHint(activeProblem.slug, n)}
+              onGiveUpEditorial={() => handleGiveUpEditorial(activeProblem.slug)}
               onSaveDiagnosisChecklist={(checked) =>
                 void upsertProgress(activeProblem.slug, { diagnosisChecked: checked })
               }
@@ -806,7 +827,7 @@ export function App() {
                     </span>
                     <h2 className="text-lg font-bold mt-2">{rotating.problem.title}</h2>
                     <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
-                      {rotating.problem.summary} Ends {rotating.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} (UTC boundary).
+                      {rotating.problem.summary} Ends {rotating.endsAt.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ({rotating.endsAt.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })} UTC).
                     </p>
                   </div>
                   <button

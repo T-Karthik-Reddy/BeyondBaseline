@@ -53,15 +53,11 @@ def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) 
     prec = float(precision_score(y_true, preds, zero_division=0))
     rec = float(recall_score(y_true, preds, zero_division=0))
     artifact = payload.get("artifact")
-    measured_bytes = _measure_artifact_bytes(artifact) if isinstance(artifact, dict) and len(artifact) > 0 else 0
+    has_artifact = isinstance(artifact, dict) and len(artifact) > 0
+    measured_bytes = _measure_artifact_bytes(artifact) if has_artifact else 0
     raw_bytes = payload.get("model_bytes", 0)
-    reported_ok = isinstance(raw_bytes, (int, float)) and not isinstance(raw_bytes, bool) and np.isfinite(raw_bytes)
-    effective_bytes = max(measured_bytes, int(raw_bytes) if reported_ok else 0)
-    valid_bytes = (measured_bytes >= 64) or (reported_ok and int(raw_bytes) >= 64 and artifact is None)
-    # Require a non-empty plain artifact dict when reported size is suspiciously small
-    if reported_ok and int(raw_bytes) < 64 and measured_bytes < 64:
-        valid_bytes = False
-    model_kb = max(0.06, float(effective_bytes) / 1024.0) if valid_bytes else 9999.0
+    valid_bytes = has_artifact and measured_bytes >= 64
+    model_kb = max(0.06, float(measured_bytes) / 1024.0) if valid_bytes else 9999.0
     elapsed_ms = float(payload.get("elapsed_ms", 100.0))
     has_ref = ref_elapsed_ms is not None and float(ref_elapsed_ms) > 0
     base_ms = max(1.0, float(ref_elapsed_ms)) if has_ref else max(1.0, elapsed_ms)

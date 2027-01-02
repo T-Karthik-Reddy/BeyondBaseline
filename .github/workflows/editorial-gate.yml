@@ -18,3 +18,9 @@ jobs:
         run: python3 scripts/check_editorials.py
       - name: Check Python drills (starter fails, solution passes)
         run: python3 scripts/check_drills.py
+      - name: Install scientific dependencies for Arena/multiseed checks
+        run: pip install --quiet numpy scikit-learn
+      - name: Check Arena grader security and Pareto metadata
+        run: python3 tests/test_arena_security.py
+      - name: Check multi-seed reference solutions
+        run: python3 scripts/check_multiseed.py
