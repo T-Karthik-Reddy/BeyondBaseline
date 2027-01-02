@@ -62,14 +62,6 @@ export const ProblemPanel: React.FC<ProblemPanelProps> = ({
       </div>
       <div className="bb-prose" dangerouslySetInnerHTML={statement} />
       {afterStatement}
-      {problem.track !== 'design' && (
-        <p
-          className="text-xs leading-snug px-3 py-2 rounded-[4px] border"
-          style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
-        >
-          Local browser practice (honour-system): grading runs client-side in your browser with no server-side hidden tests or cheat-proof leaderboard.
-        </p>
-      )}
 
       <div className="bb-sections">
         {sections}

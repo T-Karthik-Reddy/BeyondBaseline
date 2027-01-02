@@ -227,6 +227,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       onKeyDown={handleKeyDown}
       className="max-w-[640px] w-full p-0"
       style={{
+        display: open ? 'flex' : undefined,
+        flexDirection: 'column',
+        maxHeight: 'min(80vh, 560px)',
         background: 'var(--surface)',
         border: '1px solid var(--border-strong)',
         borderRadius: '6px',
@@ -234,7 +237,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       }}
     >
       <div
-        className="flex items-center gap-2.5 px-3.5 h-12 border-b"
+        className="flex items-center gap-2.5 px-3.5 h-12 border-b shrink-0"
         style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
       >
         <Search size={16} style={{ color: 'var(--muted)' }} className="shrink-0" />
@@ -256,7 +259,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </kbd>
       </div>
 
-      <div ref={listRef} className="max-h-[380px] overflow-y-auto py-1.5" role="listbox" aria-label="Results">
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto py-1.5" role="listbox" aria-label="Results">
         {items.length === 0 ? (
           <div className="px-4 py-8 text-center text-xs" style={{ color: 'var(--muted)' }}>
             No matching problems, routes, or actions for &ldquo;{query}&rdquo;.
@@ -320,7 +323,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       </div>
 
       <div
-        className="flex items-center justify-between gap-3 px-3.5 h-9 border-t text-xs"
+        className="flex items-center justify-between gap-3 px-3.5 h-9 border-t text-xs shrink-0"
         style={{ borderColor: 'var(--border)', background: 'var(--surface-2)', color: 'var(--muted)' }}
       >
         <div className="flex items-center gap-3">

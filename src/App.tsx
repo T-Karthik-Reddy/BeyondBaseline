@@ -481,6 +481,7 @@ export function App() {
   const openProblem = (slug: string) => {
     setActiveSlug(slug);
     setView('workspace');
+    setRailCollapsed(true);
     setMobileNavOpen(false);
   };
 
@@ -747,7 +748,7 @@ export function App() {
       key: 'curriculum',
       label: 'Curriculum',
       icon: <Compass size={15} />,
-      count: `${domainStats.length}`,
+      count: '10',
     },
     {
       key: 'arena',
@@ -770,7 +771,7 @@ export function App() {
       key: 'practice',
       label: 'Practice',
       icon: <Terminal size={15} />,
-      count: `${drillsSolvedCount}/${TOTAL_PRACTICE_DRILLS}`,
+      count: `${drillsSolvedCount}/${TOTAL_PRACTICE_DRILLS} drills`,
     },
   ];
 
@@ -885,18 +886,28 @@ export function App() {
         {/* Bottom expanded rail instruments */}
         {!railCollapsed && (
           <div className="mt-auto p-3 space-y-3 border-t overflow-y-auto" style={{ borderColor: 'var(--border)' }}>
-            {/* Continue card */}
+            {/* Continue / Get Started card */}
             {nextProblem && (
               <div className="bb-card p-2.5 space-y-2" style={{ background: 'var(--surface-2)' }}>
-                <div className="bb-micro">Continue</div>
-                <div className="text-xs font-semibold leading-snug line-clamp-2">{nextProblem.title}</div>
+                <div className="bb-micro">{submissions.length > 0 || solvedCount > 0 ? 'Continue' : 'Get started'}</div>
+                <div className="text-xs font-semibold leading-snug line-clamp-2">
+                  {submissions.length > 0 || solvedCount > 0
+                    ? nextProblem.title
+                    : (PROBLEMS.find((p) => p.slug === 'gym-linear-regression')?.title || nextProblem.title)}
+                </div>
                 <button
                   type="button"
-                  onClick={() => openProblem(nextProblem.slug)}
+                  onClick={() =>
+                    openProblem(
+                      submissions.length > 0 || solvedCount > 0
+                        ? nextProblem.slug
+                        : (PROBLEMS.find((p) => p.slug === 'gym-linear-regression')?.slug || nextProblem.slug)
+                    )
+                  }
                   className="bb-btn bb-btn-ink w-full text-xs"
                   style={{ minHeight: 28, padding: '0 8px' }}
                 >
-                  Open Workspace <ArrowRight size={12} />
+                  {submissions.length > 0 || solvedCount > 0 ? 'Open Workspace' : 'Start first problem'} <ArrowRight size={12} />
                 </button>
               </div>
             )}
@@ -920,7 +931,11 @@ export function App() {
             {/* Weak domains */}
             <div className="space-y-1.5 px-1">
               <div className="bb-micro">Weak domains</div>
-              {weakDomains.length === 0 ? (
+              {submissions.length === 0 && solvedCount === 0 ? (
+                <div className="text-xs leading-snug" style={{ color: 'var(--muted)' }}>
+                  Submit one problem to compute domain strengths.
+                </div>
+              ) : weakDomains.length === 0 ? (
                 <div className="text-xs" style={{ color: 'var(--muted)' }}>
                   All domains solved.
                 </div>
@@ -1038,7 +1053,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setSyncOpen(true)}
-              className="bb-btn text-xs"
+              className="md:hidden bb-btn text-xs"
               style={{ ...syncStyle, minHeight: 30, padding: '0 10px' }}
               title={
                 settings.github.lastSyncedAt
@@ -1729,7 +1744,8 @@ export function App() {
                         placeholder="Search title, slug, domain, or tag..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="bb-input pl-8"
+                        className="bb-input"
+                        style={{ paddingLeft: '2.25rem' }}
                       />
                     </label>
 

@@ -229,10 +229,25 @@ export const MlPlayground: React.FC = () => {
         <div className="rounded-xl border p-4 space-y-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           <h3 className="text-xs font-semibold">Loss &amp; Accuracy Curve</h3>
           <svg viewBox="0 0 320 220" className="w-full" role="img" aria-label="Training loss and accuracy curve">
-            {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-              <line key={f} x1={32} y1={16 + f * 170} x2={308} y2={16 + f * 170} stroke="var(--border)" strokeWidth={0.8} strokeDasharray="2 3" />
-            ))}
-            {history.length > 1 && (
+            <line x1={38} y1={16} x2={38} y2={186} stroke="var(--border-strong)" strokeWidth={1} />
+            <line x1={38} y1={186} x2={308} y2={186} stroke="var(--border-strong)" strokeWidth={1} />
+            {[0, 0.25, 0.5, 0.75, 1].map((f) => {
+              const y = 16 + f * 170;
+              const pct = Math.round((1 - f) * 100);
+              return (
+                <g key={f}>
+                  <line x1={38} y1={y} x2={308} y2={y} stroke="var(--border)" strokeWidth={0.8} strokeDasharray="2 3" />
+                  <text x={33} y={y + 4} fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">
+                    {pct}
+                  </text>
+                </g>
+              );
+            })}
+            {history.length <= 1 ? (
+              <text x={173} y={102} fontSize="12" fill="var(--muted)" textAnchor="middle">
+                Click Step or Train to plot live loss &amp; accuracy
+              </text>
+            ) : (
               <>
                 <polyline
                   fill="none"
@@ -240,7 +255,7 @@ export const MlPlayground: React.FC = () => {
                   strokeWidth={2}
                   points={history
                     .map((h, i) => {
-                      const x = 32 + (i / Math.max(1, history.length - 1)) * 276;
+                      const x = 38 + (i / Math.max(1, history.length - 1)) * 270;
                       const y = 16 + (1 - Math.min(1, h.loss / maxLoss)) * 170;
                       return `${x},${y}`;
                     })
@@ -252,7 +267,7 @@ export const MlPlayground: React.FC = () => {
                   strokeWidth={2}
                   points={history
                     .map((h, i) => {
-                      const x = 32 + (i / Math.max(1, history.length - 1)) * 276;
+                      const x = 38 + (i / Math.max(1, history.length - 1)) * 270;
                       const y = 16 + (1 - h.acc) * 170;
                       return `${x},${y}`;
                     })
@@ -260,8 +275,8 @@ export const MlPlayground: React.FC = () => {
                 />
               </>
             )}
-            <text x={32} y={208} fontSize="12" fill="var(--danger)" fontWeight="600">● Loss (max {maxLoss.toFixed(2)})</text>
-            <text x={180} y={208} fontSize="12" fill="var(--accent)" fontWeight="600">● Accuracy (0–100%)</text>
+            <text x={38} y={208} fontSize="12" fill="var(--danger)" fontWeight="600">● Loss (max {maxLoss.toFixed(2)})</text>
+            <text x={190} y={208} fontSize="12" fill="var(--accent)" fontWeight="600">● Accuracy (%)</text>
           </svg>
         </div>
       </div>
