@@ -436,6 +436,27 @@ except Exception as exc:
                 </table>
               </div>
             )}
+
+            {!result.passed && result.expectedRows.length > 0 && (
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>
+                  Expected rows ({result.expectedRows.length}):
+                </div>
+                <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
+                  <table className="bb-table text-xs font-mono">
+                    <tbody>
+                      {result.expectedRows.map((r, ri) => (
+                        <tr key={ri} className={ri > 0 ? 'border-t' : ''} style={{ borderColor: 'var(--border)' }}>
+                          {r.map((cell, ci) => (
+                            <td key={ci} className="px-3 py-1.5">{cell === null ? 'NULL' : String(cell)}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

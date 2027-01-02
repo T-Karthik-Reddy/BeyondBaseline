@@ -45,6 +45,7 @@ import { PROBLEMS, loadProblem, weeklyArena, weeklyRotation } from './services/p
 import { ProgressBar, SkillRadarChart } from './components/Charts';
 import { SyncModal } from './components/SyncModal';
 import { SystemDesignView } from './components/SystemDesignView';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { DifficultyChip, TRACKS, TRACK_ORDER, TrackChip, trackColor } from './components/Ui';
 
 // The editor is by far the largest part of the app, so it loads when a problem is opened.
@@ -420,6 +421,13 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:text-xs focus:font-semibold"
+        style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
+      >
+        Skip to content
+      </a>
       {/* Top Navbar */}
       <header
         className="sticky top-0 z-20 h-14 border-b px-4 flex items-center justify-between gap-3 shrink-0"
@@ -509,7 +517,8 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
+        <ErrorBoundary>
         {view === 'workspace' && !activeProblem ? (
           <p className="p-6 text-sm" role="status" style={{ color: loadError ? 'var(--danger)' : 'var(--muted)' }}>
             {loadError || 'Loading problem...'}
@@ -730,9 +739,36 @@ export function App() {
             <h1 className="text-xl font-bold flex items-center gap-2">
               <Medal size={20} style={{ color: 'var(--gold)' }} /> Competitions
             </h1>
-            <div className="bb-card px-6 py-20 text-center text-sm" style={{ color: 'var(--muted)' }}>
-              No competitions yet.
-            </div>
+            {rotating.problem ? (
+              <div className="bb-card p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded" style={{ background: 'var(--gold-bg)', color: 'var(--gold)' }}>
+                      This Week · {rotating.modeLabel}
+                    </span>
+                    <h2 className="text-lg font-bold mt-2">{rotating.problem.title}</h2>
+                    <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+                      {rotating.problem.summary} Ends {rotating.endsAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} (UTC boundary).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openProblem(rotating.problem!.slug)}
+                    className="text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer"
+                    style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
+                  >
+                    Open Weekly Challenge
+                  </button>
+                </div>
+                <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                  Honour-system local rotation: no global server ranking is run so hosting stays at $0.
+                </p>
+              </div>
+            ) : (
+              <div className="bb-card px-6 py-20 text-center text-sm" style={{ color: 'var(--muted)' }}>
+                No active weekly rotation available.
+              </div>
+            )}
           </div>
         ) : view === 'curriculum' ? (
           <Suspense
@@ -1086,6 +1122,7 @@ export function App() {
             </div>
           </div>
         )}
+        </ErrorBoundary>
       </main>
 
       <SyncModal

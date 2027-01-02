@@ -283,13 +283,17 @@ def assign_split(entity_id, test_frac=0.2):
     return "test" if bucket < test_frac else "train"
 `,
     testCode: `
-import hashlib
-s1 = assign_split("user_42", 0.2)
-s2 = assign_split("user_42", 0.2)
-assert s1 == s2 and s1 in ("train", "test")
+expected_map = {
+    "user_0": "train", "user_1": "train", "user_2": "train", "user_3": "train",
+    "user_4": "test", "user_7": "train", "user_10": "train",
+    "user_13": "test", "user_19": "test", "user_42": "train",
+}
+for eid, exp in expected_map.items():
+    got = assign_split(eid, 0.2)
+    assert got == exp, f"assign_split({eid!r}, 0.2) returned {got!r}, expected {exp!r} (use SHA-256 first 4 bytes / 2**32, not built-in hash()!)"
 test_cnt = sum(1 for i in range(500) if assign_split(f"u_{i}", 0.2) == "test")
 assert 70 <= test_cnt <= 130, f"Expected ~100 test users out of 500, got {test_cnt}"
-print(f"PASS: Stable SHA-256 split assigns {test_cnt}/500 ({test_cnt/5:.1f}%) to test.")
+print(f"PASS: Stable SHA-256 split matches fixed expected mapping ({test_cnt}/500 = {test_cnt/5:.1f}% test).")
 `,
     hint: 'Hash UTF-8 bytes with `hashlib.sha256(...)`, read the first 4 bytes as an integer, and divide by `2**32`.',
   },
