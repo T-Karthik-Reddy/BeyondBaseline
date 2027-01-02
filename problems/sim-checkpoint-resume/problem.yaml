@@ -6,29 +6,38 @@ difficulty: hard
 ai_policy: hybrid
 hardware: cpu
 packages:
-  - numpy
+- numpy
 seed: 909
 time_limit_ms: 10000
 estimated_minutes: 40
 tags:
-  - checkpointing
-  - reproducibility
-  - optimizer-state
-  - data-loading
-  - learning-rate-schedule
+- checkpointing
+- reproducibility
+- optimizer-state
+- data-loading
+- learning-rate-schedule
 entry_file: trainer.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
-  - id: lost-momentum
-    label: The optimizer's momentum is not saved in the checkpoint
-    file: optimizer.py
-  - id: lost-cursor
-    label: The data loader restarts the epoch after a resume
-    file: loader.py
-  - id: schedule-restart
-    label: The learning rate schedule starts again on every call to train
-    file: trainer.py
-  - id: live-reference
-    label: The checkpoint shares its arrays with the running trainer
-    file: checkpoint.py
-summary: A job that resumes from a checkpoint ends with different weights than one that never stopped. Find the four causes, prove each one with a test, and fix them.
+- id: lost-momentum
+  label: The optimizer's momentum is not saved in the checkpoint
+  file: optimizer.py
+- id: lost-cursor
+  label: The data loader restarts the epoch after a resume
+  file: loader.py
+- id: schedule-restart
+  label: The learning rate schedule starts again on every call to train
+  file: trainer.py
+- id: live-reference
+  label: The checkpoint shares its arrays with the running trainer
+  file: checkpoint.py
+- id: dist-weight-dtype
+  label: Model weights are silently downcast from float64 to float16 on save
+  file: checkpoint.py
+  distractor: true
+- id: dist-batch-shuffle
+  label: Data loader uses non-power-of-two batch sizes causing dropped gradients
+  file: data.py
+  distractor: true
+summary: A job that resumes from a checkpoint ends with different weights than one
+  that never stopped. Find the four causes, prove each one with a test, and fix them.

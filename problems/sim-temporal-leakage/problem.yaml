@@ -6,39 +6,52 @@ difficulty: medium
 ai_policy: hybrid
 hardware: cpu
 packages:
-  - numpy
-  - pandas
-  - scikit-learn
+- numpy
+- pandas
+- scikit-learn
 seed: 101
 time_limit_ms: 15000
 estimated_minutes: 30
 tags:
-  - time-series
-  - temporal-leakage
-  - feature-engineering
-  - audit-the-ai
+- time-series
+- temporal-leakage
+- feature-engineering
+- audit-the-ai
 entry_file: pipeline.py
 diagnosis_file: test_diagnosis.py
 diagnosis_items:
-  - id: random-split
-    label: Random row split shuffles timestamps across train and test sets
-    file: splitter.py
-  - id: centered-rolling
-    label: Centered rolling window (center=True) peeks at future observations
-    file: features.py
-  - id: future-lag
-    label: Negative shift (shift(-1)) leaks next-step demand into current features
-    file: features.py
+- id: random-split
+  label: Random row split shuffles timestamps across train and test sets
+  file: splitter.py
+- id: centered-rolling
+  label: Centered rolling window (center=True) peeks at future observations
+  file: features.py
+- id: future-lag
+  label: Negative shift (shift(-1)) leaks next-step demand into current features
+  file: features.py
+- id: dist-neg-price
+  label: Missing target rows are filled with -999 before fitting the scaler
+  file: features.py
+  distractor: true
+- id: dist-utc-offset
+  label: Timestamps use local timezone offset instead of UTC
+  file: data_gen.py
+  distractor: true
 visualizer: bias-variance
 dataset_preview:
-  description: Hourly operational demand series (600 steps) with temperature, promo indicator, and next-hour spike target.
+  description: Hourly operational demand series (600 steps) with temperature, promo
+    indicator, and next-hour spike target.
   columns:
-    - timestamp
-    - demand
-    - temp
-    - is_promo
-    - spike_next_hour
-  sample_code: |
-    import data_gen
+  - timestamp
+  - demand
+  - temp
+  - is_promo
+  - spike_next_hour
+  sample_code: 'import data_gen
+
     df = data_gen.build_dataset(seed=101)
-summary: An AI-generated demand spike forecaster reports 0.99 ROC-AUC offline but collapses in production. Isolate all 3 temporal leakage bugs, kill every mutant in test_diagnosis.py, and ship a strictly causal pipeline.
+
+    '
+summary: An AI-generated demand spike forecaster reports 0.99 ROC-AUC offline but
+  collapses in production. Isolate all 3 temporal leakage bugs, kill every mutant
+  in test_diagnosis.py, and ship a strictly causal pipeline.

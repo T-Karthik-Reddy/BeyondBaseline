@@ -727,8 +727,12 @@ class DualWorkerEngine {
           });
         }
 
-        const expectedIds = new Set((problem.diagnosis_items || []).map((d) => d.id));
-        const checklistScore = expectedIds.size > 0 ? diagnosisChecked.filter((id) => expectedIds.has(id)).length : undefined;
+        const items = problem.diagnosis_items || [];
+        const expectedIds = new Set(items.filter((d) => !d.distractor).map((d) => d.id));
+        const distractorIds = new Set(items.filter((d) => d.distractor).map((d) => d.id));
+        const trueHits = diagnosisChecked.filter((id) => expectedIds.has(id)).length;
+        const falseHits = diagnosisChecked.filter((id) => distractorIds.has(id)).length;
+        const checklistScore = expectedIds.size > 0 ? Math.max(0, trueHits - falseHits) : undefined;
 
         diagnosis = {
           refPassed,

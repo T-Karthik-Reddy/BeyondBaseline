@@ -19,6 +19,23 @@ def _hidden_y_test(seed: int = 2026) -> np.ndarray:
     return y[n_train:]
 
 
+def _measure_artifact_bytes(obj) -> int:
+    """Estimate compact binary size (float32 per numeric leaf + small metadata overhead)."""
+    if obj is None:
+        return 0
+    if isinstance(obj, bool):
+        return 1
+    if isinstance(obj, (int, float)):
+        return 4
+    if isinstance(obj, str):
+        return len(obj.encode("utf-8"))
+    if isinstance(obj, (list, tuple)):
+        return 8 + sum(_measure_artifact_bytes(v) for v in obj)
+    if isinstance(obj, dict):
+        return 16 + sum(len(str(k)) + _measure_artifact_bytes(v) for k, v in obj.items())
+    return 9999999
+
+
 def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) -> dict:
     y_true = _hidden_y_test(seed)
     preds = np.asarray(payload.get("preds", []), dtype=np.int64)
@@ -35,9 +52,16 @@ def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) 
     acc = float(accuracy_score(y_true, preds))
     prec = float(precision_score(y_true, preds, zero_division=0))
     rec = float(recall_score(y_true, preds, zero_division=0))
-    raw_bytes = payload.get("model_bytes", 9999999)
-    valid_bytes = isinstance(raw_bytes, (int, float)) and not isinstance(raw_bytes, bool) and np.isfinite(raw_bytes) and raw_bytes >= 64
-    model_kb = max(0.06, float(raw_bytes) / 1024.0) if valid_bytes else 9999.0
+    artifact = payload.get("artifact")
+    measured_bytes = _measure_artifact_bytes(artifact) if isinstance(artifact, dict) and len(artifact) > 0 else 0
+    raw_bytes = payload.get("model_bytes", 0)
+    reported_ok = isinstance(raw_bytes, (int, float)) and not isinstance(raw_bytes, bool) and np.isfinite(raw_bytes)
+    effective_bytes = max(measured_bytes, int(raw_bytes) if reported_ok else 0)
+    valid_bytes = (measured_bytes >= 64) or (reported_ok and int(raw_bytes) >= 64 and artifact is None)
+    # Require a non-empty plain artifact dict when reported size is suspiciously small
+    if reported_ok and int(raw_bytes) < 64 and measured_bytes < 64:
+        valid_bytes = False
+    model_kb = max(0.06, float(effective_bytes) / 1024.0) if valid_bytes else 9999.0
     elapsed_ms = float(payload.get("elapsed_ms", 100.0))
     has_ref = ref_elapsed_ms is not None and float(ref_elapsed_ms) > 0
     base_ms = max(1.0, float(ref_elapsed_ms)) if has_ref else max(1.0, elapsed_ms)
@@ -53,7 +77,7 @@ def grade(payload: dict, seed: int = 2026, ref_elapsed_ms: float | None = None) 
     checks = [
         {"id": "f1", "name": "F1 score >= 0.81 (Gold >= 0.86)", "passed": f1 >= 0.81, "message": f"F1={f1:.3f}"},
         {"id": "recall", "name": "Recall >= 0.78 (Gold >= 0.84)", "passed": rec >= 0.78, "message": f"Recall={rec:.3f}"},
-        {"id": "size", "name": "Model size <= 250 KB & >= 64 B (honour-reported)", "passed": bool(valid_bytes and model_kb <= 250.0), "message": f"{model_kb:.1f} KB" if valid_bytes else f"Invalid model_bytes: {raw_bytes}"},
+        {"id": "size", "name": "Model size <= 250 KB & >= 64 B (measured from artifact)", "passed": bool(valid_bytes and model_kb <= 250.0), "message": f"{model_kb:.1f} KB" if valid_bytes else f"Invalid artifact/model_bytes (measured={measured_bytes} B, reported={raw_bytes})"},
         {"id": "latency", "name": "Latency ratio <= 4.0x ref (Gold <= 1.5x)", "passed": bool(has_ref and latency_ratio <= 4.0), "message": f"{latency_ratio:.2f}x ref" if has_ref else "Missing reference timing"},
     ]
     all_pass = all(c["passed"] for c in checks)

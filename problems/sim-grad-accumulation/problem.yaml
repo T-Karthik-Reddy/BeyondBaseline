@@ -1,57 +1,61 @@
 slug: sim-grad-accumulation
-title: "Audit the AI: Gradient Accumulation & Eval Mode"
+title: 'Audit the AI: Gradient Accumulation & Eval Mode'
 track: simulator
 domain: Deep Learning
 difficulty: hard
 ai_policy: hybrid
 hardware: cpu
 packages:
-  - numpy
+- numpy
 seed: 808
 time_limit_ms: 10000
 estimated_minutes: 35
 tags:
-  - deep-learning
-  - gradient-accumulation
-  - dropout
-  - lr-scheduler
-  - audit-the-ai
+- deep-learning
+- gradient-accumulation
+- dropout
+- lr-scheduler
+- audit-the-ai
 entry_file: trainer.py
 diagnosis_file: test_diagnosis.py
 visualizer: gradient-flow
 dataset_preview:
-  description: "Synthetic 3-class tabular dataset (X in R^(N x 12), y in {0, 1, 2}) used to train a 2-layer MLP with inverted dropout, gradient accumulation, and cosine LR decay."
+  description: Synthetic 3-class tabular dataset (X in R^(N x 12), y in {0, 1, 2})
+    used to train a 2-layer MLP with inverted dropout, gradient accumulation, and
+    cosine LR decay.
   columns:
-    - x_0..x_11
-    - y
-  sample_code: |
-    import numpy as np
-    from data_gen import build_dataset
-    X, y = build_dataset(seed=808, n_samples=192)
-    rows = []
-    for i in range(min(15, len(X))):
-        row = {f"x_{j}": round(float(X[i, j]), 4) for j in range(4)}
-        row["x_rest_norm"] = round(float(np.linalg.norm(X[i, 4:])), 4)
-        row["y"] = int(y[i])
-        rows.append(row)
-    preview_result = {
-        "ok": True,
-        "columns": list(rows[0].keys()),
-        "dtypes": {k: ("int64" if k == "y" else "float64") for k in rows[0].keys()},
-        "rows": rows,
-        "shape": [int(X.shape[0]), int(X.shape[1] + 1)],
-        "missingPct": {k: 0.0 for k in rows[0].keys()},
-        "classBalance": {str(c): int((y == c).sum()) for c in sorted(set(y.tolist()))},
-        "note": "Showing first 4 features + norm of remaining 8 features for compact preview.",
-    }
+  - x_0..x_11
+  - y
+  sample_code: "import numpy as np\nfrom data_gen import build_dataset\nX, y = build_dataset(seed=808,\
+    \ n_samples=192)\nrows = []\nfor i in range(min(15, len(X))):\n    row = {f\"\
+    x_{j}\": round(float(X[i, j]), 4) for j in range(4)}\n    row[\"x_rest_norm\"\
+    ] = round(float(np.linalg.norm(X[i, 4:])), 4)\n    row[\"y\"] = int(y[i])\n  \
+    \  rows.append(row)\npreview_result = {\n    \"ok\": True,\n    \"columns\": list(rows[0].keys()),\n\
+    \    \"dtypes\": {k: (\"int64\" if k == \"y\" else \"float64\") for k in rows[0].keys()},\n\
+    \    \"rows\": rows,\n    \"shape\": [int(X.shape[0]), int(X.shape[1] + 1)],\n\
+    \    \"missingPct\": {k: 0.0 for k in rows[0].keys()},\n    \"classBalance\":\
+    \ {str(c): int((y == c).sum()) for c in sorted(set(y.tolist()))},\n    \"note\"\
+    : \"Showing first 4 features + norm of remaining 8 features for compact preview.\"\
+    ,\n}\n"
 diagnosis_items:
-  - id: unscaled-accum
-    label: Accumulated gradients are not divided by accum_steps before the optimizer update
-    file: trainer.py
-  - id: dropout-in-eval
-    label: Dropout remains active during evaluation mode (eval() is ignored)
-    file: model.py
-  - id: scheduler-per-microstep
-    label: LR scheduler advances on every microbatch instead of once per optimizer step
-    file: scheduler.py
-summary: An AI-generated NumPy training loop diverges at high accumulation steps, gives noisy validation loss, and stalls early. Audit the repo, write mutant-killing tests in run_diagnosis(), and patch all 3 bugs.
+- id: unscaled-accum
+  label: Accumulated gradients are not divided by accum_steps before the optimizer
+    update
+  file: trainer.py
+- id: dropout-in-eval
+  label: Dropout remains active during evaluation mode (eval() is ignored)
+  file: model.py
+- id: scheduler-per-microstep
+  label: LR scheduler advances on every microbatch instead of once per optimizer step
+  file: scheduler.py
+- id: dist-relu-leak
+  label: LeakyReLU slope is negative causing inverted backward gradients
+  file: model.py
+  distractor: true
+- id: dist-seed-reset
+  label: Optimizer resets momentum buffers to zero every 10 epochs
+  file: trainer.py
+  distractor: true
+summary: An AI-generated NumPy training loop diverges at high accumulation steps,
+  gives noisy validation loss, and stalls early. Audit the repo, write mutant-killing
+  tests in run_diagnosis(), and patch all 3 bugs.

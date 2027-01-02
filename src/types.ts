@@ -7,6 +7,7 @@ export interface DiagnosisItem {
   id: string;
   label: string;
   file: string;
+  distractor?: boolean;
 }
 
 export interface ConstraintShiftSpec {
