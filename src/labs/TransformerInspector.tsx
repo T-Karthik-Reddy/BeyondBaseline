@@ -105,7 +105,7 @@ export const TransformerInspector: React.FC = () => {
           </label>
         </div>
 
-        <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+        <p className="text-xs" style={{ color: 'var(--muted)' }}>
           Honest scope: this uses a tiny deterministic 8-dim projection (untrained random-hash embeddings) to demonstrate exact positional encoding, Q·Kᵀ/√d scaling, causal masking, and KV-cache math — not pretrained language quality.
         </p>
 
@@ -126,7 +126,7 @@ export const TransformerInspector: React.FC = () => {
           {tokens.length === 0 ? (
             <p className="text-xs" style={{ color: 'var(--muted)' }}>Enter at least one word above.</p>
           ) : (
-            <table className="text-[11px] font-mono border-collapse">
+            <table className="text-xs font-mono border-collapse">
               <thead>
                 <tr>
                   <th className="p-1" />
@@ -169,7 +169,7 @@ export const TransformerInspector: React.FC = () => {
           <h3 className="text-xs font-semibold">Sinusoidal Positional Encoding (pos × dim)</h3>
           <div className="space-y-1">
             {peMatrix.map((row, pos) => (
-              <div key={pos} className="flex items-center gap-1 text-[10px] font-mono">
+              <div key={pos} className="flex items-center gap-1 text-xs font-mono">
                 <span className="w-6 text-right opacity-60">{pos}</span>
                 {row.map((v, d) => {
                   const pct = Math.round(Math.abs(v) * 85);
@@ -190,7 +190,7 @@ export const TransformerInspector: React.FC = () => {
               </div>
             ))}
           </div>
-          <p className="text-[11px]" style={{ color: 'var(--muted)' }}>Teal = positive, amber = negative across sin/cos pairs.</p>
+          <p className="text-xs" style={{ color: 'var(--muted)' }}>Teal = positive, amber = negative across sin/cos pairs.</p>
         </div>
       </div>
 
@@ -228,7 +228,7 @@ export const TransformerInspector: React.FC = () => {
             </select>
           </label>
         </div>
-        <p className="text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+        <p className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
           2 (K &amp; V) × {layers} layers × {heads} KV heads × {headDim} dim × {seqLen.toLocaleString()} tokens × {bytesPerElem} B = {kvBytes.toLocaleString()} bytes
         </p>
       </div>

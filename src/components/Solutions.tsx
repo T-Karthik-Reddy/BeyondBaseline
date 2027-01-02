@@ -26,8 +26,8 @@ const CodeFiles: React.FC<{ files: Record<string, string> }> = ({ files }) => (
   <>
     {Object.entries(files).map(([name, code]) => (
       <figure key={name} className="bb-prose space-y-1">
-        <figcaption className="text-[11px] font-mono" style={{ color: 'var(--muted)' }}>{name}</figcaption>
-        <pre className="text-[11.5px] max-h-96 overflow-auto" tabIndex={0}><code>{code}</code></pre>
+        <figcaption className="text-xs font-mono" style={{ color: 'var(--muted)' }}>{name}</figcaption>
+        <pre className="text-xs max-h-96 overflow-auto" tabIndex={0}><code>{code}</code></pre>
       </figure>
     ))}
   </>

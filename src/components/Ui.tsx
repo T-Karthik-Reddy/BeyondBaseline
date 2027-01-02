@@ -24,7 +24,7 @@ export const TrackChip: React.FC<{ track: Track }> = ({ track }) => (
 );
 
 export const DifficultyChip: React.FC<{ difficulty: Difficulty }> = ({ difficulty }) => (
-  <span className={`bb-chip bb-diff-${difficulty}`}>{difficulty}</span>
+  <span className={`bb-diff-${difficulty}`}>{difficulty}</span>
 );
 
 interface SectionProps {

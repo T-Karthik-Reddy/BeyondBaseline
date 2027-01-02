@@ -66,21 +66,27 @@ export const DocsDrawer: React.FC<{ open: boolean; onClose: () => void }> = ({ o
 
   return (
     <div
-      className="fixed inset-y-0 right-0 z-40 w-full max-w-md border-l shadow-xl flex flex-col"
-      style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      className="fixed inset-y-0 right-0 z-40 w-full max-w-md border-l flex flex-col"
+      style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-overlay)' }}
       role="dialog"
       aria-label="Offline API quick reference"
     >
       <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
-        <div className="flex items-center gap-2 text-sm font-bold">
+        <div className="flex items-center gap-2 text-sm font-semibold">
           <BookOpen size={15} style={{ color: 'var(--accent)' }} /> Offline API Quick Reference
         </div>
-        <button type="button" onClick={onClose} aria-label="Close docs drawer" className="p-1 rounded cursor-pointer">
-          <X size={16} />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close docs drawer"
+          className="p-1.5 rounded-[4px] border cursor-pointer transition-colors"
+          style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }}
+        >
+          <X size={15} />
         </button>
       </div>
 
-      <div className="p-3 border-b space-y-2" style={{ borderColor: 'var(--border)' }}>
+      <div className="p-3 border-b space-y-2.5" style={{ borderColor: 'var(--border)' }}>
         <label className="relative block">
           <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted)' }} />
           <input
@@ -89,22 +95,18 @@ export const DocsDrawer: React.FC<{ open: boolean; onClose: () => void }> = ({ o
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search svd, clip, groupby, yield..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg border text-xs"
-            style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+            className="bb-input pl-8 pr-3 text-xs"
+            style={{ background: 'var(--surface-2)' }}
           />
         </label>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {['All', 'NumPy', 'Pandas', 'scikit-learn', 'PyTorch', 'Python'].map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => setLib(l)}
-              className="text-[10.5px] font-medium px-2 py-0.5 rounded border cursor-pointer"
-              style={{
-                background: lib === l ? 'var(--accent-soft)' : 'var(--surface-2)',
-                borderColor: lib === l ? 'var(--accent)' : 'var(--border)',
-                color: lib === l ? 'var(--accent)' : 'var(--muted)',
-              }}
+              className="bb-pill"
+              aria-pressed={lib === l}
             >
               {l}
             </button>
@@ -114,13 +116,13 @@ export const DocsDrawer: React.FC<{ open: boolean; onClose: () => void }> = ({ o
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
         {filtered.map((d) => (
-          <div key={d.sig} className="p-3 rounded-lg border space-y-1" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+          <div key={d.sig} className="p-3 rounded-[4px] border space-y-1.5" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase" style={{ color: 'var(--accent)' }}>{d.lib}</span>
+              <span className="text-xs font-mono font-semibold uppercase tracking-wide" style={{ color: 'var(--accent)' }}>{d.lib}</span>
             </div>
             <div className="text-xs font-mono font-semibold break-all">{d.sig}</div>
-            <p className="text-[11px]" style={{ color: 'var(--muted)' }}>{d.desc}</p>
-            <pre className="text-[10.5px] font-mono p-2 rounded border overflow-x-auto" style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>{d.desc}</p>
+            <pre className="text-xs font-mono p-2 rounded-[4px] border overflow-x-auto" style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
               {d.example}
             </pre>
           </div>

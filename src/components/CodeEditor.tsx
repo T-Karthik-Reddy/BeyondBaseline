@@ -32,6 +32,67 @@ if (!(self as unknown as { MonacoEnvironment?: unknown }).MonacoEnvironment) {
   };
 }
 
+let bbThemesRegistered = false;
+
+function ensureThemes() {
+  if (bbThemesRegistered) return;
+  bbThemesRegistered = true;
+
+  monaco.editor.defineTheme('bb-paper', {
+    base: 'vs',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: '6B7280' },
+      { token: 'keyword', foreground: 'C2410C' },
+      { token: 'string', foreground: '166534' },
+      { token: 'number', foreground: '0B0F14' },
+      { token: 'type', foreground: '9A3412' },
+    ],
+    colors: {
+      'editor.background': '#FFFFFF',
+      'editorGutter.background': '#FAFAF7',
+      'editor.foreground': '#0B0F14',
+      'editor.lineHighlightBackground': '#F3F2EC',
+      'editor.selectionBackground': '#FFEDE8',
+      'editor.inactiveSelectionBackground': '#F3F2EC',
+      'editorCursor.foreground': '#FF5C1A',
+      'editorLineNumber.foreground': '#8A8E94',
+      'editorLineNumber.activeForeground': '#0B0F14',
+      'editorIndentGuide.background1': '#ECEAE2',
+      'editorWidget.background': '#FFFFFF',
+      'editorWidget.border': '#DDDAD0',
+    },
+  });
+
+  monaco.editor.defineTheme('bb-carbon', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: '9CA3AF' },
+      { token: 'keyword', foreground: 'FF8A5B' },
+      { token: 'string', foreground: '4ADE80' },
+      { token: 'number', foreground: 'FAFAF7' },
+      { token: 'type', foreground: 'FBBF24' },
+    ],
+    colors: {
+      'editor.background': '#141920',
+      'editorGutter.background': '#0B0F14',
+      'editor.foreground': '#FAFAF7',
+      'editor.lineHighlightBackground': '#1B212A',
+      'editor.selectionBackground': '#2C1810',
+      'editor.inactiveSelectionBackground': '#1B212A',
+      'editorCursor.foreground': '#FF5C1A',
+      'editorLineNumber.foreground': '#5B5F65',
+      'editorLineNumber.activeForeground': '#FAFAF7',
+      'editorIndentGuide.background1': '#232A35',
+      'editorWidget.background': '#141920',
+      'editorWidget.border': '#2D3136',
+    },
+  });
+}
+
+const EDITOR_FONT_FAMILY = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace";
+
 interface CodeEditorProps {
   value: string;
   originalValue?: string;
@@ -59,9 +120,12 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
+  const themeName = isDark ? 'bb-carbon' : 'bb-paper';
+
   useEffect(() => {
-    monaco.editor.setTheme(isDark ? 'vs-dark' : 'vs');
-  }, [isDark]);
+    ensureThemes();
+    monaco.editor.setTheme(themeName);
+  }, [themeName]);
 
   useEffect(() => {
     editorRef.current?.updateOptions({ wordWrap: wordWrap ? 'on' : 'off' });
@@ -70,17 +134,19 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    ensureThemes();
 
     if (diffMode) {
       const diffEditor = monaco.editor.createDiffEditor(host, {
         readOnly: true,
         automaticLayout: true,
         minimap: { enabled: false },
+        fontFamily: EDITOR_FONT_FAMILY,
         fontSize: 13,
         lineHeight: 20,
         scrollBeyondLastLine: false,
         renderSideBySide: true,
-        theme: isDark ? 'vs-dark' : 'vs',
+        theme: themeName,
       });
       const origModel = monaco.editor.createModel(originalValue, language);
       const modModel = monaco.editor.createModel(value, language);
@@ -99,14 +165,15 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       language,
       automaticLayout: true,
       minimap: { enabled: false },
-      fontSize: 13.5,
+      fontFamily: EDITOR_FONT_FAMILY,
+      fontSize: 13,
       lineHeight: 21,
       tabSize: 4,
       insertSpaces: true,
       scrollBeyondLastLine: false,
       padding: { top: 10, bottom: 10 },
       smoothScrolling: true,
-      theme: isDark ? 'vs-dark' : 'vs',
+      theme: themeName,
       wordWrap: wordWrap ? 'on' : 'off',
     });
     const sub = editor.onDidChangeModelContent(() => {

@@ -24,8 +24,8 @@ const DRILLS: TriageDrill[] = [
         <line x1="28" y1="100" x2="286" y2="100" stroke="var(--border)" strokeWidth="1" />
         <line x1="28" y1="12" x2="28" y2="100" stroke="var(--border)" strokeWidth="1" />
         <polyline fill="none" stroke="var(--danger)" strokeWidth="2.5" points="32,48 60,62 90,74 120,78 150,72 175,52 195,18 215,10" />
-        <text x="218" y="20" fontSize="10" fill="var(--danger)" fontWeight="700">NaN</text>
-        <text x="155" y="114" fontSize="9.5" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 20)</text>
+        <text x="218" y="20" fontSize="12" fill="var(--danger)" fontWeight="700">NaN</text>
+        <text x="155" y="114" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 20)</text>
       </svg>
     ),
     options: [
@@ -43,7 +43,7 @@ const DRILLS: TriageDrill[] = [
     category: 'Transformers',
     prompt: 'Inspect this 4×4 autoregressive decoder attention matrix. What bug is hiding in the upper triangle?',
     artifact: (
-      <div className="grid grid-cols-4 gap-1 font-mono text-[11px] max-w-[240px]">
+      <div className="grid grid-cols-4 gap-1 font-mono text-xs max-w-[240px]">
         {[
           [0.42, 0.31, 0.15, 0.12],
           [0.28, 0.36, 0.21, 0.15],
@@ -86,8 +86,8 @@ const DRILLS: TriageDrill[] = [
         <line x1="28" y1="100" x2="286" y2="100" stroke="var(--border)" strokeWidth="1" />
         <line x1="28" y1="12" x2="28" y2="100" stroke="var(--border)" strokeWidth="1" />
         <polyline fill="none" stroke="var(--warn)" strokeWidth="2.5" points="32,88 80,74 130,58 180,44 230,30 280,16" />
-        <text x="235" y="24" fontSize="9.5" fill="var(--warn)" fontWeight="700">OOM risk</text>
-        <text x="155" y="114" fontSize="9.5" fill="var(--muted)" textAnchor="middle">Unique Queries Served (0 → 10k)</text>
+        <text x="235" y="24" fontSize="12" fill="var(--warn)" fontWeight="700">OOM risk</text>
+        <text x="155" y="114" fontSize="12" fill="var(--muted)" textAnchor="middle">Unique Queries Served (0 → 10k)</text>
       </svg>
     ),
     options: [
@@ -134,7 +134,7 @@ const DRILLS: TriageDrill[] = [
               <div className="flex-1 rounded-t" style={{ height: `${h * 2}px`, background: 'var(--accent)' }} />
               <div className="flex-1 rounded-t" style={{ height: `${h * 2}px`, background: 'var(--warn)' }} />
             </div>
-            <span className="text-[9px] font-mono" style={{ color: 'var(--muted)' }}>Q{i + 1}</span>
+            <span className="text-xs font-mono" style={{ color: 'var(--muted)' }}>Q{i + 1}</span>
           </div>
         ))}
       </div>
@@ -154,7 +154,7 @@ const DRILLS: TriageDrill[] = [
     category: 'Deep Learning',
     prompt: 'Moving from batch_size=32 to batch_size=8 with accum_steps=4 makes loss oscillate wildly despite identical total batch size. Likely bug?',
     artifact: (
-      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+      <div className="font-mono text-xs p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
         grad_sum = sum(grads_k for k in range(4))<br />
         <span style={{ color: 'var(--danger)' }}>params -= lr * grad_sum  # missing / 4</span>
       </div>
@@ -174,7 +174,7 @@ const DRILLS: TriageDrill[] = [
     category: 'Data Leakage',
     prompt: 'Random row split produces 0.96 AUC, but new users in shadow traffic score 0.69. Inspect the split IDs:',
     artifact: (
-      <div className="font-mono text-[11px] p-2.5 rounded-lg border space-y-1 max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+      <div className="font-mono text-xs p-2.5 rounded-lg border space-y-1 max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
         <div>train user_ids: [&apos;u_04&apos;, &apos;u_11&apos;, <span style={{ color: 'var(--danger)', fontWeight: 700 }}>&apos;u_07&apos;</span>, &apos;u_19&apos;]</div>
         <div>test  user_ids: [&apos;u_02&apos;, <span style={{ color: 'var(--danger)', fontWeight: 700 }}>&apos;u_07&apos;</span>, &apos;u_28&apos;]</div>
       </div>
@@ -194,7 +194,7 @@ const DRILLS: TriageDrill[] = [
     category: 'NumPy Bugs',
     prompt: 'Computing per-sample residuals silently expands memory 1000× without throwing an error:',
     artifact: (
-      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+      <div className="font-mono text-xs p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
         y_pred.shape == (128, 1)<br />
         y_true.shape == (128,)<br />
         <span style={{ color: 'var(--danger)' }}>(y_pred - y_true).shape == (128, 128)</span>
@@ -215,7 +215,7 @@ const DRILLS: TriageDrill[] = [
     category: 'RAG / Serving',
     prompt: 'After switching text splitters, unfiltered search works but filtering by section="security" returns []. Chunk sample:',
     artifact: (
-      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+      <div className="font-mono text-xs p-2.5 rounded-lg border max-w-[340px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
         {`{"text": "Rotate keys hourly...", `}<span style={{ color: 'var(--danger)', fontWeight: 700 }}>{`"metadata": {}`}</span>{`}`}
       </div>
     ),
@@ -234,7 +234,7 @@ const DRILLS: TriageDrill[] = [
     category: 'Tokenization',
     prompt: 'Round-trip decode(encode(text)) works, yet token IDs disagree with the reference vocabulary on repeated text.',
     artifact: (
-      <div className="font-mono text-[11px] p-2.5 rounded-lg border max-w-[360px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+      <div className="font-mono text-xs p-2.5 rounded-lg border max-w-[360px]" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
         <span style={{ color: 'var(--danger)' }}>while most_frequent_pair(ids): merge(ids, pair)</span><br />
         # ignores learned merge priority order!
       </div>
@@ -446,7 +446,7 @@ export const TriageDrills: React.FC = () => {
               {isCorrect ? 'Correct Root Cause!' : 'Review this failure signature'}
             </div>
             <p>{drill.explanation}</p>
-            <p className="font-mono text-[11px] pt-1" style={{ color: 'var(--muted)' }}>
+            <p className="font-mono text-xs pt-1" style={{ color: 'var(--muted)' }}>
               Next diagnostic check: {drill.nextCheck}
             </p>
           </div>

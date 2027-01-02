@@ -72,14 +72,14 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold">{LABELS[kind]}</span>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+        <span className="text-xs font-mono px-1.5 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
           Interactive Concept Widget
         </span>
       </div>
 
       {kind === 'gradient-flow' && (
         <div className="space-y-2">
-          <div className="flex flex-wrap gap-3 text-[11px]">
+          <div className="flex flex-wrap gap-3 text-xs">
             <label className="flex items-center gap-1.5">
               Weight×Act gain: <span className="font-mono font-bold">{param.toFixed(2)}</span>
               <input type="range" min={0.2} max={1.45} step={0.05} value={param} onChange={(e) => setParam(Number(e.target.value))} />
@@ -104,7 +104,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
               );
             })}
           </svg>
-          <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+          <p className="text-xs" style={{ color: 'var(--muted)' }}>
             Final layer gradient factor: <strong className="font-mono">{Math.pow(param, depth).toExponential(2)}</strong>
             {Math.pow(param, depth) < 0.05 ? ' — Vanishing gradients!' : Math.pow(param, depth) > 5 ? ' — Exploding gradients!' : ' — Healthy magnitude.'}
           </p>
@@ -113,7 +113,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
 
       {kind === 'bias-variance' && (
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-[11px]">
+          <label className="flex items-center gap-2 text-xs">
             Model complexity: <span className="font-mono font-bold">{(param * 100).toFixed(0)}%</span>
             <input type="range" min={0.08} max={0.95} step={0.02} value={param} onChange={(e) => setParam(Number(e.target.value))} />
           </label>
@@ -136,7 +136,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
 
       {kind === 'loss-landscape' && (
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-[11px]">
+          <label className="flex items-center gap-2 text-xs">
             Step size (η): <span className="font-mono font-bold">{lrPath.lr.toFixed(2)}</span>
             <input type="range" min={0} max={1} step={0.02} value={param} onChange={(e) => setParam(Number(e.target.value))} />
           </label>
@@ -166,7 +166,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
               );
             })}
           </svg>
-          <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+          <p className="text-xs" style={{ color: 'var(--muted)' }}>
             {lrPath.lr > 2 ? 'Overshooting and diverging (η > 2/λ_max)!' : lrPath.lr > 1.1 ? 'Oscillating across the valley.' : 'Converging smoothly toward the minimum.'}
           </p>
         </div>
@@ -174,11 +174,11 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
 
       {kind === 'pr-threshold' && (
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-[11px]">
+          <label className="flex items-center gap-2 text-xs">
             Decision Threshold: <span className="font-mono font-bold">{prMetrics.t.toFixed(2)}</span>
             <input type="range" min={0.05} max={0.95} step={0.02} value={param} onChange={(e) => setParam(Number(e.target.value))} />
           </label>
-          <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="p-2 rounded-lg border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
               <div style={{ color: 'var(--muted)' }}>Precision</div>
               <div className="font-mono font-bold text-sm">{(prMetrics.precision * 100).toFixed(1)}%</div>
@@ -192,7 +192,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
               <div className="font-mono font-bold text-sm" style={{ color: 'var(--accent)' }}>{prMetrics.f1.toFixed(3)}</div>
             </div>
           </div>
-          <p className="text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+          <p className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
             TP={prMetrics.tp} · FP={prMetrics.fp} · FN={prMetrics.fn}
           </p>
         </div>
@@ -212,7 +212,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
             {tokens.map((tok, i) => (
               <span
                 key={i}
-                className="text-[11px] font-mono px-1.5 py-0.5 rounded border"
+                className="text-xs font-mono px-1.5 py-0.5 rounded border"
                 style={{
                   background: i % 2 === 0 ? 'var(--accent-soft)' : 'var(--surface)',
                   borderColor: 'var(--border)',
@@ -222,7 +222,7 @@ export const ConceptVisualizer: React.FC<{ kind: VisualizerKind; compact?: boole
               </span>
             ))}
           </div>
-          <p className="text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+          <p className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
             {tokens.length} regex pre-tokens (illustrating whitespace/punctuation splits before BPE merges).
           </p>
         </div>

@@ -390,7 +390,7 @@ export const PythonDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
             <h2 className="text-sm font-bold">{drill.title}</h2>
             <p className="text-xs mt-0.5 leading-relaxed" style={{ color: 'var(--muted)' }}>{drill.prompt}</p>
           </div>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded shrink-0" style={{ background: 'var(--surface-2)' }}>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded shrink-0" style={{ background: 'var(--surface-2)' }}>
             {drill.difficulty} · {drill.concept}
           </span>
         </div>
@@ -447,7 +447,7 @@ export const PythonDrills: React.FC<{ pyodideIndexUrl?: string }> = ({
           >
             <RotateCcw size={12} />
           </button>
-          <span className="text-[11px] font-mono ml-auto" style={{ color: 'var(--muted)' }}>
+          <span className="text-xs font-mono ml-auto" style={{ color: 'var(--muted)' }}>
             {status}
           </span>
         </div>

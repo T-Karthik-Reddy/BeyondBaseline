@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, CheckCircle2, Compass, Layers } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Compass } from 'lucide-react';
 import type { ProblemProgress, ProblemSummary } from '../types';
 
 interface CurriculumDomain {
@@ -38,119 +38,263 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 }) => {
   const stats = useMemo(() => {
     const totalBlueprint = BLUEPRINT_DOMAINS.reduce((s, d) => s + d.blueprintTopics, 0);
+    const totalSolved = problems.filter((p) => progressMap[p.slug]?.status === 'solved').length;
+    const totalSims = problems.filter((p) => p.track === 'simulator').length;
+    const totalExperts = problems.filter((p) => p.difficulty === 'expert').length;
+
     const rows = BLUEPRINT_DOMAINS.map((d) => {
       const matching = problems.filter((p) => p.domain.toLowerCase() === d.label.toLowerCase());
       const solved = matching.filter((p) => progressMap[p.slug]?.status === 'solved').length;
       const sims = matching.filter((p) => p.track === 'simulator').length;
       const experts = matching.filter((p) => p.difficulty === 'expert').length;
-      const coveragePct = Math.min(100, Math.round((100 * matching.length) / d.blueprintTopics));
-      return { ...d, matching, solved, sims, experts, coveragePct };
+      const builtPct = Math.min(100, Math.round((100 * matching.length) / d.blueprintTopics));
+      const solvedPct = matching.length > 0 ? Math.round((100 * solved) / matching.length) : 0;
+      const nextUnsolved = matching.find((p) => progressMap[p.slug]?.status !== 'solved') ?? null;
+      return { ...d, matching, solved, sims, experts, builtPct, solvedPct, nextUnsolved };
     });
+
     const unmapped = problems.filter(
       (p) => !BLUEPRINT_DOMAINS.some((d) => d.label.toLowerCase() === p.domain.toLowerCase())
     );
-    return { totalBlueprint, rows, unmapped };
+    return { totalBlueprint, totalSolved, totalSims, totalExperts, rows, unmapped };
   }, [problems, progressMap]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-5">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold flex items-center gap-2">
-          <Compass size={20} style={{ color: 'var(--accent)' }} /> Curriculum &amp; Honest Topic Coverage
-        </h1>
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          Maps every built problem against the Blueprint&apos;s {stats.totalBlueprint}-topic syllabus with prerequisite ordering. Counts are real and computed live — no inflated proficiency floors.
-        </p>
+    <div className="max-w-[1360px] mx-auto px-6 py-6 space-y-6">
+      {/* Instrument header */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--border)' }}>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+            <Compass size={14} style={{ color: 'var(--accent)' }} />
+            <span>Syllabus matrix</span>
+          </div>
+          <h1 className="text-[20px] font-semibold tracking-tight leading-[26px]" style={{ color: 'var(--text)' }}>
+            Curriculum &amp; honest topic coverage
+          </h1>
+          <p className="text-[13px] leading-[19px]" style={{ color: 'var(--muted)' }}>
+            Maps every built problem against the {stats.totalBlueprint}-topic blueprint with prerequisite ordering. Built coverage and solved progress are tracked separately.
+          </p>
+        </div>
+        <div className="font-mono text-xs tabular-nums shrink-0" style={{ color: 'var(--muted)' }}>
+          {problems.length} built · {stats.totalSolved} solved · {stats.totalBlueprint} blueprint
+        </div>
+      </header>
+
+      {/* Summary readout strip */}
+      <div
+        className="grid grid-cols-2 lg:grid-cols-4 border rounded-[6px] overflow-hidden"
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      >
+        <div className="p-4 border-b lg:border-b-0 border-r" style={{ borderColor: 'var(--border)' }}>
+          <div className="bb-micro">Built vs blueprint</div>
+          <div className="font-mono text-[20px] font-semibold tabular-nums mt-1" style={{ color: 'var(--text)' }}>
+            {problems.length}/{stats.totalBlueprint}
+          </div>
+          <div className="text-xs font-mono tabular-nums mt-0.5" style={{ color: 'var(--muted)' }}>
+            {stats.totalBlueprint > 0 ? Math.round((100 * problems.length) / stats.totalBlueprint) : 0}% syllabus built
+          </div>
+        </div>
+        <div className="p-4 border-b lg:border-b-0 lg:border-r" style={{ borderColor: 'var(--border)' }}>
+          <div className="bb-micro">Solved progress</div>
+          <div className="font-mono text-[20px] font-semibold tabular-nums mt-1" style={{ color: 'var(--text)' }}>
+            {stats.totalSolved}/{problems.length}
+          </div>
+          <div className="text-xs font-mono tabular-nums mt-0.5" style={{ color: 'var(--muted)' }}>
+            {problems.length > 0 ? Math.round((100 * stats.totalSolved) / problems.length) : 0}% completed
+          </div>
+        </div>
+        <div className="p-4 border-r" style={{ borderColor: 'var(--border)' }}>
+          <div className="bb-micro">Flight simulators</div>
+          <div className="font-mono text-[20px] font-semibold tabular-nums mt-1" style={{ color: 'var(--text)' }}>
+            {stats.totalSims}
+          </div>
+          <div className="text-xs font-mono tabular-nums mt-0.5" style={{ color: 'var(--muted)' }}>
+            Multi-constraint labs
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="bb-micro">Expert tier</div>
+          <div className="font-mono text-[20px] font-semibold tabular-nums mt-1" style={{ color: 'var(--text)' }}>
+            {stats.totalExperts}
+          </div>
+          <div className="text-xs font-mono tabular-nums mt-0.5" style={{ color: 'var(--muted)' }}>
+            Highest weight tier
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div className="rounded-xl border p-3.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <div style={{ color: 'var(--muted)' }}>Total Built Problems</div>
-          <div className="text-xl font-bold font-mono mt-0.5">{problems.length}</div>
+      {/* Prerequisite sequence bar */}
+      <section
+        className="border rounded-[6px] p-4 space-y-2.5"
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        aria-label="Recommended prerequisite sequence"
+      >
+        <div className="flex items-center justify-between">
+          <span className="bb-micro">Prerequisite sequence</span>
+          <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+            10 domains · Stages 01–10
+          </span>
         </div>
-        <div className="rounded-xl border p-3.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <div style={{ color: 'var(--muted)' }}>Flight Simulators</div>
-          <div className="text-xl font-bold font-mono mt-0.5">{problems.filter((p) => p.track === 'simulator').length}</div>
+        <div className="flex items-center overflow-x-auto py-1">
+          {stats.rows.map((row, idx) => (
+            <React.Fragment key={row.id}>
+              <button
+                type="button"
+                onClick={() => onSelectDomain(row.label)}
+                className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 border rounded-[4px] text-xs cursor-pointer transition-colors"
+                style={{
+                  background: row.solved > 0 ? 'var(--accent-soft)' : 'var(--surface-2)',
+                  borderColor: row.solved > 0 ? 'var(--accent)' : 'var(--border)',
+                  color: 'var(--text)',
+                }}
+              >
+                <span className="font-mono font-semibold tabular-nums" style={{ color: 'var(--muted)' }}>
+                  {String(row.recommendedOrder).padStart(2, '0')}
+                </span>
+                <span className="font-medium whitespace-nowrap">{row.label.split(' ')[0]}</span>
+              </button>
+              {idx < stats.rows.length - 1 && (
+                <svg width="20" height="12" viewBox="0 0 20 12" className="shrink-0" aria-hidden="true">
+                  <line x1="0" y1="6" x2="15" y2="6" stroke="var(--border-strong)" strokeWidth="1" />
+                  <polyline points="12,3 16,6 12,9" fill="none" stroke="var(--border-strong)" strokeWidth="1" />
+                </svg>
+              )}
+            </React.Fragment>
+          ))}
         </div>
-        <div className="rounded-xl border p-3.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <div style={{ color: 'var(--muted)' }}>Expert Tier</div>
-          <div className="text-xl font-bold font-mono mt-0.5">{problems.filter((p) => p.difficulty === 'expert').length}</div>
-        </div>
-        <div className="rounded-xl border p-3.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <div style={{ color: 'var(--muted)' }}>Blueprint Topics</div>
-          <div className="text-xl font-bold font-mono mt-0.5">{stats.totalBlueprint}</div>
-        </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      {/* Domain cards grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {stats.rows.map((row) => (
           <section
             key={row.id}
-            className="rounded-xl border p-4 space-y-2.5 flex flex-col justify-between"
+            className="border rounded-[6px] p-4 space-y-4 flex flex-col justify-between"
             style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
           >
-            <div className="space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div>
+            <div className="space-y-3">
+              {/* Card header */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                      Stage {row.recommendedOrder}
+                    <span
+                      className="text-xs font-mono font-semibold tabular-nums px-1.5 py-0.5 border rounded-[2px]"
+                      style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text-2)' }}
+                    >
+                      S{String(row.recommendedOrder).padStart(2, '0')}
                     </span>
-                    <h2 className="text-sm font-bold">{row.label}</h2>
+                    <h2 className="text-[14px] font-semibold leading-5" style={{ color: 'var(--text)' }}>
+                      {row.label}
+                    </h2>
                   </div>
-                  <p className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>
-                    {row.prereqs.length > 0 ? `Prerequisites: ${row.prereqs.join(' → ')}` : 'Entry foundation (no prerequisites)'}
-                  </p>
+
+                  {/* Prerequisite connector line */}
+                  <div className="flex items-center gap-1.5 text-xs pl-0.5" style={{ color: 'var(--muted)' }}>
+                    <span
+                      className="inline-block w-3 border-l border-b h-2.5 -mt-1.5 shrink-0"
+                      style={{ borderColor: 'var(--border-strong)' }}
+                      aria-hidden="true"
+                    />
+                    {row.prereqs.length > 0 ? (
+                      <span>
+                        Prereq: <span style={{ color: 'var(--text-2)' }}>{row.prereqs.join(' → ')}</span>
+                      </span>
+                    ) : (
+                      <span>Entry foundation (no prerequisites)</span>
+                    )}
+                  </div>
                 </div>
-                <span className="text-xs font-mono shrink-0" style={{ color: 'var(--muted)' }}>
-                  {row.solved}/{row.matching.length} solved
-                </span>
+
+                <div className="text-right shrink-0">
+                  <div className="text-xs font-mono font-semibold tabular-nums" style={{ color: 'var(--text)' }}>
+                    {row.solved}/{row.matching.length}
+                  </div>
+                  <div className="text-xs" style={{ color: 'var(--muted)' }}>
+                    solved
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="flex justify-between text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
-                  <span>{row.matching.length} built vs {row.blueprintTopics} blueprint topics</span>
-                  <span>{row.coveragePct}%</span>
+              {/* Dual honest bars: Built vs Blueprint AND Solved progress */}
+              <div
+                className="space-y-2.5 pt-2.5 border-t"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span style={{ color: 'var(--muted)' }}>Built vs blueprint</span>
+                    <span className="font-mono tabular-nums" style={{ color: 'var(--text-2)' }}>
+                      {row.matching.length}/{row.blueprintTopics} topics ({row.builtPct}%)
+                    </span>
+                  </div>
+                  <div className="h-[4px] rounded-[1px] overflow-hidden" style={{ background: 'var(--surface-2)' }}>
+                    <div
+                      className="h-full rounded-[1px]"
+                      style={{ width: `${row.builtPct}%`, background: 'var(--text-2)' }}
+                    />
+                  </div>
                 </div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
-                  <div className="h-full rounded-full" style={{ width: `${Math.max(row.matching.length > 0 ? 4 : 0, row.coveragePct)}%`, background: 'var(--accent)' }} />
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span style={{ color: 'var(--muted)' }}>Solved progress</span>
+                    <span className="font-mono tabular-nums" style={{ color: row.solved > 0 ? 'var(--accent)' : 'var(--muted)' }}>
+                      {row.solved}/{row.matching.length} solved ({row.solvedPct}%)
+                    </span>
+                  </div>
+                  <div className="h-[4px] rounded-[1px] overflow-hidden" style={{ background: 'var(--surface-2)' }}>
+                    <div
+                      className="h-full rounded-[1px]"
+                      style={{ width: `${row.solvedPct}%`, background: 'var(--accent)' }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 text-[10.5px] font-mono" style={{ color: 'var(--muted)' }}>
-                <span className="px-2 py-0.5 rounded border" style={{ borderColor: 'var(--border)' }}>
-                  <Layers size={10} className="inline mr-1" />{row.sims} simulators
+              {/* Metadata line */}
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+                <span>{row.sims} simulator{row.sims === 1 ? '' : 's'}</span>
+                <span aria-hidden="true">·</span>
+                <span style={{ color: row.experts > 0 ? 'var(--text-2)' : 'var(--muted)' }}>
+                  {row.experts} expert
                 </span>
-                {row.experts > 0 && (
-                  <span className="px-2 py-0.5 rounded border" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
-                    {row.experts} expert
-                  </span>
+                {row.matching.length === 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>No built problems yet</span>
+                  </>
                 )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+            {/* Footer actions */}
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t"
+              style={{ borderColor: 'var(--border)' }}
+            >
               <button
                 type="button"
                 onClick={() => onSelectDomain(row.label)}
-                className="text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
                 style={{ color: 'var(--accent)' }}
               >
                 Browse domain <ArrowRight size={12} />
               </button>
-              {row.matching.find((p) => progressMap[p.slug]?.status !== 'solved') && (
+
+              {row.nextUnsolved && (
                 <button
                   type="button"
-                  onClick={() => onOpenProblem(row.matching.find((p) => progressMap[p.slug]?.status !== 'solved')!.slug)}
-                  className="text-[11px] font-medium px-2.5 py-1 rounded border cursor-pointer truncate max-w-[220px]"
-                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+                  onClick={() => onOpenProblem(row.nextUnsolved!.slug)}
+                  className="text-xs font-medium px-2.5 py-1 border rounded-[4px] cursor-pointer truncate max-w-[240px] transition-colors"
+                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }}
                 >
-                  Next: {row.matching.find((p) => progressMap[p.slug]?.status !== 'solved')!.title}
+                  Next: {row.nextUnsolved.title}
                 </button>
               )}
+
               {row.matching.length > 0 && row.solved === row.matching.length && (
-                <span className="text-[11px] font-semibold flex items-center gap-1" style={{ color: 'var(--ok)' }}>
-                  <CheckCircle2 size={12} /> Complete
+                <span className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--ok)' }}>
+                  <CheckCircle2 size={13} /> Complete
                 </span>
               )}
             </div>
@@ -159,8 +303,14 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
       </div>
 
       {stats.unmapped.length > 0 && (
-        <div className="rounded-xl border p-3.5 text-xs" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}>
-          Additional specialized problems ({stats.unmapped.length}): {stats.unmapped.map((p) => p.title).join(', ')}
+        <div
+          className="border rounded-[6px] p-4 text-xs leading-5"
+          style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          <span className="font-semibold" style={{ color: 'var(--text)' }}>
+            Additional specialized problems ({stats.unmapped.length}):
+          </span>{' '}
+          {stats.unmapped.map((p) => p.title).join(', ')}
         </div>
       )}
     </div>

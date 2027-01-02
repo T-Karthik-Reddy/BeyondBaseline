@@ -212,7 +212,7 @@ export const RagPlayground: React.FC = () => {
           </label>
         </div>
 
-        <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+        <p className="text-xs" style={{ color: 'var(--muted)' }}>
           Honest scope: uses real in-browser BM25 + TF-IDF cosine vectors and Reciprocal Rank Fusion (no external embedding APIs or LLMs, 100% offline).
           Indexed {results.totalChunks} chunks ({results.filteredChunks} after filter).
         </p>
@@ -222,7 +222,7 @@ export const RagPlayground: React.FC = () => {
         <div className="lg:col-span-7 space-y-2.5">
           {results.hits.map((hit, rank) => (
             <div key={hit.id} className="rounded-xl border p-3.5 space-y-1.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-mono font-bold">
                   #{rank + 1} · {hit.id}
                   <span className="ml-2 px-1.5 py-0.5 rounded font-sans font-semibold" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>

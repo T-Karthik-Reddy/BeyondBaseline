@@ -331,12 +331,12 @@ except Exception as exc:
             <h2 className="text-sm font-bold">{drill.title}</h2>
             <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>{drill.prompt}</p>
           </div>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded" style={{ background: 'var(--surface-2)' }}>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded" style={{ background: 'var(--surface-2)' }}>
             {drill.difficulty}
           </span>
         </div>
 
-        <div className="text-[11px] font-mono px-3 py-2 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+        <div className="text-xs font-mono px-3 py-2 rounded-lg border" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
           Schema: {drill.schema}
         </div>
 
@@ -392,7 +392,7 @@ except Exception as exc:
           >
             <RotateCcw size={12} />
           </button>
-          <span className="text-[11px] font-mono ml-auto" style={{ color: 'var(--muted)' }}>
+          <span className="text-xs font-mono ml-auto" style={{ color: 'var(--muted)' }}>
             {status}
           </span>
         </div>
@@ -442,7 +442,7 @@ except Exception as exc:
 
             {!result.passed && result.expectedRows.length > 0 && (
               <div className="space-y-1">
-                <div className="text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>
+                <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
                   Expected rows ({result.expectedRows.length}):
                 </div>
                 <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>

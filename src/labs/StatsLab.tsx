@@ -210,8 +210,8 @@ export const StatsLab: React.FC = () => {
               strokeWidth={1.5}
             />
           )}
-          <text x={16} y={112} fontSize="9.5" fill="var(--muted)">{`${(boot.minV * 100).toFixed(1)}%`}</text>
-          <text x={324} y={112} fontSize="9.5" fill="var(--muted)" textAnchor="end">{`${(boot.maxV * 100).toFixed(1)}%`}</text>
+          <text x={16} y={112} fontSize="12" fill="var(--muted)">{`${(boot.minV * 100).toFixed(1)}%`}</text>
+          <text x={324} y={112} fontSize="12" fill="var(--muted)" textAnchor="end">{`${(boot.maxV * 100).toFixed(1)}%`}</text>
         </svg>
         <div className="text-xs font-mono flex flex-wrap justify-between gap-2 px-3 py-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
           <span>Mean: <strong>{(boot.obsMean * 100).toFixed(2)}%</strong> · 95% CI: [{(boot.lo * 100).toFixed(2)}%, {(boot.hi * 100).toFixed(2)}%]</span>
@@ -239,21 +239,21 @@ export const StatsLab: React.FC = () => {
         </div>
         <div className="grid grid-cols-3 gap-2 text-center pt-1">
           <div className="p-2.5 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>χ² (corr.)</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>χ² (corr.)</div>
             <div className="font-mono font-bold text-sm">{mcnemar.chi2.toFixed(2)}</div>
           </div>
           <div className="p-2.5 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>p-value</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>p-value</div>
             <div className="font-mono font-bold text-sm">{mcnemar.p < 0.0001 ? '<0.0001' : mcnemar.p.toFixed(4)}</div>
           </div>
           <div className="p-2.5 rounded-lg" style={{ background: mcnemar.p < 0.05 ? 'var(--ok-bg)' : 'var(--warn-bg)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>At α = 0.05</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>At α = 0.05</div>
             <div className="font-bold text-xs pt-0.5" style={{ color: mcnemar.p < 0.05 ? 'var(--ok)' : 'var(--warn)' }}>
               {mcnemar.p < 0.05 ? 'Significant' : 'Not sig.'}
             </div>
           </div>
         </div>
-        <p className="text-[11px] font-mono" style={{ color: 'var(--muted)' }}>
+        <p className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
           Formula: χ² = (|b − c| − 1)² / (b + c) · Uses Edwards continuity correction.
         </p>
       </section>
@@ -283,19 +283,19 @@ export const StatsLab: React.FC = () => {
         </div>
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="p-2.5 rounded-lg" style={{ background: 'var(--danger-bg)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>FWER (theory)</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>FWER (theory)</div>
             <div className="font-mono font-bold text-sm" style={{ color: 'var(--danger)' }}>{(hack.fwer * 100).toFixed(1)}%</div>
           </div>
           <div className="p-2.5 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>Naive false +</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>Naive false +</div>
             <div className="font-mono font-bold text-sm">{hack.falsePos} / {numTests}</div>
           </div>
           <div className="p-2.5 rounded-lg" style={{ background: 'var(--ok-bg)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>Bonferroni FP</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>Bonferroni FP</div>
             <div className="font-mono font-bold text-sm" style={{ color: 'var(--ok)' }}>{hack.bonfFP} / {numTests}</div>
           </div>
         </div>
-        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
           All {numTests} trials have <strong>zero real effect</strong> (p ~ Uniform(0,1)). Trying {numTests} hyperparameter tweaks raises false-positive risk to {(hack.fwer * 100).toFixed(1)}%; Bonferroni tightens threshold to <code>α/m = {hack.bonf.toFixed(4)}</code>.
         </p>
       </section>
@@ -323,8 +323,8 @@ export const StatsLab: React.FC = () => {
           {calib.confs.map((c, i) => (
             <circle key={c} cx={36 + c * 240} cy={140 - calib.empirical[i] * 126} r="3.5" fill="var(--accent)" />
           ))}
-          <text x="156" y="158" fontSize="9.5" fill="var(--muted)" textAnchor="middle">Mean Predicted Probability</text>
-          <text x="12" y="78" fontSize="9.5" fill="var(--muted)" textAnchor="middle" transform="rotate(-90 12 78)">Actual Freq.</text>
+          <text x="156" y="158" fontSize="12" fill="var(--muted)" textAnchor="middle">Mean Predicted Probability</text>
+          <text x="12" y="78" fontSize="12" fill="var(--muted)" textAnchor="middle" transform="rotate(-90 12 78)">Actual Freq.</text>
         </svg>
         <div className="text-xs font-mono flex justify-between px-3 py-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
           <span>ECE: <strong>{calib.ece.toFixed(3)}</strong></span>
@@ -336,7 +336,7 @@ export const StatsLab: React.FC = () => {
       <section className="lg:col-span-2 rounded-xl border p-4 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold">5. Statistical Power &amp; A/B Sample-Size Calculator</h2>
-          <div className="flex gap-2 text-[11px] font-mono">
+          <div className="flex gap-2 text-xs font-mono">
             <span className="px-2.5 py-1 rounded border" style={{ background: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent)' }}>
               n / arm: <strong>{powerCalc.nPerArm.toLocaleString()}</strong>
             </span>

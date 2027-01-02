@@ -38,7 +38,7 @@ const IntervalCell: React.FC<{ column: ComparisonColumn; values: Values; reach: 
       </svg>
       <span className="tabular-nums whitespace-nowrap">
         {signed(mid, column.digits)}
-        <span className="block text-[10.5px]" style={{ color: 'var(--muted)' }}>{range}</span>
+        <span className="block text-xs" style={{ color: 'var(--muted)' }}>{range}</span>
       </span>
     </div>
   );
@@ -71,7 +71,7 @@ export const ComparisonView: React.FC<{ table: ComparisonTable }> = ({ table }) 
       <span className="tabular-nums inline-flex items-center gap-1.5 whitespace-nowrap">
         {show(v, c.digits)}
         {over && (
-          <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold" style={{ color: 'var(--danger)' }}>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--danger)' }}>
             <AlertTriangle size={11} /> limit {c.limit}
           </span>
         )}

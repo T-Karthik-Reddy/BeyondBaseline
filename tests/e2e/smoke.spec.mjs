@@ -16,7 +16,7 @@ for (const route of ROUTES) {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.goto(`/${route.hash}`);
-    await page.waitForSelector('header nav', { timeout: 10_000 });
+    await page.waitForSelector('nav[aria-label="Primary navigation"]', { timeout: 10_000 });
     await page.waitForTimeout(300);
 
     // No horizontal overflow

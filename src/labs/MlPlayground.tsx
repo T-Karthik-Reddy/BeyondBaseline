@@ -203,15 +203,15 @@ export const MlPlayground: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-2 pt-2 border-t text-center" style={{ borderColor: 'var(--border)' }}>
           <div className="p-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>Epoch</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>Epoch</div>
             <div className="font-mono font-bold text-sm">{epoch}</div>
           </div>
           <div className="p-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>BCE Loss</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>BCE Loss</div>
             <div className="font-mono font-bold text-sm">{latest ? latest.loss.toFixed(3) : '—'}</div>
           </div>
           <div className="p-2 rounded-lg" style={{ background: 'var(--surface-2)' }}>
-            <div className="text-[10px]" style={{ color: 'var(--muted)' }}>Accuracy</div>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>Accuracy</div>
             <div className="font-mono font-bold text-sm">{latest ? `${(latest.acc * 100).toFixed(1)}%` : '—'}</div>
           </div>
         </div>
@@ -221,7 +221,7 @@ export const MlPlayground: React.FC = () => {
         <div className="rounded-xl border p-4 space-y-2 flex flex-col items-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           <h3 className="text-xs font-semibold w-full">Live Decision Boundary (2-Layer MLP)</h3>
           <canvas ref={canvasRef} width={300} height={300} className="w-full max-w-[300px] aspect-square rounded-lg border" style={{ borderColor: 'var(--border)' }} />
-          <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+          <p className="text-xs" style={{ color: 'var(--muted)' }}>
             Real batch gradient descent on 160 points running in TypeScript (no server, offline-ready).
           </p>
         </div>
@@ -260,8 +260,8 @@ export const MlPlayground: React.FC = () => {
                 />
               </>
             )}
-            <text x={32} y={208} fontSize="10" fill="var(--danger)" fontWeight="600">● Loss (max {maxLoss.toFixed(2)})</text>
-            <text x={180} y={208} fontSize="10" fill="var(--accent)" fontWeight="600">● Accuracy (0–100%)</text>
+            <text x={32} y={208} fontSize="12" fill="var(--danger)" fontWeight="600">● Loss (max {maxLoss.toFixed(2)})</text>
+            <text x={180} y={208} fontSize="12" fill="var(--accent)" fontWeight="600">● Accuracy (0–100%)</text>
           </svg>
         </div>
       </div>
