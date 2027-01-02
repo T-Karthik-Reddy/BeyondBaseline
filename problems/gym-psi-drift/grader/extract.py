@@ -3,15 +3,21 @@ import numpy as np
 import solution
 
 
-def run_extract(seed: int = 506):
+def _data(seed):
     rng = np.random.default_rng(seed)
-    exp = rng.normal(0.0, 1.0, size=1000)
-    clean = rng.normal(0.0, 1.0, size=1000)
-    drifted = rng.normal(1.2, 1.0, size=1000)
+    expected = rng.gamma(2.0, 1.5, size=1000)
+    return expected, rng.gamma(2.0, 1.5, size=800), rng.gamma(2.0, 1.5, size=700) * 1.6 - 1.0
+
+
+def run_extract(seed: int = 506):
+    expected, clean, drifted = _data(seed)
     return {
-        "psi_same": float(solution.compute_psi(exp, exp)),
-        "psi_clean": float(solution.compute_psi(exp, clean)),
-        "psi_drift": float(solution.compute_psi(exp, drifted)),
+        "same": float(solution.compute_psi(expected, expected)),
+        "clean": float(solution.compute_psi(expected, clean)),
+        "drifted": float(solution.compute_psi(expected, drifted)),
+        "bins_4": float(solution.compute_psi(expected, drifted, n_bins=4)),
+        "outside": float(solution.compute_psi(expected, expected + 1000.0)),
+        "outside_eps": float(solution.compute_psi(expected, expected - 1000.0, eps=1e-3)),
     }
 
 

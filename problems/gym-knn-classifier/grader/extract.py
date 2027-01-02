@@ -3,17 +3,22 @@ import numpy as np
 import solution
 
 
-def run_extract(seed: int = 502):
+def _data(seed):
     rng = np.random.default_rng(seed)
-    c0 = rng.normal([-2.0, -2.0], 0.8, size=(30, 2))
-    c1 = rng.normal([2.0, 2.0], 0.8, size=(30, 2))
-    c2 = rng.normal([-2.0, 2.5], 0.8, size=(30, 2))
-    X_tr = np.vstack([c0, c1, c2])
-    y_tr = np.array([0] * 30 + [1] * 30 + [2] * 30, dtype=np.int64)
-    X_te = np.array([[-2.1, -1.9], [1.9, 2.2], [-2.0, 2.4], [0.0, 0.0], [2.5, 1.5], [-1.5, -2.5]])
-    preds3 = solution.knn_predict(X_tr, y_tr, X_te, k=3)
-    preds1 = solution.knn_predict(X_tr, y_tr, X_tr[:9], k=1)
-    return {"preds3": np.asarray(preds3).tolist(), "preds1": np.asarray(preds1).tolist()}
+    centers = rng.normal(0.0, 1.2, size=(4, 3))
+    # np.intp, because np.bincount rejects int64 labels in the browser's 32-bit Python.
+    y = rng.integers(0, 4, size=120).astype(np.intp)
+    return centers[y] + rng.normal(size=(120, 3)), y, rng.normal(0.0, 1.6, size=(50, 3))
+
+
+def run_extract(seed: int = 502):
+    X, y, X_test = _data(seed)
+    out = {f"k{k}": np.asarray(solution.knn_predict(X, y, X_test, k=k)).tolist() for k in (1, 3, 4, 15)}
+    out["train"] = np.asarray(solution.knn_predict(X, y, X, k=1)).tolist()
+    # Two votes each for classes 3 and 1, with class 3 closer.
+    line, labels = np.array([[1.0], [2.0], [3.0], [4.0], [50.0]]), np.array([3, 3, 1, 1, 0], dtype=np.intp)
+    out["tie"] = np.asarray(solution.knn_predict(line, labels, np.array([[0.0]]), k=4)).tolist()
+    return out
 
 
 if __name__ == "__main__":

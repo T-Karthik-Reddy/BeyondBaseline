@@ -17,4 +17,6 @@ Catch:
 - Missing required keys
 - Unknown extra keys
 - Wrong types (remember in Python `isinstance(True, int)` is `True` — **reject booleans** for `int`!)
-- Out-of-range `min`/`max` and invalid `enum` values.
+- Out-of-range `min`/`max` (the limits themselves are allowed) and invalid `enum` values.
+
+Add one message to `errors` for every problem, not only the first.
