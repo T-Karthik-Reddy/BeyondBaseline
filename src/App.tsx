@@ -550,7 +550,7 @@ export function App() {
               </div>
             </section>
 
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Tracks">
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label="Tracks">
               {trackStats.map((t) => (
                 <button
                   key={t.track}

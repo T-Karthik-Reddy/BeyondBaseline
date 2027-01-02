@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useState } from 'react';
-import { ChevronDown, Dumbbell, Network, Plane, Scale, Trophy } from 'lucide-react';
+import { ChevronDown, Dumbbell, FlaskConical, Network, Plane, Scale, Trophy } from 'lucide-react';
 import type { Difficulty, Track } from '../types';
 
-export const TRACK_ORDER: Track[] = ['gym', 'simulator', 'design', 'arena', 'compare'];
+export const TRACK_ORDER: Track[] = ['gym', 'simulator', 'design', 'arena', 'compare', 'paper'];
 
 export const TRACKS: Record<Track, { label: string; blurb: string; icon: React.ReactNode }> = {
   gym: { label: 'Gym', blurb: 'Build algorithms from scratch', icon: <Dumbbell size={18} /> },
@@ -10,6 +10,7 @@ export const TRACKS: Record<Track, { label: string; blurb: string; icon: React.R
   design: { label: 'System Design', blurb: 'Size real production systems', icon: <Network size={18} /> },
   arena: { label: 'Arena', blurb: 'Trade off accuracy, size and speed', icon: <Trophy size={18} /> },
   compare: { label: 'Model Comparison', blurb: 'Compare models fairly, then pick one', icon: <Scale size={18} /> },
+  paper: { label: 'Research Papers', blurb: 'Test whether published claims hold up', icon: <FlaskConical size={18} /> },
 };
 
 /** Sets the colour that the bb-track-* classes use. */

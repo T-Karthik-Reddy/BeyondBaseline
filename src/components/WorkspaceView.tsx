@@ -395,12 +395,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               onSaveSolutions={onSaveSolutions}
               sections={
                 <>
-                  {problem.track === 'compare' && (
-                    <Section title="Your comparison" icon={<Scale size={15} />} openWhen={Boolean(result?.comparison)}>
+                  {(problem.track === 'compare' || problem.track === 'paper') && (
+                    <Section title={problem.track === 'paper' ? 'Your results' : 'Your comparison'} icon={<Scale size={15} />} openWhen={Boolean(result?.comparison)}>
                       {result?.comparison ? (
                         <ComparisonView table={result.comparison} />
                       ) : (
-                        <p className="text-xs" style={{ color: 'var(--muted)' }}>Submit your code to see the models side by side.</p>
+                        <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                          {problem.track === 'paper' ? 'Submit your code to see what your experiment found.' : 'Submit your code to see the models side by side.'}
+                        </p>
                       )}
                     </Section>
                   )}
