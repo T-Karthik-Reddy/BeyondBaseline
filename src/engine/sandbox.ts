@@ -19,6 +19,8 @@ const BLOCKED = [
   'EventSource', 'WebTransport', 'RTCPeerConnection', 'importScripts', 'FontFace', 'fonts',
   // Fresh scopes and other tabs, which would undo the two groups above
   'Worker', 'SharedWorker', 'BroadcastChannel', 'ServiceWorkerContainer', 'clients',
+  // Prevent submitted code from subscribing to or forging later worker requests
+  'addEventListener', 'removeEventListener', 'dispatchEvent',
   // Forged replies to the page or silently killing the worker
   'postMessage', 'close',
   // File pickers and device access

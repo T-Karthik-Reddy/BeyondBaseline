@@ -97,6 +97,14 @@ export async function loadAllWorkspaces(): Promise<Record<string, Record<string,
   return Object.fromEntries(rows.map((r) => [r.slug, r.files]));
 }
 
+export async function loadWorkspace(slug: string): Promise<Record<string, string> | undefined> {
+  const db = await openDb();
+  const row = (await result(
+    db.transaction('workspaces').objectStore('workspaces').get(slug)
+  )) as { slug?: string; files?: Record<string, string> } | undefined;
+  return row?.files;
+}
+
 export async function loadAllSubmissions(limit = RECENT_LIMIT): Promise<SubmissionRecord[]> {
   const db = await openDb();
   const index = db.transaction('submissions').objectStore('submissions').index('timestamp');
