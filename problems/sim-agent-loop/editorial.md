@@ -1,12 +1,23 @@
-# Editorial: The Agent That Never Stops
+# Editorial: Designing Fail-Safe Agent Loops
 
-All three bugs are invisible while every tool works, which is why the demo passed.
+## Three Silent Failure Modes Behind One Green Demo
 
-**Failed calls were free (`agent.py`).** `steps` only went up after a success, so a tool that stayed down gave the agent an unlimited budget. A budget has to count attempts, because attempts are what cost time and money.
+When every tool succeeds in a demo, an agent loop never touches its error paths or loop guards. All three mutants in this problem are completely invisible on the happy path:
 
-**Failures looked like successes (`executor.py`).** The error text was returned as a normal value with `ok=True`. The policy had no way to know it should fall back, so it passed "timeout" on as the answer. Keep failures separate from values, and do not decide success by checking whether the value is empty: `0` is a valid answer.
+1. **Free retries (`free-retries`, `agent.py`):** `steps` was incremented only on tool success. When a dependency went down, every failing call bypassed the `max_steps` budget, letting the agent issue hundreds of calls despite `max_steps = 8`. A budget must count *attempts*, because attempts consume wall-clock latency, rate limits, and API cost.
+2. **Hidden failures (`hidden-failure`, `executor.py`):** Catching `ToolError` and returning the error text as a normal result with `ok=True` erased the boundary between data and failure. The policy had no signal to retry or fall back, so it literally reported `"timeout"` as the item's price.
+3. **Blind loop guard (`blind-guard`, `guard.py`):** Including the step number in the deduplication key made every invocation unique, defeating duplicate detection completely.
 
-**The guard could not see repeats (`guard.py`).** The step number was part of the key, so every call looked new.
+## Exact Solution Walkthrough
 
-## Why the test matters
-Each bug hides behind another safety net. The step limit still ends a run when the guard is broken, and the guard still ends a run of identical calls when the step limit is broken. A test that only checks "the agent stopped" misses both. Check **why** it stopped and **how many** calls it made.
+- **`agent.py`:** Move `steps += 1` outside any success conditional so every executed tool call consumes exactly one step, returning `status="step_limit"` once `steps == max_steps`. Check `guard.allow(len(trace), name, args)` *before* invoking the tool and return `status="repeated_call"` when blocked. Instantiate a fresh `LoopGuard(max_repeats)` inside `run_agent` so state never leaks across runs.
+- **`executor.py`:** Wrap `registry.call(name, args)` in a `try/except ToolError` block returning a structured envelope: `{"ok": False, "value": None, "error": str(exc)}` on failure and `{"ok": True, "value": value, "error": None}` on success. Never infer failure from falsy values—`0`, `""`, and `[]` are legitimate tool outputs.
+- **`guard.py`:** Canonicalize the call key independently of step number and dict insertion order using `json.dumps([name, args], sort_keys=True, default=str)`. Increment `self.seen[key]` and return `self.seen[key] <= self.max_repeats`.
+
+## Complexity and Edge Cases
+
+The guard runs in `O(L)` per call (where `L` is serialized argument size) and `O(S · L)` memory over a run of `S` steps. Using `default=str` prevents `TypeError` on non-JSON argument types, though nested unhashable objects with different insertion orders are normalized cleanly by `sort_keys=True`. Note one subtlety: if `args` contains sets or custom objects, canonical stringification should remain deterministic.
+
+## Why Diagnosis Tests Fail
+
+These safety nets mask each other. If `agent.py` stops counting failed steps, the loop guard can still halt repeated identical calls; if `guard.py` is blind, `max_steps` eventually terminates the run. A weak test that only asserts "the agent terminated" passes on broken code. `test_diagnosis.py` must verify *both* the exact exit `status` (`"step_limit"` vs `"repeated_call"`) and the exact number of calls made, plus a falsy-but-valid return value (`0` or `""`) to confirm success checks inspect `ok` rather than truthiness.
