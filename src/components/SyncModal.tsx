@@ -206,8 +206,8 @@ export const SyncModal: React.FC<SyncModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg hover:opacity-80 cursor-pointer"
-          style={{ background: 'var(--surface-2)' }}
+          className="p-1.5 rounded-[4px] border cursor-pointer transition-colors"
+          style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }}
           aria-label="Close settings modal"
         >
           <X size={16} />
@@ -217,7 +217,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
       <div className="p-5 space-y-6 max-h-[75vh] overflow-y-auto">
         {status.kind !== 'idle' && (
           <div
-            className="text-xs px-3.5 py-2.5 rounded-lg border"
+            className="text-xs px-3.5 py-2.5 rounded-[4px] border"
             style={{
               background: status.kind === 'ok' ? 'var(--ok-bg)' : 'var(--danger-bg)',
               color: status.kind === 'ok' ? 'var(--ok)' : 'var(--danger)',
@@ -230,12 +230,15 @@ export const SyncModal: React.FC<SyncModalProps> = ({
 
         {/* Section 1: BYO-GitHub Progress Sync */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold flex items-center gap-2">
               <GitBranch size={16} />
               Your Own GitHub Progress Sync ($0 Forever)
             </h2>
-            <span className="text-[11px] px-2 py-0.5 rounded-full flex items-center gap-1" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+            <span
+              className="text-xs font-mono px-2 py-0.5 rounded-[4px] border flex items-center gap-1"
+              style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text-2)' }}
+            >
               <ShieldCheck size={12} /> Browser → api.github.com only
             </span>
           </div>
@@ -243,18 +246,14 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             No BeyondBaseline account or database needed. Use a fine-grained GitHub PAT scoped strictly to one private repo (<code>Contents: Read &amp; Write</code>) or Gist (<code>Gists</code>). Your token is stored only in local browser storage and enables both progress sync and one-click <strong>Open in Google Colab</strong> links.
           </p>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(['repo', 'gist'] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setDraft({ ...draft, github: { ...draft.github, mode: m } })}
-                className="text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer"
-                style={{
-                  background: draft.github.mode === m ? 'var(--accent-soft)' : 'var(--surface)',
-                  borderColor: draft.github.mode === m ? 'var(--accent)' : 'var(--border)',
-                  color: draft.github.mode === m ? 'var(--accent)' : 'var(--text)',
-                }}
+                className="bb-pill"
+                aria-pressed={draft.github.mode === m}
               >
                 {m === 'repo' ? 'Private/Public Repo (Recommended)' : 'Secret GitHub Gist'}
               </button>
@@ -272,13 +271,12 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 placeholder="github_pat_..."
                 value={draft.github.token}
                 onChange={(e) => setDraft({ ...draft, github: { ...draft.github, token: e.target.value } })}
-                className="w-full px-3 py-2 rounded-lg border text-xs font-mono"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="bb-input font-mono text-xs"
               />
             </label>
 
             <div
-              className="sm:col-span-2 flex items-start gap-2.5 text-[11px] leading-relaxed px-3 py-2.5 rounded-lg border"
+              className="sm:col-span-2 flex items-start gap-2.5 text-xs leading-relaxed px-3 py-2.5 rounded-[4px] border"
               style={{
                 background: 'var(--danger-bg)',
                 borderColor: 'var(--danger)',
@@ -306,8 +304,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                     placeholder="your-username"
                     value={draft.github.owner}
                     onChange={(e) => setDraft({ ...draft, github: { ...draft.github, owner: e.target.value } })}
-                    className="w-full px-3 py-2 rounded-lg border text-xs"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                    className="bb-input text-xs"
                   />
                 </label>
                 <label className="text-xs space-y-1">
@@ -319,8 +316,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                     placeholder="beyondbaseline-progress"
                     value={draft.github.repo}
                     onChange={(e) => setDraft({ ...draft, github: { ...draft.github, repo: e.target.value } })}
-                    className="w-full px-3 py-2 rounded-lg border text-xs"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                    className="bb-input text-xs"
                   />
                 </label>
                 <label className="text-xs space-y-1">
@@ -331,8 +327,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                     type="text"
                     value={draft.github.branch}
                     onChange={(e) => setDraft({ ...draft, github: { ...draft.github, branch: e.target.value } })}
-                    className="w-full px-3 py-2 rounded-lg border text-xs"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                    className="bb-input text-xs"
                   />
                 </label>
                 <label className="text-xs space-y-1">
@@ -343,8 +338,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                     type="text"
                     value={draft.github.filePath}
                     onChange={(e) => setDraft({ ...draft, github: { ...draft.github, filePath: e.target.value } })}
-                    className="w-full px-3 py-2 rounded-lg border text-xs font-mono"
-                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                    className="bb-input font-mono text-xs"
                   />
                 </label>
               </>
@@ -358,8 +352,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                   placeholder="optional gist id"
                   value={draft.github.gistId}
                   onChange={(e) => setDraft({ ...draft, github: { ...draft.github, gistId: e.target.value } })}
-                  className="w-full px-3 py-2 rounded-lg border text-xs font-mono"
-                  style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                  className="bb-input font-mono text-xs"
                 />
               </label>
             )}
@@ -379,8 +372,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               type="button"
               disabled={busy || !draft.github.token.trim()}
               onClick={handleVerify}
-              className="text-xs font-medium px-3 py-2 rounded-lg border cursor-pointer disabled:opacity-50"
-              style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+              className="bb-btn text-xs"
             >
               Verify Token
             </button>
@@ -388,12 +380,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               type="button"
               disabled={busy || !draft.github.token}
               onClick={() => handleSyncNow('both')}
-              className="text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
-              style={
-                !draft.github.token
-                  ? { background: 'var(--surface-2)', color: 'var(--muted)', border: '1px solid var(--border)' }
-                  : { background: 'var(--accent)', color: 'var(--accent-text)' }
-              }
+              className={!draft.github.token ? 'bb-btn text-xs' : 'bb-btn bb-btn-primary text-xs'}
             >
               <RefreshCw size={13} className={busy ? 'animate-spin' : ''} />
               Sync &amp; Merge Now
@@ -402,8 +389,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               type="button"
               disabled={busy || !draft.github.token}
               onClick={() => handleSyncNow('pull')}
-              className="text-xs font-medium px-3 py-2 rounded-lg border cursor-pointer disabled:opacity-50"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              className="bb-btn text-xs"
             >
               Pull
             </button>
@@ -411,8 +397,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               type="button"
               disabled={busy || !draft.github.token}
               onClick={() => handleSyncNow('push')}
-              className="text-xs font-medium px-3 py-2 rounded-lg border cursor-pointer disabled:opacity-50"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              className="bb-btn text-xs"
             >
               Push
             </button>
@@ -421,15 +406,15 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={handleDisconnectToken}
-                className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ml-auto"
-                style={{ color: 'var(--danger)', borderColor: 'var(--danger)', background: 'var(--surface)' }}
+                className="bb-btn text-xs ml-auto"
+                style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}
               >
                 <Trash2 size={13} /> Disconnect &amp; Delete Token
               </button>
             )}
           </div>
           {draft.github.lastSyncedAt && (
-            <p className="text-[11px]" style={{ color: 'var(--muted)' }}>
+            <p className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
               Last synced: {new Date(draft.github.lastSyncedAt).toLocaleString()} · {draft.github.lastStatus}
             </p>
           )}
@@ -447,16 +432,14 @@ export const SyncModal: React.FC<SyncModalProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              className="bb-btn text-xs"
             >
               <Download size={13} /> Export JSON
             </button>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              className="bb-btn text-xs"
             >
               <Upload size={13} /> Import &amp; Merge JSON
             </button>
@@ -490,8 +473,8 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                     : 'Cleared all local learning data (remember: remote sync will restore old data unless deleted there too).',
                 });
               }}
-              className="text-xs font-medium px-3 py-2 rounded-lg border flex items-center gap-1.5 cursor-pointer ml-auto"
-              style={{ color: 'var(--danger)', borderColor: 'var(--danger)', background: 'var(--surface)' }}
+              className="bb-btn text-xs ml-auto"
+              style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}
             >
               <Trash2 size={13} /> Clear Local Data
             </button>
@@ -514,13 +497,12 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 type="text"
                 value={draft.pyodideIndexUrl}
                 onChange={(e) => setDraft({ ...draft, pyodideIndexUrl: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border text-xs font-mono"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="bb-input font-mono text-xs"
               />
               <button
                 type="button"
                 onClick={() => setDraft({ ...draft, pyodideIndexUrl: DEFAULT_PYODIDE_CDN })}
-                className="text-[11px] underline cursor-pointer"
+                className="text-xs underline cursor-pointer"
                 style={{ color: 'var(--accent)' }}
               >
                 Reset to CDN default
@@ -533,8 +515,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 name="app-theme"
                 value={draft.theme}
                 onChange={(e) => setDraft({ ...draft, theme: e.target.value as ThemePref })}
-                className="w-full px-3 py-2 rounded-lg border text-xs"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="bb-input text-xs"
               >
                 <option value="system">Match OS (System)</option>
                 <option value="light">Light</option>
@@ -552,16 +533,14 @@ export const SyncModal: React.FC<SyncModalProps> = ({
                 step={0.25}
                 value={draft.timeoutMultiplier}
                 onChange={(e) => setDraft({ ...draft, timeoutMultiplier: Number(e.target.value) || 1 })}
-                className="w-full px-3 py-2 rounded-lg border text-xs"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="bb-input font-mono text-xs"
               />
             </label>
           </div>
           <button
             type="button"
             onClick={handleSavePrefs}
-            className="text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer"
-            style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
+            className="bb-btn bb-btn-primary text-xs"
           >
             Save Settings
           </button>

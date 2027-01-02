@@ -53,18 +53,18 @@ export const ProblemPanel: React.FC<ProblemPanelProps> = ({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <DifficultyChip difficulty={problem.difficulty} />
         <TrackChip track={problem.track} />
-        <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
-          {problem.domain} · about {problem.estimated_minutes} min
+        <span className="text-xs font-mono" style={{ color: 'var(--muted)' }}>
+          {problem.domain} · ~{problem.estimated_minutes} min
         </span>
       </div>
       <div className="bb-prose" dangerouslySetInnerHTML={statement} />
       {afterStatement}
       {problem.track !== 'design' && (
         <p
-          className="text-[11px] leading-snug px-2.5 py-2 rounded-lg border"
+          className="text-xs leading-snug px-3 py-2 rounded-[4px] border"
           style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
           Local browser practice (honour-system): grading runs client-side in your browser with no server-side hidden tests or cheat-proof leaderboard.
@@ -74,7 +74,7 @@ export const ProblemPanel: React.FC<ProblemPanelProps> = ({
       <div className="bb-sections">
         {sections}
         {hints.length > 0 && hintsRevealed > 0 && (
-          <div className="text-[11px] px-1 pt-1" style={{ color: 'var(--muted)' }}>
+          <div className="text-xs font-mono px-1 pt-1.5" style={{ color: 'var(--muted)' }}>
             Hints revealed: {Math.min(hintsRevealed, hints.length)}/{hints.length}
           </div>
         )}
@@ -107,7 +107,7 @@ export const ProblemPanel: React.FC<ProblemPanelProps> = ({
             </div>
           ) : (
             <div
-              className="p-3.5 rounded-xl border space-y-3 text-xs"
+              className="p-3.5 rounded-[6px] border space-y-3 text-xs"
               style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
             >
               <p className="leading-relaxed" style={{ color: 'var(--muted)' }}>
@@ -120,8 +120,7 @@ export const ProblemPanel: React.FC<ProblemPanelProps> = ({
                     onGiveUpEditorial?.();
                   }
                 }}
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                className="bb-btn"
               >
                 Give up &amp; reveal editorial
               </button>
