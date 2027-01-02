@@ -9,4 +9,6 @@ def build_index(docs: np.ndarray) -> object:
 
 def search(index, queries: np.ndarray, k: int) -> np.ndarray:
     scores = queries.astype(np.float32) @ index.astype(np.float32).T
-    return np.argsort(-scores, axis=1)[:, :k]
+    top = np.argpartition(-scores, k, axis=1)[:, :k]
+    order = np.argsort(-np.take_along_axis(scores, top, axis=1), axis=1)
+    return np.take_along_axis(top, order, axis=1)
