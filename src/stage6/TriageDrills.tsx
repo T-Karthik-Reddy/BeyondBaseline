@@ -20,16 +20,17 @@ const DRILLS: TriageDrill[] = [
     category: 'Optimization',
     prompt: 'Epoch 1 loss drops normally, then explodes to 14.8 and NaN on step 18. Most likely root cause?',
     artifact: (
-      <svg viewBox="0 0 340 132" className="w-full max-w-[420px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then diverging past chart range to NaN">
+      <svg viewBox="0 0 340 132" className="w-full max-w-[420px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then exploding to 14.8 and overflowing to NaN on step 18">
         <line x1="44" y1="100" x2="318" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
         <line x1="44" y1="16" x2="44" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
         <text x="38" y="21" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">15</text>
         <text x="38" y="61" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">7.5</text>
         <text x="38" y="102" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">0</text>
-        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.2" points="48,50 76,64 104,76 132,80 160,74 182,58" />
-        <line x1="186" y1="16" x2="186" y2="100" stroke="var(--danger)" strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x="196" y="42" fontSize="12" fill="var(--danger)" fontWeight="700">Step 18: NaN</text>
-        <text x="196" y="58" fontSize="12" fill="var(--muted)">(overflow — not plotted)</text>
+        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.2" points="48,54 70,66 92,76 114,80 136,74 156,56 174,34 188,17" />
+        <circle cx="188" cy="17" r="3" fill="var(--danger)" />
+        <line x1="196" y1="16" x2="196" y2="100" stroke="var(--danger)" strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x="204" y="24" fontSize="12" fill="var(--danger)" fontWeight="700">14.8 → NaN</text>
+        <text x="204" y="40" fontSize="12" fill="var(--muted)">Step 18 overflow</text>
         <text x="181" y="122" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 18)</text>
       </svg>
     ),

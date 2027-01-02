@@ -56,11 +56,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             Practice, interview &amp; reference
           </h1>
           <p className="text-[13px] leading-[19px]" style={{ color: 'var(--muted)' }}>
-            Diagnostic triage, SQL/Python drills, local scratchpad, dataset generator, mock interviews, SM-2 flashcards, formulas, and cheat sheets.
+            9 modules total: 10 triage scenarios, 16 coding drills (8 Python + 8 SQL), scratchpad, dataset generator, mock interviews, flashcards, formulas, and cheat sheets.
           </p>
         </div>
         <div className="font-mono text-xs tabular-nums shrink-0" style={{ color: 'var(--muted)' }}>
-          {TABS.length} modules · Active {String(currentIndex).padStart(2, '0')}/{String(TABS.length).padStart(2, '0')} · Local Pyodide
+          {TABS.length} modules · Active {String(currentIndex).padStart(2, '0')}/{String(TABS.length).padStart(2, '0')} · 16 coding drills
         </div>
       </header>
 

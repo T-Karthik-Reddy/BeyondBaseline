@@ -25,6 +25,7 @@ export const MlPlayground: React.FC = () => {
   const [lr, setLr] = useState(0.24);
   const [l2, setL2] = useState(0.002);
   const [running, setRunning] = useState(false);
+  const [speedMs, setSpeedMs] = useState<number>(120);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [epoch, setEpoch] = useState(0);
 
@@ -62,8 +63,8 @@ export const MlPlayground: React.FC = () => {
       }
     }
 
-    // Axes
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    // Axes + numeric ticks (-2, 0, +2)
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(size / 2, 0);
@@ -71,6 +72,14 @@ export const MlPlayground: React.FC = () => {
     ctx.moveTo(0, size / 2);
     ctx.lineTo(size, size / 2);
     ctx.stroke();
+
+    ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillText('-2', 6, size / 2 - 4);
+    ctx.fillText('+2', size - 20, size / 2 - 4);
+    ctx.fillText('+2', size / 2 + 5, 13);
+    ctx.fillText('-2', size / 2 + 5, size - 6);
+    ctx.fillText('0', size / 2 + 4, size / 2 - 4);
 
     // Points
     for (const pt of points) {
@@ -120,10 +129,10 @@ export const MlPlayground: React.FC = () => {
 
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => stepBatch(4), 60);
+    const id = window.setInterval(() => stepBatch(speedMs >= 250 ? 1 : speedMs >= 100 ? 2 : 4), speedMs);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, epoch, lr, l2, points]);
+  }, [running, epoch, lr, l2, points, speedMs]);
 
   const latest = history[history.length - 1];
   const maxLoss = Math.max(0.8, ...history.map((h) => h.loss)) * 1.1;
@@ -194,6 +203,21 @@ export const MlPlayground: React.FC = () => {
           <label className="block space-y-1">
             <div className="flex justify-between"><span>Noise</span><span className="font-mono font-semibold">{noise.toFixed(2)}</span></div>
             <input id="ml-noise" name="ml-noise" type="range" min={0.02} max={0.4} step={0.02} value={noise} onChange={(e) => setNoise(Number(e.target.value))} className="w-full" />
+          </label>
+          <label className="flex items-center justify-between gap-2">
+            <span>Speed</span>
+            <select
+              id="ml-speed"
+              name="ml-speed"
+              value={speedMs}
+              onChange={(e) => setSpeedMs(Number(e.target.value))}
+              className="w-28 px-2 py-1 rounded border text-xs"
+              style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
+            >
+              <option value={280}>Slow (1 ep)</option>
+              <option value={120}>Normal (2 ep)</option>
+              <option value={50}>Fast (4 ep)</option>
+            </select>
           </label>
           <label className="flex items-center justify-between gap-2">
             <span>Seed</span>
