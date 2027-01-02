@@ -76,7 +76,7 @@ All 6 Blueprint labs are built, plus one more:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Dashboard, streak, track bars, Skill Radar, recent runs | ✅ Done | Persists in IndexedDB; verified live in Chrome |
+| Dashboard, streak, track cards, skill chart, recent runs | ✅ Done | Persists in IndexedDB; the new design has not been checked in a real browser yet |
 | Problem Browser (search, track/diff filter, bookmarks, revision due, random) | ✅ Done | Works from a small catalog; each problem loads when opened |
 | Progressive hints, editorial unlock, personal notes | ✅ Done | Headings under the problem that open in place; stored per problem & synced |
 | Posting your own solutions | 🟡 Partial | Saved on the device and in the learner's own GitHub sync. Sharing them with other learners needs a shared place, such as GitHub Discussions |
