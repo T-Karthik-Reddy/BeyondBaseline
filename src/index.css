@@ -574,7 +574,13 @@ dialog::backdrop {
   border-radius: 3px;
   padding: 1px 5px;
   font-size: 12.5px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.bb-prose sup, .bb-prose sub {
+  line-height: 0;
+  font-size: 0.75em;
+  white-space: nowrap;
 }
 .bb-prose pre {
   background: var(--surface-2);

@@ -20,15 +20,17 @@ const DRILLS: TriageDrill[] = [
     category: 'Optimization',
     prompt: 'Epoch 1 loss drops normally, then explodes to 14.8 and NaN on step 18. Most likely root cause?',
     artifact: (
-      <svg viewBox="0 0 320 130" className="w-full max-w-[400px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then spiking sharply upward">
+      <svg viewBox="0 0 320 130" className="w-full max-w-[400px] mx-auto block" role="img" aria-label="Loss curve dropping briefly then diverging to NaN">
         <line x1="42" y1="100" x2="300" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
         <line x1="42" y1="12" x2="42" y2="100" stroke="var(--border-strong)" strokeWidth="1" />
         <text x="36" y="18" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">15</text>
         <text x="36" y="58" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">7.5</text>
         <text x="36" y="102" fontSize="12" fill="var(--muted)" textAnchor="end" className="font-mono">0</text>
-        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.5" points="46,48 74,62 104,74 134,78 164,72 189,52 209,18 229,10" />
-        <text x="234" y="20" fontSize="12" fill="var(--danger)" fontWeight="700">NaN</text>
-        <text x="171" y="120" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 20)</text>
+        <polyline fill="none" stroke="var(--danger)" strokeWidth="2.5" points="46,48 74,62 104,74 134,78 164,72 189,52" />
+        <line x1="189" y1="52" x2="218" y2="20" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 4" />
+        <circle cx="218" cy="20" r="4" fill="var(--surface)" stroke="var(--danger)" strokeWidth="2" />
+        <text x="228" y="24" fontSize="12" fill="var(--danger)" fontWeight="700">Diverged → NaN</text>
+        <text x="171" y="120" fontSize="12" fill="var(--muted)" textAnchor="middle">Training Steps (1 → 18)</text>
       </svg>
     ),
     options: [
@@ -326,7 +328,7 @@ export const TriageDrills: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-semibold">Drill {idx + 1} / {DRILLS.length}</span>
+          <span className="font-semibold">Triage scenario {idx + 1} / {DRILLS.length}</span>
           <span className="px-2 py-0.5 rounded font-semibold" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
             {drill.category}
           </span>

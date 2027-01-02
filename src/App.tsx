@@ -383,13 +383,16 @@ export function App() {
   const weakestDomain = weakDomains[0]?.domain ?? '';
 
   const nextProblem = useMemo(() => {
+    if (submissions.length === 0 && solvedCount === 0) {
+      return PROBLEMS.find((p) => p.slug === 'gym-linear-regression') || PROBLEMS[0];
+    }
     return (
       PROBLEMS.find((p) => p.domain === weakestDomain && progressMap[p.slug]?.status !== 'solved') ||
       PROBLEMS.find((p) => progressMap[p.slug]?.status !== 'solved' && p.track === 'gym') ||
       PROBLEMS.find((p) => progressMap[p.slug]?.status !== 'solved') ||
       PROBLEMS[0]
     );
-  }, [progressMap, weakestDomain]);
+  }, [progressMap, weakestDomain, submissions.length, solvedCount]);
 
   // Real problem index lookup for # column and prev/next workspace awareness
   const problemIndexMap = useMemo(() => {
@@ -1663,7 +1666,7 @@ export function App() {
                 <div className="bb-card overflow-hidden">
                   <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
                     <h2 className="text-[14px] font-semibold">
-                      Local Static Leaderboard (Imported Peer Receipts)
+                      Saved Arena Runs (Local Comparison)
                     </h2>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
                       Honour-system only — receipts are parsed locally and not server-verified.
@@ -1671,7 +1674,7 @@ export function App() {
                   </div>
                   {boardEntries.length === 0 ? (
                     <div className="px-4 py-6 text-xs" style={{ color: 'var(--muted)' }}>
-                      No peer receipts imported yet. Export your receipt JSON or import a saved receipt file above.
+                      No saved comparison runs yet. Export your run JSON or import a saved file above.
                     </div>
                   ) : (
                     <div className="bb-table-wrap">
