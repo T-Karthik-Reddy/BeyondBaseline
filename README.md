@@ -12,13 +12,14 @@
 | Progress Storage | IndexedDB locally + optional **BYO-GitHub Sync** (user's own private Repo or Gist) + JSON export/import | $0 |
 | Heavy CPU / GPU | One-click **Colab / Kaggle `.ipynb` Export** + `kernel-metadata.json` + one-click GitHub→Colab URL + Receipt Import | $0 |
 
-## Problems (54)
+## Problems (56)
 
 - **Gym (34):** build it from scratch, from stable softmax, convolution and gradient boosting to KV-cache, rotary embeddings and beam search
 - **Flight Simulator (10):** find and fix the bugs in small multi-file ML repos. You are graded on the test you write to expose the bugs, and on the fix
 - **System Design (5):** size a RAG service, a recommender, fraud detection, LLM serving and visual search
 - **Arena (3):** compact classifier, fast retrieval and small image classifier, scored on accuracy, size and speed together. One is featured each week
 - **Model Comparison (2):** test several models on the same data and defend the one you would ship, using cross-validation, cost limits and significance tests
+- **Research Papers (2):** reproduce the claims of a real paper, and run an ablation study to find which parts of a model matter
 
 Every problem follows the `problems/<slug>/` format (`problem.yaml`, `statement.md`, `hints.md`, `editorial.md`, `workspace/`, `grader/`, `solutions/`, and `mutants/` for Flight Simulator). [PLAN.md](PLAN.md) has the full list and the roadmap.
 

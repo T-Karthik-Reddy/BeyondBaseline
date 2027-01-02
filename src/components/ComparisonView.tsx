@@ -13,7 +13,7 @@ const BarCell: React.FC<{ value: number | null; max: number; digits?: number }> 
     <div className="flex-1 h-2" aria-hidden="true">
       <div
         className="h-full rounded-r"
-        style={{ width: `${max > 0 ? Math.max(0, ((value ?? 0) / max) * 100) : 0}%`, background: 'var(--accent)' }}
+        style={{ width: `${max > 0 ? Math.min(100, Math.max(0, ((value ?? 0) / max) * 100)) : 0}%`, background: 'var(--accent)' }}
       />
     </div>
     <span className="tabular-nums w-10 text-right">{show(value, digits)}</span>
@@ -47,6 +47,8 @@ const IntervalCell: React.FC<{ column: ComparisonColumn; values: Values; reach: 
 const VERDICT_ICONS: Record<string, React.ReactNode> = {
   better: <CheckCircle2 size={13} style={{ color: 'var(--ok)' }} />,
   worse: <XCircle size={13} style={{ color: 'var(--danger)' }} />,
+  needed: <CheckCircle2 size={13} style={{ color: 'var(--ok)' }} />,
+  harmful: <XCircle size={13} style={{ color: 'var(--danger)' }} />,
   unclear: <MinusCircle size={13} style={{ color: 'var(--muted)' }} />,
 };
 
@@ -54,7 +56,7 @@ const VERDICT_ICONS: Record<string, React.ReactNode> = {
 export const ComparisonView: React.FC<{ table: ComparisonTable }> = ({ table }) => {
   const column = (key: string) => table.rows.map((r) => num(r.values[key]) ?? 0);
   const cell = (c: ComparisonColumn, values: Values) => {
-    if (c.kind === 'bar') return <BarCell value={num(values[c.key])} max={Math.max(...column(c.key))} digits={c.digits} />;
+    if (c.kind === 'bar') return <BarCell value={num(values[c.key])} max={c.max ?? Math.max(...column(c.key))} digits={c.digits} />;
     if (c.kind === 'interval') {
       const reach = Math.max(1e-9, ...[c.low ?? '', c.high ?? '', c.key].flatMap(column).map(Math.abs));
       return <IntervalCell column={c} values={values} reach={reach} />;
@@ -80,13 +82,13 @@ export const ComparisonView: React.FC<{ table: ComparisonTable }> = ({ table }) 
   return (
     <div className="space-y-2">
       <p className="text-xs">
-        Your code chose <strong>{table.chosen ?? 'no model'}</strong>.
+        {table.note ?? <>Your code chose <strong>{table.chosen ?? 'no model'}</strong>.</>}
       </p>
-      <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }} tabIndex={0} role="region" aria-label="Model comparison">
+      <div className="bb-table-wrap rounded-lg border" style={{ borderColor: 'var(--border)' }} tabIndex={0} role="region" aria-label="Results">
         <table className="bb-table text-xs">
           <thead>
             <tr className="text-left" style={{ color: 'var(--muted)' }}>
-              <th className="px-3 py-2 font-semibold">Model</th>
+              <th className="px-3 py-2 font-semibold">{table.row_label ?? 'Model'}</th>
               {table.columns.map((c) => <th key={c.key} className="px-3 py-2 font-semibold">{c.label}</th>)}
             </tr>
           </thead>

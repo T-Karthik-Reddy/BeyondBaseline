@@ -1,4 +1,4 @@
-export type Track = 'gym' | 'simulator' | 'design' | 'arena' | 'compare';
+export type Track = 'gym' | 'simulator' | 'design' | 'arena' | 'compare' | 'paper';
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 export type AiPolicy = 'closed-book' | 'hybrid' | 'ai-allowed';
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -158,10 +158,16 @@ export interface ComparisonColumn {
   high?: string;
   digits?: number;
   limit?: number;
+  /** The value that fills a bar. Set the same one on bars that should be compared. */
+  max?: number;
 }
 
-/** A side-by-side table that Model Comparison graders return with the result. */
+/** A results table that Model Comparison and Research Papers graders return with the result. */
 export interface ComparisonTable {
+  /** Heading of the first column. */
+  row_label?: string;
+  /** Shown above the table in place of the chosen model. */
+  note?: string;
   columns: ComparisonColumn[];
   rows: { name: string; values: Record<string, number | string | null> }[];
   chosen: string | null;

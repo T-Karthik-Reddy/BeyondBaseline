@@ -1,0 +1,19 @@
+slug: paper-ablation
+title: Which Parts Really Matter?
+track: paper
+domain: Math & Statistics
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+  - numpy
+seed: 0
+time_limit_ms: 40000
+estimated_minutes: 45
+tags:
+  - ablation
+  - experiment-design
+  - confidence-intervals
+  - regularization
+entry_file: ablation.py
+summary: A paper says all five parts of its model are essential. Remove them one at a time and in pairs, over ten seeds, and find the smallest version that works just as well.

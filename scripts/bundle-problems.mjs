@@ -11,7 +11,7 @@ const catalogFile = path.join(outDir, 'catalog.json');
 const detailDir = path.join(outDir, 'problems');
 
 const SUMMARY_KEYS = ['slug', 'title', 'track', 'domain', 'difficulty', 'ai_policy', 'estimated_minutes', 'tags', 'summary'];
-const TRACKS = new Set(['gym', 'simulator', 'design', 'arena', 'compare']);
+const TRACKS = new Set(['gym', 'simulator', 'design', 'arena', 'compare', 'paper']);
 const DIFFICULTIES = new Set(['easy', 'medium', 'hard', 'expert']);
 const AI_POLICIES = new Set(['closed-book', 'hybrid', 'ai-allowed']);
 /** Packages reach pyodide.loadPackage, which also accepts URLs, so only known names are allowed. */
