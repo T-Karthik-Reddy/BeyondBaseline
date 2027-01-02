@@ -1,0 +1,41 @@
+slug: sim-moe-router-collapse
+title: The Experts That Nobody Used
+track: simulator
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 903
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- moe
+- routing
+- load-balancing
+- transformers
+- audit-the-ai
+entry_file: moe_layer.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: ignored-aux-loss
+  label: Total loss ignores the load-balancing auxiliary loss term
+  file: router.py
+- id: unnormalized-topk
+  label: Top-k gating weights are not renormalized after masking out non-selected experts
+  file: dispatch.py
+- id: dropped-tokens-lost
+  label: Tokens dropped due to expert capacity overflow lose their residual connection
+  file: moe_layer.py
+- id: dist-softmax-axis
+  label: Router softmax is computed across the token axis instead of the expert axis
+  file: router.py
+  distractor: true
+- id: dist-bias-init
+  label: Expert output projection bias is initialized to ones instead of zeros
+  file: experts.py
+  distractor: true
+summary: A Mixture-of-Experts layer runs cleanly when every expert has unlimited capacity,
+  then collapses onto one expert, shrinks activations, and zeros out overflowed tokens.
+  Find the three bugs, prove each one with a test, and fix them.

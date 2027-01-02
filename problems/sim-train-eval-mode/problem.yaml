@@ -1,0 +1,41 @@
+slug: sim-train-eval-mode
+title: The Model That Forgot How to Validate
+track: simulator
+domain: Deep Learning
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 901
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- deep-learning
+- batchnorm
+- dropout
+- train-eval-mode
+- audit-the-ai
+entry_file: evaluator.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: eval-train-mode
+  label: Evaluation runs with BatchNorm and Dropout left in training mode
+  file: evaluator.py
+- id: running-stats-mutated
+  label: BatchNorm mutates running mean and variance during evaluation
+  file: layers.py
+- id: missing-eval-reset
+  label: The eval mode context helper does not restore previous training flags
+  file: trainer.py
+- id: dist-lr-decay
+  label: Learning rate decay divides by step index instead of epoch count
+  file: trainer.py
+  distractor: true
+- id: dist-weight-init
+  label: Xavier initialization omits the factor of 2 in the variance denominator
+  file: layers.py
+  distractor: true
+summary: Validation loss jumps wildly on a model whose training loss converges smoothly,
+  and subsequent training epochs behave differently after validation runs. Find the
+  three bugs, prove each one with a test, and fix them.

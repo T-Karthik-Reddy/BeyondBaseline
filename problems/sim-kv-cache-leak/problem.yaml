@@ -1,0 +1,41 @@
+slug: sim-kv-cache-leak
+title: The KV Cache That Ate the Context
+track: simulator
+domain: Generative AI & LLMs
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 902
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- llm
+- kv-cache
+- attention
+- inference
+- audit-the-ai
+entry_file: decoder.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: unbounded-cache
+  label: The KV cache grows unbounded past max_len instead of evicting old entries
+  file: cache.py
+- id: wrong-pos-offset
+  label: Positional encoding ignores the cached sequence length offset during decoding
+  file: attention.py
+- id: cache-not-cleared
+  label: The decoder does not clear the KV cache between separate requests
+  file: decoder.py
+- id: dist-causal-mask
+  label: Causal attention mask uses strict inequality and drops the diagonal self token
+  file: attention.py
+  distractor: true
+- id: dist-dtype-cast
+  label: Projection weights are cast to float32 instead of preserving float64 precision
+  file: model.py
+  distractor: true
+summary: An autoregressive decoder works on a single short prompt, then leaks memory,
+  scrambles positions on long contexts, and bleeds context between requests. Find
+  the three bugs, prove each one with a test, and fix them.

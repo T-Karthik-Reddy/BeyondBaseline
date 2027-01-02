@@ -1,0 +1,41 @@
+slug: sim-agent-memory-poison
+title: "Poisoned Memory: Stale Buffers, Role Injection & Tenant Leaks"
+track: simulator
+domain: AI Agents
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 912
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- agents
+- memory
+- prompt-injection
+- multi-tenant
+- audit-the-ai
+entry_file: memory_store.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: stale-buffer
+  label: Short-term buffer retains expired and failed tool observations without eviction
+  file: buffer.py
+- id: role-injection
+  label: Untrusted tool output is concatenated directly into the system message role
+  file: prompt_builder.py
+- id: tenant-leak
+  label: Memory lookup omits the user_id filter, leaking other tenants' memories
+  file: memory_store.py
+- id: dist-embedding-norm
+  label: Memory records are scored using L1 distance instead of L2 cosine similarity
+  file: memory_store.py
+  distractor: true
+- id: dist-json-indent
+  label: Pretty-printing tool payloads increases token count by 3%
+  file: prompt_builder.py
+  distractor: true
+summary: An agent with short-term and long-term memory leaks one customer's notes to
+  another, obeys instructions hidden inside tool outputs, and keeps acting on expired
+  error messages. Find the three bugs, prove each one with a test, and fix them.

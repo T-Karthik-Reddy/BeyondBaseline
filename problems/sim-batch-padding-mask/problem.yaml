@@ -1,0 +1,41 @@
+slug: sim-batch-padding-mask
+title: "The Phantom Padding: Attention Masks & Mean Pooling Drift"
+track: simulator
+domain: Deep Learning
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 913
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- deep-learning
+- attention
+- masking
+- pooling
+- audit-the-ai
+entry_file: attention.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: zero-mask
+  label: Attention padding mask sets padded logits to 0 instead of -inf before softmax
+  file: attention.py
+- id: bad-pool
+  label: Masked mean pooling divides by total padded sequence length instead of valid token count
+  file: pooling.py
+- id: axis-broadcast
+  label: Key-padding mask broadcasts along the query axis instead of the key axis
+  file: masking.py
+- id: dist-scale-sqrt
+  label: Scaling logits by sqrt(d_k) causes float64 overflow for small embeddings
+  file: attention.py
+  distractor: true
+- id: dist-row-order
+  label: Batch-first numpy slicing reverses sequence order during matmul
+  file: pooling.py
+  distractor: true
+summary: A batched transformer encoder produces identical outputs at batch size 1,
+  then silently corrupts representations when short sequences are padded. Find the
+  three masking bugs, prove each one with a test, and fix them.

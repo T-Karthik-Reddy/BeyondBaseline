@@ -1,0 +1,41 @@
+slug: sim-label-encoding-drift
+title: "Drifted Labels: Encoder Mismatch, Unknown Categories & Fold Leakage"
+track: simulator
+domain: Data Science & Engineering
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 914
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- data-engineering
+- encoding
+- leakage
+- cross-validation
+- audit-the-ai
+entry_file: encoder.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: separate-fit
+  label: Category encoder is fit separately on train and test splits, swapping integer IDs
+  file: pipeline.py
+- id: unknown-class
+  label: Unknown categories map silently to valid class 0 instead of dedicated unknown bucket -1
+  file: encoder.py
+- id: target-leak
+  label: Out-of-fold target encoder includes validation rows when computing fold means
+  file: target_encoder.py
+- id: dist-float32-mean
+  label: Float64 target averaging introduces rounding bias above 1e-3 on binary labels
+  file: target_encoder.py
+  distractor: true
+- id: dist-sort-locale
+  label: Sorting category strings lexicographically breaks numpy integer indexing
+  file: encoder.py
+  distractor: true
+summary: A tabular ML feature pipeline reports suspiciously high offline CV scores,
+  then silently scrambles category IDs and crashes on unseen values at serving time.
+  Find the three bugs, prove each one with a test, and fix them.

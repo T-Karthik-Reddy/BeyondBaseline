@@ -1,0 +1,41 @@
+slug: sim-embedding-skew
+title: The Index From Two Different Models
+track: simulator
+domain: RAG Engineering
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 905
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- rag
+- embeddings
+- vector-search
+- migration
+- audit-the-ai
+entry_file: retriever.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: stale-index-version
+  label: Index builder embeds documents with legacy v1 encoder instead of the provided encoder
+  file: index.py
+- id: unnormalized-dot
+  label: Similarity scoring uses raw dot product instead of L2-normalized cosine similarity
+  file: scoring.py
+- id: missing-version-guard
+  label: Retriever does not raise an error when index and query encoder versions differ
+  file: retriever.py
+- id: dist-topk-tiebreak
+  label: Ties in similarity score are broken by reverse document ID order
+  file: retriever.py
+  distractor: true
+- id: dist-float32-dot
+  label: Dot product accumulates in float32 instead of float64 precision
+  file: scoring.py
+  distractor: true
+summary: After migrating a RAG query encoder from v1 to v2, retrieval accuracy collapsed,
+  long documents hijacked the top-k results, and no error fired. Find the three bugs,
+  prove each one with a test, and fix them.

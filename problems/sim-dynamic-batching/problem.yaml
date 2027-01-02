@@ -1,0 +1,41 @@
+slug: sim-dynamic-batching
+title: "Scrambled Batches: Dynamic Batching Order, Flush & Token Budgets"
+track: simulator
+domain: MLOps & Deployment
+difficulty: medium
+ai_policy: hybrid
+hardware: cpu
+packages:
+- numpy
+seed: 915
+time_limit_ms: 10000
+estimated_minutes: 30
+tags:
+- mlops
+- serving
+- dynamic-batching
+- scheduling
+- audit-the-ai
+entry_file: batcher.py
+diagnosis_file: test_diagnosis.py
+diagnosis_items:
+- id: order-shuffle
+  label: Dynamic batcher returns inference responses in length-sorted order instead of request order
+  file: batcher.py
+- id: drop-tail-batch
+  label: Trailing partial batch is dropped when queue flush runs at the end of a stream
+  file: queue_mgr.py
+- id: ignore-budget
+  label: Batch scheduler ignores max_tokens budget and packs oversized OOM batches
+  file: scheduler.py
+- id: dist-dict-gc
+  label: Python garbage collection pauses request ID hashing between batches
+  file: batcher.py
+  distractor: true
+- id: dist-float-ms
+  label: Floating-point timestamp rounding drops requests older than 100 ms
+  file: queue_mgr.py
+  distractor: true
+summary: An inference server's dynamic batcher passes fixed-size uniform tests, then
+  sends answers to the wrong callers, drops the last partial batch on flush, and OOMs
+  on long prompts. Find the three bugs, prove each one with a test, and fix them.

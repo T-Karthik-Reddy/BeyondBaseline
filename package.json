@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "test:services": "node --test tests/services.test.mjs",
     "test:engine": "node --test tests/engine.test.mjs",
+    "test:e2e": "playwright test",
     "pretest": "node scripts/bundle-problems.mjs",
     "test": "npm run test:services && npm run test:engine"
   },
@@ -25,6 +26,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/dompurify": "^3.0.5",
     "@types/react": "^19.3.4",
