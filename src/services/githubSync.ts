@@ -4,6 +4,7 @@ import { assertSyncTarget, isRecord, isSlug, parseBundleJson } from './validate.
 
 const API = 'https://api.github.com';
 const GIST_FILE = 'beyondbaseline-progress.json';
+const MAX_GITHUB_RESPONSE_BYTES = 16 * 1024 * 1024;
 
 class GitHubError extends Error {
   status: number;
@@ -21,6 +22,45 @@ function explain(status: number): string {
   return `GitHub returned an error (${status}).`;
 }
 
+async function readJsonResponse(res: Response): Promise<unknown> {
+  const declaredLength = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_GITHUB_RESPONSE_BYTES) {
+    await res.body?.cancel().catch(() => undefined);
+    throw new Error('GitHub response exceeds the 16 MB safety limit. Check the selected sync file.');
+  }
+  if (!res.body) throw new Error('GitHub returned an empty response.');
+
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const next = await reader.read();
+      if (next.done) break;
+      size += next.value.byteLength;
+      if (size > MAX_GITHUB_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error('GitHub response exceeds the 16 MB safety limit. Check the selected sync file.');
+      }
+      chunks.push(next.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as unknown;
+  } catch {
+    throw new Error('GitHub returned invalid JSON.');
+  }
+}
+
 async function api(token: string, path: string, init: RequestInit = {}): Promise<unknown> {
   const res = await fetch(`${API}${path}`, {
     ...init,
@@ -36,7 +76,7 @@ async function api(token: string, path: string, init: RequestInit = {}): Promise
     },
   });
   if (!res.ok) throw new GitHubError(res.status, explain(res.status));
-  return res.json();
+  return readJsonResponse(res);
 }
 
 function toBase64(text: string): string {

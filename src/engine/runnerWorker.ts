@@ -223,11 +223,29 @@ class _CappedWriter(io.StringIO):
         return v + ('\\n...[output truncated at 64 KB]' if self.truncated else '')
 
 def _bb_sanitize_json(obj):
+    # Extract functions are user-controlled and can return arbitrarily large values. Bound
+    # traversal and estimated JSON size before cloning results to the page and grader.
+    budget = [0, 0]
+    return _bb_sanitize_json_bounded(obj, budget)
+
+def _bb_sanitize_json_bounded(obj, budget, depth=0):
+    if depth > 32:
+        raise ValueError('Result payload nesting exceeds 32 levels.')
+    budget[0] += 1
+    if budget[0] > 50000:
+        raise ValueError('Result payload exceeds the 50,000-value limit.')
     if hasattr(obj, 'item') and callable(obj.item):
         try:
             obj = obj.item()
         except Exception:
             pass
+    if isinstance(obj, str):
+        budget[1] += len(obj) * 12
+        if budget[1] > 1500000:
+            raise ValueError('Result payload exceeds the 1.5 MB text limit.')
+        return obj
+    if isinstance(obj, int) and not isinstance(obj, bool) and obj.bit_length() > 64:
+        raise ValueError('Result payload contains an integer larger than 64 bits.')
     if isinstance(obj, float):
         if math.isnan(obj):
             return {'__bb_float__': 'nan'}
@@ -235,9 +253,19 @@ def _bb_sanitize_json(obj):
             return {'__bb_float__': 'inf' if obj > 0 else '-inf'}
         return obj
     if isinstance(obj, dict):
-        return {k: _bb_sanitize_json(v) for k, v in obj.items()}
+        if len(obj) > 50000:
+            raise ValueError('Result payload exceeds the 50,000-value limit.')
+        out = {}
+        for k, v in obj.items():
+            budget[1] += len(str(k)) * 12
+            if budget[1] > 1500000:
+                raise ValueError('Result payload exceeds the 1.5 MB text limit.')
+            out[k] = _bb_sanitize_json_bounded(v, budget, depth + 1)
+        return out
     if isinstance(obj, (list, tuple)):
-        return [_bb_sanitize_json(v) for v in obj]
+        if len(obj) > 50000:
+            raise ValueError('Result payload exceeds the 50,000-value limit.')
+        return [_bb_sanitize_json_bounded(v, budget, depth + 1) for v in obj]
     return obj
 
 os.chdir('/workspace')
@@ -507,6 +535,28 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
     if (!locked) {
       lockDownScope(self);
+      // Keep the engine's already-installed handler, but prevent submitted code from
+      // replacing it and observing file contents from a later run.
+      const messageHandler = self.onmessage;
+      if (typeof messageHandler !== 'function') {
+        throw new Error('Could not secure the Worker A message handler.');
+      }
+      for (
+        let target: object | null = Object.getPrototypeOf(self);
+        target && target !== Object.prototype;
+        target = Object.getPrototypeOf(target)
+      ) {
+        if (Object.prototype.hasOwnProperty.call(target, 'onmessage')) {
+          if (!Reflect.deleteProperty(target, 'onmessage')) {
+            throw new Error('Could not secure the Worker A message handler prototype.');
+          }
+        }
+      }
+      Object.defineProperty(self, 'onmessage', {
+        value: messageHandler,
+        writable: false,
+        configurable: false,
+      });
       locked = true;
     }
 

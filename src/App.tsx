@@ -35,7 +35,7 @@ import {
   computeStreak,
   loadAllProgress,
   loadAllSubmissions,
-  loadAllWorkspaces,
+  loadWorkspace,
   loadDrillActivity,
   loadSettings,
   saveProgress,
@@ -136,12 +136,10 @@ export function App() {
   useEffect(() => {
     Promise.all([
       loadAllProgress(),
-      loadAllWorkspaces(),
       loadAllSubmissions(),
       loadSettings(),
-    ]).then(([p, w, s, cfg]) => {
+    ]).then(([p, s, cfg]) => {
       setProgressMap(p);
-      setWorkspaces(w);
       setSubmissions(s);
       setSettings(cfg);
     });
@@ -188,8 +186,14 @@ export function App() {
     let current = true;
     setActiveProblem(null);
     setLoadError('');
-    loadProblem(activeSlug).then(
-      (p) => current && setActiveProblem(p),
+    loadProblem(activeSlug).then(async (p) => {
+      const savedWorkspace = await loadWorkspace(activeSlug);
+      if (!current) return;
+      if (savedWorkspace) {
+        setWorkspaces((prev) => (prev[activeSlug] ? prev : { ...prev, [activeSlug]: savedWorkspace }));
+      }
+      setActiveProblem(p);
+    }).catch(
       () => current && setLoadError('This problem could not be loaded. Check your connection and try again.')
     );
     return () => {
