@@ -15,6 +15,19 @@ const WEEK_MS = 7 * 86_400_000;
 /** Monday 5 January 1970, so a new week starts on Monday (UTC) for everyone. */
 const FIRST_MONDAY_MS = 4 * 86_400_000;
 
+/** Contest boundaries are UTC; format them explicitly so the displayed date cannot shift by locale. */
+export function formatContestDeadline(date: Date): string {
+  return `${date.toLocaleString('en-GB', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })} UTC`;
+}
+
 /** The Arena contest of the week. It depends only on the date, so it needs no server. */
 export function weeklyArena(now = Date.now()): { problem: ProblemSummary | undefined; endsAt: Date } {
   const contests = PROBLEMS.filter((p) => p.track === 'arena');

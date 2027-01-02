@@ -24,7 +24,7 @@ const DB_NAME = 'beyondbaseline-workbench';
 const DB_VERSION = 1;
 /** Submissions grow forever, so reads use an index and writes trim the oldest records. */
 const RECENT_LIMIT = 200;
-const KEEP_SUBMISSIONS = 1000;
+const KEEP_SUBMISSIONS = 5000;
 
 type StoreName = 'progress' | 'workspaces' | 'submissions' | 'kv';
 

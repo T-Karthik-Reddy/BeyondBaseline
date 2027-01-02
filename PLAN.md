@@ -4,7 +4,7 @@ BeyondBaseline is a zero-cost, local-first practice site for machine learning en
 
 > **Zero-Cost Goal:** Learning should not come at a cost. BeyondBaseline runs entirely on the learner's own device, stores progress in IndexedDB and optionally the learner's **own GitHub repo/Gist**, and offloads heavy CPU/GPU workloads to the learner's **own Google Colab or Kaggle** notebooks—with no mandatory account, server, Docker, database, or cloud GPU billing.
 
-> **Current Snapshot (`main`):** Live on GitHub Pages (`https://t-karthik-reddy.github.io/BeyondBaseline/`). Static workbench (Vite + React + TypeScript + Tailwind v4), Dual-Worker Pyodide engine (Worker A & B both locked down, mutex + cancel token, 64 KB output cap, JS-side timing), BYO-GitHub Sync (bundle v2 + public-repo check), Colab/Kaggle `.ipynb` + unverified receipt import, **76 validated problems** (**Gym 39** incl. 5 Expert, **Flight Simulator 25** with distractors, **System Design 5**, **Arena 3**, **Model Comparison 2**, **Research Papers 2**; **all 76 editorials >= 347w, avg 441w**), 7 labs, Curriculum Graph, Practice area, and CI gates (`Check Problems & Build`, `Editorial Quality Gate`, `Playwright & Axe Smoke CI`).
+> **Current Snapshot (repository state):** The deployed GitHub Pages site is `https://t-karthik-reddy.github.io/BeyondBaseline/`. Static workbench (Vite + React + TypeScript + Tailwind v4), dual-worker Pyodide engine (Worker A and B, mutex + cancel token, 64 KB output cap, JS-side timing), BYO-GitHub Sync (bundle v2 + public-repo check), Colab/Kaggle `.ipynb` export + unverified receipt import, **76 validated problems** (**Gym 39** incl. 5 Expert, **Flight Simulator 25** with distractors, **System Design 5**, **Arena 3**, **Model Comparison 2**, **Research Papers 2**), 7 labs, Curriculum Graph and Practice area. CI workflows exist; their status is not established by this local checkout.
 
 ---
 
@@ -20,7 +20,7 @@ To honor the \$0 / BYO-device philosophy, the original Product Blueprint's local
 | Heavy / GPU Compute | Local Python / PyTorch / Docker | One-click **Colab / Kaggle `.ipynb` Export**, `kernel-metadata.json`, GitHub→Colab URL & receipt import | ✅ Done |
 | Persistence / Sync | Local SQLite (+ future cloud) | **IndexedDB** offline + JSON export/import + **BYO-GitHub Sync** (user's own Repo or Gist) | ✅ Done |
 | Libraries | NumPy, pandas, scikit-learn, DuckDB | NumPy, pandas, scikit-learn; SQL drills use SQLite instead of DuckDB | ✅ Done |
-| Offline Mode | Self-hosted + cached | Service Worker saves the site, and saves Pyodide after first use; no bundled `/pyodide/`; offline use not yet tested in a browser | 🟡 Partial |
+| Offline Mode | Self-hosted + cached | Service Worker caches the site and pinned Pyodide after first use; no bundled `/pyodide/`. Cold-offline and repeat-offline behavior were reported working in prior review runs, but were not rechecked against this checkout | 🟡 Partial |
 
 Pyodide does not include PyTorch, so browser-graded problems use NumPy and scikit-learn. Heavy or GPU/PyTorch workloads offload cleanly to Google Colab or Kaggle via generated notebooks.
 
@@ -43,17 +43,17 @@ Pyodide does not include PyTorch, so browser-graded problems use NumPy and sciki
 | Peak RAM / VRAM / FLOPs / token profiler | ⬜ Remaining | Only wall-clock ms and user-reported `model_bytes` (in Arena) are measured today |
 | Local Python / PyTorch runner (MPS/CUDA) | 🟡 Offloaded | Handled via Colab/Kaggle `.ipynb` export + receipt import; no local FastAPI/PyTorch bridge |
 | Strict network sandboxing inside execution | 🟡 Mostly done | Storage, network and messaging APIs are removed before user code runs (`src/engine/sandbox.ts`); a dynamic `import()` can still request a URL |
-| Self-hosted offline Pyodide + Service Worker (PWA) | 🟡 Partial | Service Worker cache built, not yet tested in a browser; no bundled `/pyodide/` |
+| Self-hosted offline Pyodide + Service Worker (PWA) | 🟡 Partial | Service Worker caches pinned CDN Pyodide after first use; no bundled `/pyodide/`. A local runtime can be configured, but the published default is still the CDN |
 | AI session telemetry (prompt logs for AI-allowed mode) | 🟡 Basic | Manual prompt log per problem in the **Audit & Telemetry** tab, exported as JSON; edits are not logged |
 
 ### 2. The Three Tracks, Formats & Launch Content (Blueprint §§2, 4, 5, 10)
 
-Current total: **56 validated problems** (Blueprint MVP targets **45–55** across a **170+ topic** expandable schema).
+Current total: **76 validated problems** (Blueprint MVP targeted **45–55** across a **170+ topic** expandable schema).
 
 | Track / Format | Status | Built | Remaining |
 |---|---|---|---|
-| **Track 1: The Gym** (Closed-book from-scratch) | ✅ 34 | The 14 launch problems and 20 more; full list below | More deep learning and computer vision problems from the Blueprint |
-| **Track 2: Flight Simulator** (Multi-file debugging & Audit the AI) | ✅ 10 / 10 | Target leakage, Hybrid RAG retrieval, Temporal leakage, Silent broadcasting, Imbalanced metric, Gradient accumulation, Covariate drift, Agent loop, Checkpoint resume, Context window | — |
+| **Track 1: The Gym** (Closed-book from-scratch) | ✅ 39 | The original launch problems plus additional implementations; legacy list below is incomplete | More deep learning and computer vision problems from the Blueprint |
+| **Track 2: Flight Simulator** (Multi-file debugging & Audit the AI) | ✅ 25 | Multi-file diagnosis, regression tests, and patch grading across 25 incidents | More cases and broader incident archetypes |
 | **Track 3: Pareto Arena** (AI-allowed multi-objective) | ✅ 3 / 3 | *Compact High-F1 Classifier*, *Fast Retrieval*, *Small Image Classifier* (Pareto chart, Gold/Pass tiers), weekly featured contest, leaderboard import/export | Local Elo/tier history |
 | **Constrained ML System Design** | ✅ 5 / 5 | *RAG Service*, *Recommendations*, *Fraud Detection*, *LLM Serving*, *Visual Search* (capacity math + trade-off rubrics) | — |
 | **Format #2: Dataset & Feature Engineering** | 🟡 Partial | 15 bundled CSV datasets with a preview | Prediction submission flow |
@@ -96,8 +96,10 @@ All 6 Blueprint labs are built, plus one more:
 | Responsible AI & Robustness Lab (fairness, calibration, OOD) | 🟡 Partial | Slice fairness audit and calibration; no out-of-distribution test |
 | Personal Projects & Local Notebook Workspace (§11) | 🟡 Partial | Scratchpad with saved projects; no notebook cells |
 | Offline Documentation Browser (§11) | 🟡 Partial | Docs panel with short reference notes, not full library documentation |
-| Embedded Concept Visualizer Widgets (§11) | 🟡 Partial | Shown in 16 of the 56 problems |
+| Embedded Concept Visualizer Widgets (§11) | 🟡 Partial | Shown in 16 problems |
 | Global multiplayer contests / community packs (Phase 8) | ⬜ Optional | Intentionally deferred; local Arena + GitHub sync cover single-user \$0 core |
+
+**Product validation:** No learner sessions have been observed or recorded. Problem counts and automated checks do not establish that the curriculum is useful or that learners complete it. The next product step is five observed sessions, then fixing the blockers they encounter before expanding content.
 
 ---
 
@@ -142,9 +144,9 @@ A new grader should also be tried against common wrong answers, such as a skippe
 
 ---
 
-## Launch problems (56 Validated — Gym 34, System Design 5, Simulator 10, Arena 3, Model Comparison 2, Research Papers 2)
+## Initial launch problems (legacy list; current catalog is 76)
 
-**Flight Simulator (10 / 10 done)**
+**Flight Simulator (10 problems in the initial launch snapshot)**
 
 - [x] Target leakage — *The 99% Accuracy Trap* (`sim-target-leakage`, bundles target proxy + duplicate users + scaler-before-split)
 - [x] Time-based leakage (`sim-temporal-leakage`)
@@ -157,7 +159,7 @@ A new grader should also be tried against common wrong answers, such as a skippe
 - [x] Training that changes after a checkpoint restart (`sim-checkpoint-resume`)
 - [x] Chat history trimming that breaks an assistant (`sim-context-window`)
 
-**Gym (34 done)**
+**Gym (34 problems in the initial launch snapshot)**
 
 - [x] Stable softmax and cross-entropy (`gym-stable-softmax`)
 - [x] Linear regression with gradient descent (`gym-linear-regression`)
@@ -222,7 +224,7 @@ A new grader should also be tried against common wrong answers, such as a skippe
 |---|---|---|---|
 | 1 | Engine, workspace, Gym & Flight Simulator vertical slice | ✅ Done | Both solve/grade in browser; infinite loop stopped cleanly |
 | 2 | Dashboard, problem browser, IndexedDB, BYO-GitHub Sync, Colab/Kaggle offload | ✅ Done | Progress survives reload, syncs via GitHub/JSON, exports `.ipynb` |
-| 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | ✅ Done | All Gym (34) and Flight Simulator (10) problems pass `scripts/check_problems.py` |
+| 3 | Automated problem checks, then remaining Gym and Flight Simulator problems | ✅ Done | Automated problem checks cover the current catalog; the counts above are historical |
 | 4 | Arena and System Design | ✅ Done | System Design (5) and Arena (3) scored, personal bests saved, weekly contest |
 | 5 | Five interactive labs | ✅ Done | ML Playground, Transformer Inspector, RAG Playground, Agent Failure Lab, and Research & Ablation Lab run offline in-browser (lazy-loaded, `11.7 kB` gzip) |
 | 6 | Interview/60s triage drills, reference sheets, flashcards, weakness recommender, offline PWA, polish | ✅ Done | Lazy `PracticeView` (`Triage Drills`, `Interview Simulator`, `Flashcards`, `Formulas`, `Cheat Sheets`) + domain-weakness recommender + SW caching |

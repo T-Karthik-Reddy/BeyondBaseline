@@ -12,10 +12,10 @@
 | Progress Storage | IndexedDB locally + optional **BYO-GitHub Sync** (user's own private Repo or Gist) + JSON export/import | $0 |
 | Heavy CPU / GPU | One-click **Colab / Kaggle `.ipynb` Export** + `kernel-metadata.json` + one-click GitHub→Colab URL + Receipt Import | $0 |
 
-## Problems (56)
+## Problems (76)
 
-- **Gym (34):** build it from scratch, from stable softmax, convolution and gradient boosting to KV-cache, rotary embeddings and beam search
-- **Flight Simulator (10):** find and fix the bugs in small multi-file ML repos. You are graded on the test you write to expose the bugs, and on the fix
+- **Gym (39):** build it from scratch, from stable softmax, convolution and gradient boosting to KV-cache, rotary embeddings and beam search
+- **Flight Simulator (25):** find and fix the bugs in small multi-file ML repos. You are graded on the test you write to expose the bugs, and on the fix
 - **System Design (5):** size a RAG service, a recommender, fraud detection, LLM serving and visual search
 - **Arena (3):** compact classifier, fast retrieval and small image classifier, scored on accuracy, size and speed together. One is featured each week
 - **Model Comparison (2):** test several models on the same data and defend the one you would ship, using cross-validation, cost limits and significance tests
@@ -58,7 +58,9 @@ Add a folder under `problems/`. The bundler picks it up and rejects missing or i
 - One gap remains: code can still ask the browser to load a script from a URL with a dynamic `import()`. The page's Content Security Policy does not cover the worker, so this is not blocked. The worker holds no token or saved progress to send.
 - Imported and synced files are checked before they are saved, and Markdown is sanitized before it is shown.
 - The GitHub token stays in this browser's storage and is never included in exports. Use a fine-grained token limited to one private repo.
+- The token is stored in plaintext in this origin's IndexedDB. Any script executing in the same origin while the app is open could read it; disconnecting deletes the saved copy but does not revoke it at GitHub. Revoke the token in GitHub if it may have been exposed.
 - Hidden tests ship with the site, so scores are for personal practice only.
+- Submission history keeps the newest 5,000 records locally; the dashboard shows the newest 200.
 
 ## Offline use
 
